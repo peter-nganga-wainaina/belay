@@ -4,19 +4,25 @@
 begin;
 select plan(9);
 
--- Two users. The ids are fixed so the claims below can name them.
-insert into auth.users (id, email)
-values
-  ('00000000-0000-0000-0000-00000000000a', 'alex@example.com'),
-  ('00000000-0000-0000-0000-00000000000b', 'sam@example.com');
+-- Fresh users with random ids, so the tests pass whatever data the database already holds.
+create temp table test_users (handle text primary key, id uuid not null default gen_random_uuid());
+insert into test_users (handle) values ('alex'), ('sam');
+grant select on test_users to public;
 
--- Act as a signed-in user, the way PostgREST does for a request with that user's JWT.
-create function pg_temp.sign_in_as(user_id uuid) returns void language sql as $$
-  select set_config('role', 'authenticated', true),
-         set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
+insert into auth.users (id, email)
+select id, handle || '-' || id || '@test.belay' from test_users;
+
+create function pg_temp.uid(handle text) returns uuid language sql as $$
+  select id from test_users where test_users.handle = uid.handle;
 $$;
 
-select pg_temp.sign_in_as('00000000-0000-0000-0000-00000000000a');
+-- Act as a signed-in user, the way PostgREST does for a request with that user's JWT.
+create function pg_temp.sign_in_as(handle text) returns void language sql as $$
+  select set_config('role', 'authenticated', true),
+         set_config('request.jwt.claims', json_build_object('sub', pg_temp.uid(handle), 'role', 'authenticated')::text, true);
+$$;
+
+select pg_temp.sign_in_as('alex');
 
 select lives_ok(
   $$ insert into public.tasks (title) values ('Compare three quotes') $$,
@@ -25,13 +31,12 @@ select lives_ok(
 
 select is(
   (select owner_id from public.tasks where title = 'Compare three quotes'),
-  '00000000-0000-0000-0000-00000000000a'::uuid,
+  pg_temp.uid('alex'),
   'a new task belongs to the user who added it'
 );
 
 select throws_ok(
-  $$ insert into public.tasks (title, owner_id)
-     values ('Sneaky', '00000000-0000-0000-0000-00000000000b') $$,
+  $$ insert into public.tasks (title, owner_id) values ('Sneaky', pg_temp.uid('sam')) $$,
   '42501',
   null,
   'a user cannot add a task for someone else'
@@ -43,7 +48,7 @@ select lives_ok(
 );
 
 -- Sam signs in and tries to reach Alex's task.
-select pg_temp.sign_in_as('00000000-0000-0000-0000-00000000000b');
+select pg_temp.sign_in_as('sam');
 
 select is_empty(
   $$ select 1 from public.tasks $$,
@@ -54,7 +59,7 @@ update public.tasks set title = 'Hijacked';
 delete from public.tasks;
 
 -- Back as Alex to check Sam's attempts changed nothing.
-select pg_temp.sign_in_as('00000000-0000-0000-0000-00000000000a');
+select pg_temp.sign_in_as('alex');
 
 select is(
   (select title from public.tasks),

@@ -37,7 +37,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | #    | Slice                                                                               | Status |
 | ---- | ----------------------------------------------------------------------------------- | ------ |
 | 2.1  | Local Supabase, `tasks` table, owner-only RLS, database tests in CI                 | ✅     |
-| 2.2a | `profiles` created at sign-up with name and time zone, owner-only RLS               | 🔨     |
+| 2.2a | `profiles` created at sign-up with name and time zone, owner-only RLS               | ✅     |
 | 2.2b | Sign up with email confirmation, sign in, sign out, signed-out users kept out       | ⬜     |
 | 2.2c | Forgot password                                                                     | ⬜     |
 | 2.3  | Tasks end to end: add a to-do, Today › To do, check it off                          | ⬜     |
