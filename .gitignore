@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Supabase Studio autosaves SQL editor queries here
+supabase/snippets/
