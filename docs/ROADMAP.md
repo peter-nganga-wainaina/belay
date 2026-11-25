@@ -1,0 +1,59 @@
+# Roadmap
+
+How the milestones in `SPEC.md` are broken into slices. Each slice is small, testable on its
+own, reviewed locally, then committed and pushed with every check passing. Update this file
+as slices finish or plans change.
+
+Status: ✅ done · 🔨 in progress · ⬜ not started
+
+## Decisions
+
+| Decision                      | Choice                                                                                                                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign-in                       | Email + password. Google and Apple sign-in may be added later.                                                                                                                      |
+| Email confirmation at sign-up | Required, by a 6-digit code emailed to the user (works in Expo Go and on web without deep links).                                                                                   |
+| Forgot password               | Reset by a 6-digit code emailed to the user, then a new password.                                                                                                                   |
+| Password rules                | Minimum 10 characters.                                                                                                                                                              |
+| Session storage               | The device's secure storage (iOS Keychain, Android Keystore).                                                                                                                       |
+| Supabase                      | Local in Docker for development and tests; a hosted project (owner's personal account) in slice 2.9.                                                                                |
+| Security                      | Row Level Security on every table, with database tests proving other users can't reach your rows. The secret key never goes in the repo or the app.                                 |
+| Implementation order          | Follow the spec's milestones in order.                                                                                                                                              |
+| Release                       | One release at the end, when everything planned is in. iPhone via TestFlight (Apple Developer Program), Android via APK.                                                            |
+| Updates after release         | Over-the-air updates (EAS Update) on every green push to `main`; Android self-update for native changes. The repo is private, so the APK can't come from its GitHub Releases as-is. |
+
+## Milestone 1: Setup ✅
+
+| #   | Slice                                          | Status |
+| --- | ---------------------------------------------- | ------ |
+| 1.1 | Scaffold Expo app with Expo Router             | ✅     |
+| 1.2 | Jest, ESLint, Prettier and CI                  | ✅     |
+| 1.3 | Theme palette, Lexend and dark mode            | ✅     |
+| 1.4 | Text and 3D press button components            | ✅     |
+| 1.5 | Tab navigation, screens and add sheet          | ✅     |
+| 1.6 | EAS build config, Expo project link and README | ✅     |
+
+## Milestone 2: Solo, end to end 🔨
+
+| #    | Slice                                                                               | Status |
+| ---- | ----------------------------------------------------------------------------------- | ------ |
+| 2.1  | Local Supabase, `tasks` table, owner-only RLS, database tests in CI                 | ✅     |
+| 2.2a | `profiles` created at sign-up with name and time zone, owner-only RLS               | 🔨     |
+| 2.2b | Sign up with email confirmation, sign in, sign out, signed-out users kept out       | ⬜     |
+| 2.2c | Forgot password                                                                     | ⬜     |
+| 2.3  | Tasks end to end: add a to-do, Today › To do, check it off                          | ⬜     |
+| 2.4  | Habits and logs, the day in the owner's time zone, Every day section, progress ring | ⬜     |
+| 2.5  | Goals and steps: Goals tab, new goal with first step, insert and reorder steps      | ⬜     |
+| 2.6  | Mountain screen: port `renderPath`, camps, hiker walk, confetti                     | ⬜     |
+| 2.7  | Up next card: ordering, Done / Not now rotation                                     | ⬜     |
+| 2.8  | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip          | ⬜     |
+| 2.9  | Hosted Supabase project                                                             | ⬜     |
+
+Large slices (2.5, 2.6) will be split further when we reach them. Tables for partners,
+activity and push tokens wait for Milestones 3 and 4.
+
+Ideas to fold in: a migration that turns on RLS automatically for every new table.
+
+## Milestones 3–6
+
+Not yet sliced. See `SPEC.md`. Before the first EAS build (Milestone 6): add `expo-updates`,
+replace the placeholder bundle id `app.belay`, and join the Apple Developer Program.
