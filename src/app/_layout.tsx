@@ -38,7 +38,13 @@ export default function RootLayout() {
       <StatusBar style="auto" />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.ground } }}
-      />
+      >
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="add"
+          options={{ presentation: 'formSheet', sheetGrabberVisible: true }}
+        />
+      </Stack>
     </>
   );
 }
