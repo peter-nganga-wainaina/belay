@@ -27,6 +27,11 @@
     "scheme": "belay",
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "487cff2f-f057-4a43-92dd-0d3ca56a8965"
+      }
     }
   }
 }
