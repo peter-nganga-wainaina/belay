@@ -34,22 +34,26 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 
 ## Milestone 2: Solo, end to end 🔨
 
-| #    | Slice                                                                               | Status |
-| ---- | ----------------------------------------------------------------------------------- | ------ |
-| 2.1  | Local Supabase, `tasks` table, owner-only RLS, database tests in CI                 | ✅     |
-| 2.2a | `profiles` created at sign-up with name and time zone, owner-only RLS               | ✅     |
-| 2.2b | Sign up with email confirmation, sign in, sign out, signed-out users kept out       | ⬜     |
-| 2.2c | Forgot password                                                                     | ⬜     |
-| 2.3  | Tasks end to end: add a to-do, Today › To do, check it off                          | ⬜     |
-| 2.4  | Habits and logs, the day in the owner's time zone, Every day section, progress ring | ⬜     |
-| 2.5  | Goals and steps: Goals tab, new goal with first step, insert and reorder steps      | ⬜     |
-| 2.6  | Mountain screen: port `renderPath`, camps, hiker walk, confetti                     | ⬜     |
-| 2.7  | Up next card: ordering, Done / Not now rotation                                     | ⬜     |
-| 2.8  | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip          | ⬜     |
-| 2.9  | Hosted Supabase project                                                             | ⬜     |
+| #     | Slice                                                                               | Status |
+| ----- | ----------------------------------------------------------------------------------- | ------ |
+| 2.1   | Local Supabase, `tasks` table, owner-only RLS, database tests in CI                 | ✅     |
+| 2.2a  | `profiles` created at sign-up with name and time zone, owner-only RLS               | ✅     |
+| 2.2b1 | Auth layer: Supabase wrapper, in-memory fake, one contract test suite run on both   | ✅     |
+| 2.2b2 | Screens: sign up, confirm code, sign in, sign out; signed-out users kept out        | ⬜     |
+| 2.2c  | Forgot password                                                                     | ⬜     |
+| 2.3   | Tasks end to end: add a to-do, Today › To do, check it off                          | ⬜     |
+| 2.4   | Habits and logs, the day in the owner's time zone, Every day section, progress ring | ⬜     |
+| 2.5   | Goals and steps: Goals tab, new goal with first step, insert and reorder steps      | ⬜     |
+| 2.6   | Mountain screen: port `renderPath`, camps, hiker walk, confetti                     | ⬜     |
+| 2.7   | Up next card: ordering, Done / Not now rotation                                     | ⬜     |
+| 2.8   | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip          | ⬜     |
+| 2.9   | Hosted Supabase project                                                             | ⬜     |
 
 Large slices (2.5, 2.6) will be split further when we reach them. Tables for partners,
 activity and push tokens wait for Milestones 3 and 4.
+
+To check at 2.9: signing up with an already-confirmed email is refused locally
+(`email_taken`); the hosted project may instead hide whether an email is registered.
 
 Ideas to fold in: a migration that turns on RLS automatically for every new table.
 

@@ -7,7 +7,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p integration",
     "lint": "expo lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -15,12 +15,15 @@
     "test:watch": "jest --watch",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test -- --ci",
     "db:start": "supabase db start",
+    "backend:start": "supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor",
     "db:reset": "supabase db reset",
     "db:lint": "supabase db lint --fail-on warning",
-    "test:db": "supabase test db"
+    "test:db": "supabase test db",
+    "test:integration": "jest --config jest.integration.config.js --runInBand"
   },
   "dependencies": {
     "@expo-google-fonts/lexend": "^0.4.1",
+    "@supabase/supabase-js": "^2.119.2",
     "expo": "~58.0.26",
     "expo-asset": "~58.0.21",
     "expo-constants": "~58.0.16",
@@ -41,6 +44,7 @@
   "devDependencies": {
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "30.0.0",
+    "@types/node": "24.19.2",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
@@ -59,7 +63,8 @@
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "/src/app/"
+      "/src/app/",
+      "/integration/"
     ]
   },
   "private": true

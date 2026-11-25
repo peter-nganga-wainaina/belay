@@ -37,15 +37,22 @@ CI (`.github/workflows/ci.yml`) runs `npm run check`'s steps on every push.
 
 Supabase runs locally in Docker (on macOS, start Docker first, e.g. `colima start`).
 
-| Command            | What it does                                        |
-| ------------------ | --------------------------------------------------- |
-| `npm run db:start` | Starts local Postgres with every migration applied  |
-| `npm run db:reset` | Rebuilds the local database from the migrations     |
-| `npm run db:lint`  | Checks the schema for problems                      |
-| `npm run test:db`  | pgTAP tests in `supabase/tests`, incl. RLS policies |
+| Command                    | What it does                                        |
+| -------------------------- | --------------------------------------------------- |
+| `npm run db:start`         | Starts local Postgres with every migration applied  |
+| `npm run db:reset`         | Rebuilds the local database from the migrations     |
+| `npm run db:lint`          | Checks the schema for problems                      |
+| `npm run test:db`          | pgTAP tests in `supabase/tests`, incl. RLS policies |
+| `npm run backend:start`    | Starts the database plus Auth, the API and Mailpit  |
+| `npm run test:integration` | Tests in `integration/` against the local backend   |
 
 Schema changes go in `supabase/migrations`. Every table has Row Level Security, with tests
 proving other users can't reach your rows.
+
+Integration tests need `npm run backend:start` (or a full `npx supabase start`). Emails the
+local Auth sends, such as confirmation codes, appear in Mailpit at http://127.0.0.1:54324.
+For about the first 20 seconds after a start, Auth sends Supabase's default link email instead
+of the code email; the integration tests wait for that to pass.
 
 ## Build
 

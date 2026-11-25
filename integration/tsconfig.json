@@ -1,0 +1,9 @@
+// Integration tests run in Node, so they get Node's types. The app's tsconfig leaves them
+// out, so app code can't use Node-only APIs by mistake.
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["jest", "node"]
+  },
+  "include": ["**/*.ts", "../src/**/*.ts", "../src/**/*.tsx", "../expo-env.d.ts"]
+}
