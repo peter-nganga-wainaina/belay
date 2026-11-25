@@ -33,6 +33,20 @@ CI (`.github/workflows/ci.yml`) runs `npm run check`'s steps on every push.
   with `expo-router/testing-library`, driving it through the UI as a user would.
 - Test files end in `-test.ts(x)`. Never put them inside `src/app/`, where every file is a route.
 
+## Database
+
+Supabase runs locally in Docker (on macOS, start Docker first, e.g. `colima start`).
+
+| Command            | What it does                                        |
+| ------------------ | --------------------------------------------------- |
+| `npm run db:start` | Starts local Postgres with every migration applied  |
+| `npm run db:reset` | Rebuilds the local database from the migrations     |
+| `npm run db:lint`  | Checks the schema for problems                      |
+| `npm run test:db`  | pgTAP tests in `supabase/tests`, incl. RLS policies |
+
+Schema changes go in `supabase/migrations`. Every table has Row Level Security, with tests
+proving other users can't reach your rows.
+
 ## Build
 
 `eas.json` defines two profiles: `preview` (internal install, APK on Android) and `production`

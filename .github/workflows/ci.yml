@@ -16,3 +16,17 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test -- --ci
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Installs the Supabase CLI at the version pinned in package.json.
+      - run: npm ci
+      - run: npm run db:start
+      - run: npm run db:lint
+      - run: npm run test:db
