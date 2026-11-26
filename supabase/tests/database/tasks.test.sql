@@ -2,7 +2,7 @@
 -- else (another signed-in user, or an anonymous caller) can see or change them.
 -- Partner read access to shared tasks arrives with partnerships in Milestone 3.
 begin;
-select plan(9);
+select plan(12);
 
 -- Fresh users with random ids, so the tests pass whatever data the database already holds.
 create temp table test_users (handle text primary key, id uuid not null default gen_random_uuid());
@@ -74,7 +74,27 @@ select is(
 );
 
 select lives_ok(
-  $$ delete from public.tasks where title = 'Compare three quotes' $$,
+  $$ update public.tasks set title = 'Compare four quotes', due_date = '2026-12-10', shared = true
+     where title = 'Compare three quotes' $$,
+  'a user can change their task''s title, due date and sharing'
+);
+
+select throws_ok(
+  $$ update public.tasks set created_at = now() - interval '1 year' $$,
+  '42501',
+  null,
+  'a user cannot change when their task was created'
+);
+
+select throws_ok(
+  $$ update public.tasks set owner_id = pg_temp.uid('sam') $$,
+  '42501',
+  null,
+  'a user cannot give their task to someone else'
+);
+
+select lives_ok(
+  $$ delete from public.tasks where title = 'Compare four quotes' $$,
   'a user can delete their own task'
 );
 

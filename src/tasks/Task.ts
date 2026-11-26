@@ -17,6 +17,9 @@ export type Task = {
 
 export type NewTask = { title: string; dueDate: LocalDate | null; shared: boolean };
 
+/** What an edit can change; fields left out stay as they are. */
+export type TaskChanges = Partial<NewTask>;
+
 export interface TasksRepository {
   /** Adds a task owned by the signed-in user. Fails if the title is blank. */
   add(task: NewTask): Promise<Task>;
@@ -27,4 +30,11 @@ export interface TasksRepository {
    * exist or belongs to someone else.
    */
   setDone(taskId: string, isDone: boolean): Promise<Task>;
+  /**
+   * Changes a task's title, due date or sharing. Fails, changing nothing, for a blank title
+   * or a task that doesn't exist or belongs to someone else.
+   */
+  update(taskId: string, changes: TaskChanges): Promise<Task>;
+  /** Deletes a task for good. Fails for a task that doesn't exist or belongs to someone else. */
+  remove(taskId: string): Promise<void>;
 }

@@ -169,6 +169,7 @@ export default function TodayScreen() {
               isDone={task.doneAt !== null}
               isPrivate={!task.shared}
               onToggle={() => setTaskDone.mutate({ taskId: task.id, isDone: task.doneAt === null })}
+              onOpen={() => router.push({ pathname: '/edit-task', params: { id: task.id } })}
             />
           ))}
         </View>

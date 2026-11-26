@@ -4,7 +4,7 @@ import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
 import { startOfLocalDay } from '@/time/localDate';
 
-import { type NewTask, type Task } from './Task';
+import { type NewTask, type Task, type TaskChanges } from './Task';
 
 const tasksKey = (userId: string) => ['tasks', userId] as const;
 
@@ -53,5 +53,26 @@ export function useSetTaskDone() {
       context?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: tasksKey(id) }),
+  });
+}
+
+export function useUpdateTask() {
+  const { tasks } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ taskId, changes }: { taskId: string; changes: TaskChanges }) =>
+      tasks.update(taskId, changes),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tasksKey(id) }),
+  });
+}
+
+export function useDeleteTask() {
+  const { tasks } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (taskId: string) => tasks.remove(taskId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tasksKey(id) }),
   });
 }

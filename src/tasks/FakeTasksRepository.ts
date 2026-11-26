@@ -1,7 +1,7 @@
 // In-memory task storage for tests. FakeTaskStore plays the database (shared by every user);
 // each repository sees it as one signed-in user would under Row Level Security.
 
-import { type NewTask, type Task, type TasksRepository } from './Task';
+import { type NewTask, type Task, type TaskChanges, type TasksRepository } from './Task';
 
 type StoredTask = Task & { ownerId: string };
 
@@ -50,6 +50,24 @@ class FakeTasksRepository implements TasksRepository {
     if (!row) throw new Error('Could not update the task: not found');
     row.doneAt = isDone ? new Date() : null;
     return toTask(row);
+  }
+
+  async update(taskId: string, changes: TaskChanges): Promise<Task> {
+    const row = this.ownRows().find((candidate) => candidate.id === taskId);
+    if (!row) throw new Error('Could not change the task: not found');
+    if (changes.title !== undefined && changes.title.trim().length === 0) {
+      throw new Error('Could not change the task: title is blank');
+    }
+    Object.assign(row, changes);
+    return toTask(row);
+  }
+
+  async remove(taskId: string): Promise<void> {
+    const index = this.store.rows.findIndex(
+      (row) => row.id === taskId && row.ownerId === this.userId,
+    );
+    if (index === -1) throw new Error('Could not delete the task: not found');
+    this.store.rows.splice(index, 1);
   }
 
   private ownRows() {

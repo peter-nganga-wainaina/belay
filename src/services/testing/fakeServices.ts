@@ -32,6 +32,8 @@ export function fakeServices(
     add: async (task) => (await signedInTasks()).add(task),
     listOpenOrDoneSince: async (since) => (await signedInTasks()).listOpenOrDoneSince(since),
     setDone: async (id, isDone) => (await signedInTasks()).setDone(id, isDone),
+    update: async (id, changes) => (await signedInTasks()).update(id, changes),
+    remove: async (id) => (await signedInTasks()).remove(id),
   };
   const habitStore = new FakeHabitStore();
   const signedInHabits = async (): Promise<HabitsRepository> => {

@@ -84,6 +84,10 @@ function RootStack() {
             options={{ presentation: 'formSheet', sheetGrabberVisible: true }}
           />
           <Stack.Screen
+            name="edit-task"
+            options={{ presentation: 'formSheet', sheetGrabberVisible: true }}
+          />
+          <Stack.Screen
             name="streak"
             options={{ presentation: 'formSheet', sheetGrabberVisible: true }}
           />

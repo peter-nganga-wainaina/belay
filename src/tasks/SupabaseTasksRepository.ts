@@ -1,6 +1,6 @@
 import { type SupabaseClient } from '@supabase/supabase-js';
 
-import { type NewTask, type Task, type TasksRepository } from './Task';
+import { type NewTask, type Task, type TaskChanges, type TasksRepository } from './Task';
 
 type TaskRow = {
   id: string;
@@ -49,6 +49,31 @@ export class SupabaseTasksRepository implements TasksRepository {
       .single<TaskRow>();
     if (error) throw new Error(`Could not update the task: ${error.message}`, { cause: error });
     return toTask(data);
+  }
+
+  async update(taskId: string, { title, dueDate, shared }: TaskChanges): Promise<Task> {
+    const { data, error } = await this.client
+      .from('tasks')
+      // Undefined fields are left out of the request, so they stay as they are.
+      .update({ title, due_date: dueDate, shared })
+      .eq('id', taskId)
+      .select(COLUMNS)
+      // As in setDone: another user's task matches no rows, which .single() reports.
+      .single<TaskRow>();
+    if (error) throw new Error(`Could not change the task: ${error.message}`, { cause: error });
+    return toTask(data);
+  }
+
+  async remove(taskId: string): Promise<void> {
+    const { data, error } = await this.client
+      .from('tasks')
+      .delete()
+      .eq('id', taskId)
+      .select('id')
+      .returns<{ id: string }[]>();
+    if (error) throw new Error(`Could not delete the task: ${error.message}`, { cause: error });
+    // A delete that matches nothing isn't an error to Postgres, but it is to the caller.
+    if (data.length === 0) throw new Error('Could not delete the task: not found');
   }
 }
 

@@ -89,5 +89,74 @@ export function describeTasksContract(name: string, harness: TasksContractHarnes
       await expect(mine.setDone(id, true)).rejects.toThrow();
       expect((await theirs.listOpenOrDoneSince(inAnHour()))[0].doneAt).toBeNull();
     });
+
+    test('editing a task changes what was entered and keeps it checked off', async () => {
+      const tasks = await harness.newUser();
+      const { id } = await tasks.add({ title: 'Call the bank', dueDate: null, shared: true });
+      const done = await tasks.setDone(id, true);
+
+      const edited = await tasks.update(id, {
+        title: 'Call the bank about fees',
+        dueDate: '2026-12-10',
+        shared: false,
+      });
+
+      expect(edited).toEqual({
+        ...done,
+        title: 'Call the bank about fees',
+        dueDate: '2026-12-10',
+        shared: false,
+      });
+      expect(await tasks.listOpenOrDoneSince(longAgo())).toEqual([edited]);
+    });
+
+    test('an edit can clear the due date and leaves out fields unchanged', async () => {
+      const tasks = await harness.newUser();
+      const added = await tasks.add({
+        title: 'Renew passport',
+        dueDate: '2026-12-03',
+        shared: true,
+      });
+
+      const edited = await tasks.update(added.id, { dueDate: null });
+
+      expect(edited).toEqual({ ...added, dueDate: null });
+    });
+
+    test('an edit to a blank title is refused and changes nothing', async () => {
+      const tasks = await harness.newUser();
+      const added = await tasks.add({ title: 'Renew passport', dueDate: null, shared: true });
+
+      await expect(tasks.update(added.id, { title: '  ', shared: false })).rejects.toThrow();
+      expect(await tasks.listOpenOrDoneSince(longAgo())).toEqual([added]);
+    });
+
+    test('a removed task is no longer listed', async () => {
+      const tasks = await harness.newUser();
+      const kept = await tasks.add({ title: 'Keep me', dueDate: null, shared: false });
+      const { id } = await tasks.add({ title: 'Remove me', dueDate: null, shared: false });
+
+      await tasks.remove(id);
+
+      expect(await tasks.listOpenOrDoneSince(longAgo())).toEqual([kept]);
+    });
+
+    test('removing a task that is already gone fails', async () => {
+      const tasks = await harness.newUser();
+      const { id } = await tasks.add({ title: 'Remove me', dueDate: null, shared: false });
+      await tasks.remove(id);
+
+      await expect(tasks.remove(id)).rejects.toThrow();
+    });
+
+    test("editing or removing another user's task fails and leaves it as it was", async () => {
+      const mine = await harness.newUser();
+      const theirs = await harness.newUser();
+      const theirTask = await theirs.add({ title: 'Their task', dueDate: null, shared: true });
+
+      await expect(mine.update(theirTask.id, { title: 'Hijacked' })).rejects.toThrow();
+      await expect(mine.remove(theirTask.id)).rejects.toThrow();
+      expect(await theirs.listOpenOrDoneSince(longAgo())).toEqual([theirTask]);
+    });
   });
 }

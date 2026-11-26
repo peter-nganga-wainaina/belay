@@ -11,11 +11,28 @@ type Props = {
   isDone: boolean;
   isPrivate: boolean;
   onToggle: () => void;
+  /** Opens the item to edit it, from a tap anywhere beside the check circle. */
+  onOpen?: () => void;
 };
 
 /** A to-do, habit or step: check circle, title, meta line and a lock when private. */
-export function CheckRow({ title, meta, isDone, isPrivate, onToggle }: Props) {
+export function CheckRow({ title, meta, isDone, isPrivate, onToggle, onOpen }: Props) {
   const palette = useTheme();
+  const text = (
+    <>
+      <AppText
+        weight="medium"
+        style={isDone ? [styles.doneTitle, { color: palette.muted }] : undefined}
+      >
+        {title}
+      </AppText>
+      {meta ? (
+        <AppText muted size={13}>
+          {meta}
+        </AppText>
+      ) : null}
+    </>
+  );
   return (
     <View style={[styles.row, { borderBottomColor: palette.line }]}>
       <Pressable
@@ -33,19 +50,18 @@ export function CheckRow({ title, meta, isDone, isPrivate, onToggle }: Props) {
       >
         {isDone ? <Icon name="check" color={palette.onBrand} size={18} /> : null}
       </Pressable>
-      <View style={styles.text}>
-        <AppText
-          weight="medium"
-          style={isDone ? [styles.doneTitle, { color: palette.muted }] : undefined}
+      {onOpen ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Edit ${title}`}
+          onPress={onOpen}
+          style={styles.text}
         >
-          {title}
-        </AppText>
-        {meta ? (
-          <AppText muted size={13}>
-            {meta}
-          </AppText>
-        ) : null}
-      </View>
+          {text}
+        </Pressable>
+      ) : (
+        <View style={styles.text}>{text}</View>
+      )}
       {isPrivate ? (
         <View accessible accessibilityLabel="Only you can see this">
           <Icon name="lock" color={palette.muted} size={16} />
