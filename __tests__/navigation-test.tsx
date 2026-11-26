@@ -2,9 +2,19 @@
 // would, through the tab bar.
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
+import { type AuthService } from '@/auth/AuthService';
+import { createSignedInFake } from '@/auth/testing/signedInFake';
+
 const APP_DIR = './src/app';
 
+let mockAuth: AuthService;
+jest.mock('@/auth/appAuthService', () => ({ appAuthService: () => mockAuth }));
+
 describe('app navigation', () => {
+  beforeEach(async () => {
+    mockAuth = await createSignedInFake();
+  });
+
   test('opens on the Today tab', async () => {
     await renderRouter(APP_DIR);
 

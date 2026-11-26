@@ -2,7 +2,8 @@
 
 How the milestones in `SPEC.md` are broken into slices. Each slice is small, testable on its
 own, reviewed locally, then committed and pushed with every check passing. Update this file
-as slices finish or plans change.
+as slices finish or plans change. Smaller calls made along the way are in
+`DECISION-LOG.md`.
 
 Status: ✅ done · 🔨 in progress · ⬜ not started
 
@@ -39,7 +40,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.1   | Local Supabase, `tasks` table, owner-only RLS, database tests in CI                 | ✅     |
 | 2.2a  | `profiles` created at sign-up with name and time zone, owner-only RLS               | ✅     |
 | 2.2b1 | Auth layer: Supabase wrapper, in-memory fake, one contract test suite run on both   | ✅     |
-| 2.2b2 | Screens: sign up, confirm code, sign in, sign out; signed-out users kept out        | ⬜     |
+| 2.2b2 | Screens: sign up, confirm code, sign in, sign out; signed-out users kept out        | ✅     |
 | 2.2c  | Forgot password                                                                     | ⬜     |
 | 2.3   | Tasks end to end: add a to-do, Today › To do, check it off                          | ⬜     |
 | 2.4   | Habits and logs, the day in the owner's time zone, Every day section, progress ring | ⬜     |
@@ -47,6 +48,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.6   | Mountain screen: port `renderPath`, camps, hiker walk, confetti                     | ⬜     |
 | 2.7   | Up next card: ordering, Done / Not now rotation                                     | ⬜     |
 | 2.8   | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip          | ⬜     |
+| 2.8b  | Settings: edit name, time zone and rest days per week                               | ⬜     |
 | 2.9   | Hosted Supabase project                                                             | ⬜     |
 
 Large slices (2.5, 2.6) will be split further when we reach them. Tables for partners,

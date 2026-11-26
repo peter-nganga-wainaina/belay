@@ -7,8 +7,14 @@ Shared goals, habits and to-dos for two users. See `SPEC.md` for the product spe
 
 ```bash
 npm install
-npm start        # scan the QR code with Expo Go, or press w for web
+npx supabase start   # the local backend; start Docker first (e.g. `colima start`)
+npm start            # scan the QR code with Expo Go, or press w for web
 ```
+
+The app reads the backend's address from `.env`. On a phone, `127.0.0.1` is the phone itself,
+so put your computer's LAN address in `.env.local` (ignored by git), e.g.
+`EXPO_PUBLIC_SUPABASE_URL=http://192.168.1.20:54321`. Sign-up codes arrive in Mailpit at
+http://127.0.0.1:54324.
 
 Web is good for quick layout checks, but the app ships on iOS and Android only. Check anything
 involving touch, haptics, notifications or animation on a phone.
@@ -29,8 +35,11 @@ CI (`.github/workflows/ci.yml`) runs `npm run check`'s steps on every push.
 ## Tests
 
 - **Unit tests** sit next to the code in `__tests__/` folders, e.g. `src/theme/__tests__/`.
-- **Integration tests** live in the root `__tests__/` and render the real route tree in `src/app`
-  with `expo-router/testing-library`, driving it through the UI as a user would.
+- **Screen tests** live in the root `__tests__/` and render the real route tree in `src/app`
+  with `expo-router/testing-library`, driving it through the UI as a user would. They use
+  in-memory fakes (e.g. `FakeAuthService`), so they need no backend.
+- **Backend integration tests** live in `integration/` and run against local Supabase (see
+  Database below).
 - Test files end in `-test.ts(x)`. Never put them inside `src/app/`, where every file is a route.
 
 ## Database
