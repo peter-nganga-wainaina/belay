@@ -50,14 +50,16 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.5a  | Goals and steps in the database: tables, RLS, step-rule functions, pgTAP tests    | ✅     |
 | 2.5b  | Goals repository, fake and contract tests                                         | ✅     |
 | 2.5c  | Goals on screen: Goals tab, new goal and step in the add sheet, Today next steps  | ✅     |
-| 2.6   | Mountain screen: port `renderPath`, camps, hiker walk, confetti                   | ⬜     |
+| 2.6a  | Mountain geometry: ridge, camps, trail and hiker spot from the goal's seed        | ✅     |
+| 2.6b  | Goal screen: mountain with camps, camp sheet (I did it, move, remove), add a camp | ⬜     |
+| 2.6c  | Hiker walk and confetti when a camp is done                                       | ⬜     |
 | 2.7   | Up next card: ordering, Done / Not now rotation                                   | ⬜     |
 | 2.8   | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip        | ⬜     |
 | 2.8b  | Settings: edit name, time zone and rest days per week                             | ⬜     |
 | 2.8c  | Edit and delete to-dos, habits and goals                                          | ⬜     |
 | 2.9   | Hosted Supabase project                                                           | ⬜     |
 
-Large slices (2.5, 2.6) will be split further when we reach them. Tables for partners,
+Large slices were split further when we reached them. Tables for partners,
 activity and push tokens wait for Milestones 3 and 4.
 
 To check at 2.9: signing up with an already-confirmed email is refused locally
