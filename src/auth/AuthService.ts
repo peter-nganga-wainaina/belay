@@ -50,6 +50,16 @@ export interface AuthService {
    */
   resendConfirmation(email: string): Promise<void>;
   signIn(email: string, password: string): Promise<Session>;
+  /**
+   * Emails a 6-digit code for choosing a new password. Succeeds the same way for an unknown
+   * email, so nobody can use it to find out who has an account.
+   */
+  requestPasswordReset(email: string): Promise<void>;
+  /**
+   * Sets a new password using the emailed code, and signs the user in. If the new password is
+   * refused, the user stays signed out and keeps their old password.
+   */
+  resetPassword(email: string, code: string, newPassword: string): Promise<Session>;
   signOut(): Promise<void>;
   getSession(): Promise<Session | null>;
   /** Calls the listener after every sign-in and sign-out. Returns an unsubscribe function. */

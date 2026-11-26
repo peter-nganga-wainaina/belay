@@ -290,6 +290,10 @@
         "confirmation": {
           "subject": "Your Belay confirmation code",
           "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Your Belay password reset code",
+          "content_path": "./supabase/templates/recovery.html"
         }
       },
 

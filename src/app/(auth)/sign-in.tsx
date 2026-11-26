@@ -54,6 +54,11 @@ export default function SignInScreen() {
       <FormError message={error} />
       <PressButton label="Sign in" onPress={signIn} disabled={isBusy} />
       <PressButton
+        label="Forgot your password?"
+        variant="ghost"
+        onPress={() => router.push('/forgot-password')}
+      />
+      <PressButton
         label="New here? Create an account"
         variant="ghost"
         onPress={() => router.push('/sign-up')}

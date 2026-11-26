@@ -48,12 +48,7 @@ export class FakeAuthService implements AuthService {
   }
 
   async signUp({ email, password }: SignUpDetails): Promise<void> {
-    if (password.length < MINIMUM_PASSWORD_LENGTH) {
-      throw new AuthError(
-        'weak_password',
-        `Password must be at least ${MINIMUM_PASSWORD_LENGTH} characters`,
-      );
-    }
+    this.ensureStrongPassword(password);
     const existing = this.accounts.get(email);
     if (existing?.isConfirmed) {
       throw new AuthError('email_taken', 'User already registered');
@@ -86,9 +81,7 @@ export class FakeAuthService implements AuthService {
   async resendConfirmation(email: string): Promise<void> {
     const account = this.accounts.get(email);
     if (!account || account.isConfirmed) return;
-    if (this.now() - account.lastEmailSentAt < this.emailCooldownMs) {
-      throw new AuthError('rate_limited', 'Email rate limit exceeded');
-    }
+    this.ensureCooledDown(account);
     this.emailNewCode(account);
   }
 
@@ -100,6 +93,27 @@ export class FakeAuthService implements AuthService {
     if (!account.isConfirmed) {
       throw new AuthError('email_not_confirmed', 'Email not confirmed');
     }
+    return this.startSession(account);
+  }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    const account = this.accounts.get(email);
+    // An unknown email succeeds silently, like Supabase, so it reveals nothing.
+    if (!account) return;
+    this.ensureCooledDown(account);
+    this.emailNewCode(account);
+  }
+
+  async resetPassword(email: string, code: string, newPassword: string): Promise<Session> {
+    const account = this.accounts.get(email);
+    if (!account || account.latestCode !== code) {
+      throw new AuthError('invalid_code', 'Token has expired or is invalid');
+    }
+    // Supabase consumes the code before checking the password, so a retry needs a new code.
+    account.latestCode = '';
+    this.ensureStrongPassword(newPassword);
+    account.password = newPassword;
+    account.isConfirmed = true;
     return this.startSession(account);
   }
 
@@ -115,6 +129,21 @@ export class FakeAuthService implements AuthService {
   onSessionChange(listener: SessionListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  private ensureStrongPassword(password: string) {
+    if (password.length < MINIMUM_PASSWORD_LENGTH) {
+      throw new AuthError(
+        'weak_password',
+        `Password must be at least ${MINIMUM_PASSWORD_LENGTH} characters`,
+      );
+    }
+  }
+
+  private ensureCooledDown(account: Account) {
+    if (this.now() - account.lastEmailSentAt < this.emailCooldownMs) {
+      throw new AuthError('rate_limited', 'Email rate limit exceeded');
+    }
   }
 
   private emailNewCode(account: Account) {

@@ -114,6 +114,56 @@ export function describeAuthContract(name: string, harness: AuthContractHarness)
       await expect(auth.signIn(email, PASSWORD)).resolves.toMatchObject({ user: { email } });
     });
 
+    describe('forgotten password', () => {
+      const NEW_PASSWORD = 'a-brand-new-password';
+
+      async function requestResetCode(): Promise<string> {
+        await signUpAndConfirm();
+        await auth.signOut();
+        await harness.waitForEmailCooldown();
+        await auth.requestPasswordReset(email);
+        return harness.readLatestCode(email);
+      }
+
+      test('the emailed code sets a new password and signs the user in', async () => {
+        const code = await requestResetCode();
+
+        const session = await auth.resetPassword(email, code, NEW_PASSWORD);
+        await auth.signOut();
+
+        expect(session.user.email).toBe(email);
+        await expect(auth.signIn(email, NEW_PASSWORD)).resolves.toMatchObject({ user: { email } });
+        await expectAuthError(auth.signIn(email, PASSWORD), 'invalid_credentials');
+      });
+
+      test('a wrong code is refused and the old password still works', async () => {
+        const code = await requestResetCode();
+        const wrongCode = code === '000000' ? '111111' : '000000';
+
+        await expectAuthError(auth.resetPassword(email, wrongCode, NEW_PASSWORD), 'invalid_code');
+        await expect(auth.signIn(email, PASSWORD)).resolves.toMatchObject({ user: { email } });
+      });
+
+      test('a weak new password is refused, leaving the user signed out', async () => {
+        const code = await requestResetCode();
+
+        await expectAuthError(auth.resetPassword(email, code, 'short-pw1'), 'weak_password');
+        expect(await auth.getSession()).toBeNull();
+        await expect(auth.signIn(email, PASSWORD)).resolves.toMatchObject({ user: { email } });
+      });
+
+      test('a code is used up by a refused password, so a retry needs a new code', async () => {
+        const code = await requestResetCode();
+        await expectAuthError(auth.resetPassword(email, code, 'short-pw1'), 'weak_password');
+
+        await expectAuthError(auth.resetPassword(email, code, NEW_PASSWORD), 'invalid_code');
+      });
+
+      test('asking for a code for an unknown email looks the same as a known one', async () => {
+        await expect(auth.requestPasswordReset(uniqueEmail())).resolves.toBeUndefined();
+      });
+    });
+
     test('signing out ends the session', async () => {
       await signUpAndConfirm();
 

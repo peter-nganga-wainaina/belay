@@ -40,6 +40,25 @@ export class SupabaseAuthService implements AuthService {
     return toSession(data.session);
   }
 
+  async requestPasswordReset(email: string): Promise<void> {
+    const { error } = await this.client.auth.resetPasswordForEmail(email);
+    if (error) throw toAuthError(error);
+  }
+
+  async resetPassword(email: string, code: string, newPassword: string): Promise<Session> {
+    // Verifying the code signs the user in (as PASSWORD_RECOVERY, which listeners ignore);
+    // they only count as signed in once the new password is saved (USER_UPDATED).
+    const verified = await this.client.auth.verifyOtp({ email, token: code, type: 'recovery' });
+    if (verified.error) throw toAuthError(verified.error);
+    const updated = await this.client.auth.updateUser({ password: newPassword });
+    if (updated.error) {
+      // Don't leave a half-finished reset signed in with the old password.
+      await this.client.auth.signOut({ scope: 'local' });
+      throw toAuthError(updated.error);
+    }
+    return toSession(verified.data.session);
+  }
+
   async signOut(): Promise<void> {
     // Supabase's default scope is 'global', which would also sign out the user's other
     // devices. Signing out of Belay on one phone should only affect that phone.
@@ -55,7 +74,8 @@ export class SupabaseAuthService implements AuthService {
 
   onSessionChange(listener: SessionListener): () => void {
     const { data } = this.client.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN') listener(toSession(session));
+      // USER_UPDATED completes a password reset; other updates repeat the same session.
+      if (event === 'SIGNED_IN' || event === 'USER_UPDATED') listener(toSession(session));
       if (event === 'SIGNED_OUT') listener(null);
     });
     return () => data.subscription.unsubscribe();

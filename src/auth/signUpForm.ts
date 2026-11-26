@@ -9,6 +9,18 @@ export type SignUpProblems = Partial<Record<keyof SignUpForm, string>>;
 
 const looksLikeEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
+/** Why this email can't be used, or undefined if it looks fine. */
+export function emailProblem(email: string): string | undefined {
+  return looksLikeEmail(email) ? undefined : 'Enter an email address like name@example.com.';
+}
+
+/** Why this password can't be used, or undefined if it is long enough. */
+export function passwordProblem(password: string): string | undefined {
+  return password.length < MINIMUM_PASSWORD_LENGTH
+    ? `Use at least ${MINIMUM_PASSWORD_LENGTH} characters.`
+    : undefined;
+}
+
 export function validateSignUp({ name, email, password }: SignUpForm): SignUpProblems {
   const problems: SignUpProblems = {};
   const trimmedName = name.trim();
@@ -16,9 +28,9 @@ export function validateSignUp({ name, email, password }: SignUpForm): SignUpPro
   else if (trimmedName.length > MAXIMUM_NAME_LENGTH) {
     problems.name = `Keep it to ${MAXIMUM_NAME_LENGTH} characters.`;
   }
-  if (!looksLikeEmail(email)) problems.email = 'Enter an email address like name@example.com.';
-  if (password.length < MINIMUM_PASSWORD_LENGTH) {
-    problems.password = `Use at least ${MINIMUM_PASSWORD_LENGTH} characters.`;
-  }
+  const badEmail = emailProblem(email);
+  if (badEmail) problems.email = badEmail;
+  const badPassword = passwordProblem(password);
+  if (badPassword) problems.password = badPassword;
   return problems;
 }
