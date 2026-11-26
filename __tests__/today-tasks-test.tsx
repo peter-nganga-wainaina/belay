@@ -5,6 +5,9 @@ import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testin
 import { type FakeAuthService } from '@/auth/FakeAuthService';
 import { createSignedInFake, TEST_PASSWORD } from '@/auth/testing/signedInFake';
 import { fakeServices } from '@/services/testing/fakeServices';
+import { dueLabel } from '@/tasks/todayTasks';
+import { localDate } from '@/time/localDate';
+import { monthOf, shiftMonth } from '@/time/monthGrid';
 
 const APP_DIR = './src/app';
 
@@ -54,6 +57,44 @@ test('an added to-do appears under To do with its due day', async () => {
   const row = screen.getByRole('checkbox', { name: 'Book a dentist' }).parent!.parent!;
   expect(within(row).getByText('Due tomorrow')).toBeOnTheScreen();
   expect(screen.getByText('1 left')).toBeOnTheScreen();
+});
+
+describe('picking a date', () => {
+  const today = () => localDate(new Date(), 'UTC');
+  const twoMonthsOn = () => `${shiftMonth(monthOf(today()), 2)}-15`;
+  const dayName = (date: string) =>
+    new Intl.DateTimeFormat('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${date}T00:00:00Z`));
+
+  async function openCalendar() {
+    await openToday();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add something' }));
+    await fireEvent.changeText(await screen.findByLabelText('What is it?'), 'Renew passport');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Pick a date' }));
+  }
+
+  test('a to-do can be due on any day months ahead', async () => {
+    await openCalendar();
+    await fireEvent.press(screen.getByRole('button', { name: 'Next month' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Next month' }));
+    await fireEvent.press(screen.getByRole('button', { name: dayName(twoMonthsOn()) }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to-do' }));
+
+    const row = (await screen.findByRole('checkbox', { name: 'Renew passport' })).parent!.parent!;
+    expect(within(row).getByText(dueLabel(twoMonthsOn(), today())!)).toBeOnTheScreen();
+  });
+
+  test('the calendar starts at this month and cannot go back before it', async () => {
+    await openCalendar();
+
+    expect(screen.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: dayName(today()) })).toBeEnabled();
+  });
 });
 
 test('a private to-do shows that only the owner can see it', async () => {

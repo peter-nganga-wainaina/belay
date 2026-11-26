@@ -11,7 +11,7 @@ const monthDayFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 const weekday = (date: LocalDate) => weekdayFormat.format(parseLocalDate(date));
-const monthDay = (date: LocalDate) => monthDayFormat.format(parseLocalDate(date));
+export const monthDay = (date: LocalDate) => monthDayFormat.format(parseLocalDate(date));
 
 const byDueThenAdded = (a: Task, b: Task) => {
   if (a.dueDate !== b.dueDate) {
@@ -49,13 +49,22 @@ export function dueLabel(dueDate: LocalDate | null, today: LocalDate): string | 
 
 export type DueDateOption = { label: string; value: LocalDate | null };
 
-/** The due dates the add sheet offers: none, today, tomorrow and the rest of the week. */
+/**
+ * The quick due dates above "Pick a date": none, today, tomorrow, the coming Saturday and
+ * the coming Monday. A chip is left out when an earlier one already means that day or the
+ * weekend has started.
+ */
 export function dueDateOptions(today: LocalDate): DueDateOption[] {
-  const laterThisWeek = [2, 3, 4, 5, 6].map((offset) => addDays(today, offset));
+  const dayOfWeek = new Date(parseLocalDate(today)).getUTCDay(); // 0 is Sunday
+  const daysToSaturday = (6 - dayOfWeek + 7) % 7;
+  const daysToMonday = (1 - dayOfWeek + 7) % 7 || 7;
   return [
     { label: 'No date', value: null },
     { label: 'Today', value: today },
     { label: 'Tomorrow', value: addDays(today, 1) },
-    ...laterThisWeek.map((date) => ({ label: weekday(date), value: date })),
+    ...(daysToSaturday >= 2 && dayOfWeek !== 0
+      ? [{ label: 'This weekend', value: addDays(today, daysToSaturday) }]
+      : []),
+    ...(daysToMonday >= 2 ? [{ label: 'Next week', value: addDays(today, daysToMonday) }] : []),
   ];
 }

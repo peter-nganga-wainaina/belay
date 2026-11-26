@@ -79,7 +79,7 @@ test('each item says what kind it is and gives its details', () => {
   });
 
   expect(queue.map(({ kind, meta }) => ({ kind, meta }))).toEqual([
-    { kind: 'habit', meta: 'Every day · 7:30 am · 20 min' },
+    { kind: 'habit', meta: 'Every day · 07:30 · 20 min' },
     { kind: 'step', meta: 'Step 2 of 3 · Plan a trip' },
     { kind: 'task', meta: 'Due today' },
     { kind: 'task', meta: 'No due date' },

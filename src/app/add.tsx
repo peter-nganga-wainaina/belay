@@ -4,22 +4,30 @@ import { ActivityIndicator } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { ChoiceChips } from '@/components/ChoiceChips';
+import { DueDatePicker } from '@/components/DueDatePicker';
 import { FormError } from '@/components/FormScreen';
 import { PressButton } from '@/components/PressButton';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
+import { Stepper } from '@/components/Stepper';
 import { TextField } from '@/components/TextField';
 import { ToggleRow } from '@/components/ToggleRow';
 import { openGoals, placementChoices } from '@/goals/goalViews';
 import { useAddGoalStep, useCreateGoal, useGoals } from '@/goals/useGoals';
 import { type TimeOfDay } from '@/habits/Habit';
-import { DEFAULT_REMINDER_TIME, DURATIONS, REMINDER_TIMES } from '@/habits/habitChoices';
+import {
+  DEFAULT_OTHER_MINUTES,
+  DEFAULT_REMINDER_TIME,
+  LENGTH_CHOICES,
+  type LengthChoice,
+  OTHER_LENGTH,
+} from '@/habits/habitChoices';
 import { useAddHabit } from '@/habits/useHabits';
 import { useProfile } from '@/profile/useProfile';
 import { type LocalDate } from '@/tasks/Task';
-import { dueDateOptions } from '@/tasks/todayTasks';
 import { useAddTask } from '@/tasks/useTasks';
 import { localDate } from '@/time/localDate';
+import { stepLength, stepTime } from '@/time/timeOfDay';
 import { useTheme } from '@/theme/useTheme';
 
 type Kind = 'task' | 'habit' | 'step' | 'goal';
@@ -63,7 +71,9 @@ export default function AddScreen() {
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState<LocalDate | null>(null);
   const [remindAt, setRemindAt] = useState<TimeOfDay>(DEFAULT_REMINDER_TIME);
-  const [minutes, setMinutes] = useState<number | null>(null);
+  const [lengthChoice, setLengthChoice] = useState<LengthChoice>(null);
+  const [otherMinutes, setOtherMinutes] = useState(DEFAULT_OTHER_MINUTES);
+  const minutes = lengthChoice === OTHER_LENGTH ? otherMinutes : lengthChoice;
   const [chosenGoalId, setChosenGoalId] = useState<string | null>(params.goal ?? null);
   // Null until the user picks a place: the default is last on whichever goal is chosen.
   const [atIndex, setAtIndex] = useState<number | null>(null);
@@ -131,27 +141,64 @@ export default function AddScreen() {
         returnKeyType="done"
       />
       {kind === 'task' ? (
-        <ChoiceChips
-          label="Due"
-          choices={dueDateOptions(localDate(new Date(), profile.data.timeZone))}
+        <DueDatePicker
+          today={localDate(new Date(), profile.data.timeZone)}
           selected={dueDate}
           onSelect={setDueDate}
         />
       ) : null}
       {kind === 'habit' ? (
         <>
-          <ChoiceChips
+          <Stepper
             label="Remind me at"
-            choices={REMINDER_TIMES}
-            selected={remindAt}
-            onSelect={setRemindAt}
+            separator=":"
+            upWord="Later"
+            downWord="Earlier"
+            parts={[
+              {
+                name: 'Reminder hour',
+                text: remindAt.slice(0, 2),
+                onStep: (step) => setRemindAt((time) => stepTime(time, 'hour', step)),
+              },
+              {
+                name: 'Reminder minutes',
+                text: remindAt.slice(3, 5),
+                onStep: (step) => setRemindAt((time) => stepTime(time, 'minute', step)),
+              },
+            ]}
           />
           <ChoiceChips
             label="How long?"
-            choices={DURATIONS}
-            selected={minutes}
-            onSelect={setMinutes}
+            choices={LENGTH_CHOICES}
+            selected={lengthChoice}
+            onSelect={(choice) => {
+              // Other starts from the chip that was chosen, so it feels like a fine-tune.
+              if (choice === OTHER_LENGTH && typeof lengthChoice === 'number') {
+                setOtherMinutes(lengthChoice);
+              }
+              setLengthChoice(choice);
+            }}
           />
+          {lengthChoice === OTHER_LENGTH ? (
+            <Stepper
+              label="Other length"
+              separator=""
+              upWord="Longer"
+              downWord="Shorter"
+              parts={[
+                {
+                  name: 'Length hours',
+                  text: `${Math.floor(otherMinutes / 60)} hr`,
+                  onStep: (step) => setOtherMinutes((m) => stepLength(m, 'hour', step)),
+                },
+                {
+                  name: 'Length minutes',
+                  text: `${otherMinutes % 60} min`,
+                  onStep: (step) => setOtherMinutes((m) => stepLength(m, 'minute', step)),
+                },
+              ]}
+            />
+          ) : null}
         </>
       ) : null}
       {kind === 'step' && goals.isError ? (

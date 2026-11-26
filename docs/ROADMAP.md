@@ -57,6 +57,8 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.8   | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip        | ✅     |
 | 2.8b  | Settings: edit name, time zone and rest days per week                             | ⬜     |
 | 2.8c  | Edit and delete to-dos, habits and goals                                          | ⬜     |
+| 2.8d  | Weekly habits (e.g. 4 times a week): own progress, kept out of the day streak     | ⬜     |
+| 2.8e  | Better pickers: any reminder time, longer lengths, due dates beyond this week     | ✅     |
 | 2.9   | Hosted Supabase project                                                           | ⬜     |
 
 Large slices were split further when we reached them. Tables for partners,

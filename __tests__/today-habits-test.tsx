@@ -27,26 +27,80 @@ async function addHabit(title: string, options: { time?: string; minutes?: strin
   await fireEvent.press(screen.getByRole('button', { name: 'Add something' }));
   await fireEvent.press(await screen.findByRole('tab', { name: 'Habit' }));
   await fireEvent.changeText(screen.getByLabelText('What is it?'), title);
-  if (options.time) await fireEvent.press(screen.getByRole('radio', { name: options.time }));
+  if (options.time) await setReminderTime(options.time);
   if (options.minutes) await fireEvent.press(screen.getByRole('radio', { name: options.minutes }));
   await fireEvent.press(screen.getByRole('button', { name: 'Add habit' }));
   await screen.findByRole('checkbox', { name: title });
 }
 
+/** Steps the reminder's hour and minutes until they read `time` ("HH:MM"). */
+async function setReminderTime(time: string) {
+  const [hour, minute] = time.split(':');
+  for (const [part, target] of [
+    ['hour', hour],
+    ['minutes', minute],
+  ] as const) {
+    for (
+      let taps = 0;
+      screen.getByLabelText(`Reminder ${part}`).props.children !== target;
+      taps++
+    ) {
+      if (taps > 24) throw new Error(`Couldn't step the reminder ${part} to ${target}`);
+      await fireEvent.press(screen.getByRole('button', { name: `Later reminder ${part}` }));
+    }
+  }
+}
+
 const rowOf = (title: string) => screen.getByRole('checkbox', { name: title }).parent!.parent!;
+const findRowOf = async (title: string) =>
+  (await screen.findByRole('checkbox', { name: title })).parent!.parent!;
 
 test('an added habit appears under Every day with its time and length', async () => {
   await openToday();
-  await addHabit('Read', { time: '7:00 am', minutes: '20 min' });
+  await addHabit('Read', { time: '07:00', minutes: '30 min' });
 
   expect(screen.getByRole('header', { name: 'Every day' })).toBeOnTheScreen();
-  expect(within(rowOf('Read')).getByText('7:00 am · 20 min')).toBeOnTheScreen();
+  expect(within(rowOf('Read')).getByText('07:00 · 30 min')).toBeOnTheScreen();
+});
+
+test('the reminder can be any five-minute time of day', async () => {
+  await openToday();
+  await addHabit('Read', { time: '06:45' });
+
+  expect(within(rowOf('Read')).getByText('06:45')).toBeOnTheScreen();
+});
+
+test('the reminder starts at 19:00 and can be stepped back', async () => {
+  await openToday();
+  await fireEvent.press(screen.getByRole('button', { name: 'Add something' }));
+  await fireEvent.press(await screen.findByRole('tab', { name: 'Habit' }));
+  await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Read');
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Earlier reminder hour' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Earlier reminder minutes' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Add habit' }));
+
+  expect(within(await findRowOf('Read')).getByText('18:55')).toBeOnTheScreen();
+});
+
+test('a length beyond the chips can be set with Other', async () => {
+  await openToday();
+  await fireEvent.press(screen.getByRole('button', { name: 'Add something' }));
+  await fireEvent.press(await screen.findByRole('tab', { name: 'Habit' }));
+  await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Hike');
+
+  await fireEvent.press(screen.getByRole('radio', { name: 'Other' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Longer length hours' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Longer length hours' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Add habit' }));
+
+  expect(within(await findRowOf('Hike')).getByText('19:00 · 2 hr 30')).toBeOnTheScreen();
 });
 
 test('habits are listed in reminder-time order', async () => {
   await openToday();
-  await addHabit('Evening walk', { time: '8:00 pm' });
-  await addHabit('Morning stretch', { time: '6:00 am' });
+  await addHabit('Evening walk', { time: '20:00' });
+  await addHabit('Morning stretch', { time: '06:00' });
 
   const titles = screen.getAllByRole('checkbox').map((box) => box.props.accessibilityLabel);
   expect(titles).toEqual(['Morning stretch', 'Evening walk']);

@@ -72,16 +72,27 @@ describe('dueLabel', () => {
 });
 
 describe('dueDateOptions', () => {
-  test('offers no date, today, tomorrow and the rest of the coming week', () => {
+  test('on a weekday offers no date, today, tomorrow, this weekend and next week', () => {
     expect(dueDateOptions('2026-03-10')).toEqual([
       { label: 'No date', value: null },
       { label: 'Today', value: '2026-03-10' },
       { label: 'Tomorrow', value: '2026-03-11' },
-      { label: 'Thu', value: '2026-03-12' },
-      { label: 'Fri', value: '2026-03-13' },
-      { label: 'Sat', value: '2026-03-14' },
-      { label: 'Sun', value: '2026-03-15' },
-      { label: 'Mon', value: '2026-03-16' },
+      { label: 'This weekend', value: '2026-03-14' },
+      { label: 'Next week', value: '2026-03-16' },
+    ]);
+  });
+
+  test('leaves out this weekend once it is tomorrow or already here', () => {
+    for (const today of ['2026-03-13', '2026-03-14', '2026-03-15']) {
+      expect(dueDateOptions(today).map((option) => option.label)).not.toContain('This weekend');
+    }
+  });
+
+  test('leaves out next week when tomorrow is already Monday', () => {
+    expect(dueDateOptions('2026-03-15').map((option) => option.label)).toEqual([
+      'No date',
+      'Today',
+      'Tomorrow',
     ]);
   });
 });

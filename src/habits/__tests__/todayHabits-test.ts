@@ -53,10 +53,10 @@ describe('habitsForDay', () => {
 
 describe('timeLabel', () => {
   test.each([
-    ['07:30', '7:30 am'],
-    ['00:05', '12:05 am'],
-    ['12:00', '12:00 pm'],
-    ['19:00', '7:00 pm'],
+    ['07:30', '07:30'],
+    ['00:05', '00:05'],
+    ['12:00', '12:00'],
+    ['19:00', '19:00'],
   ])('%s reads "%s"', (time, label) => {
     expect(timeLabel(time)).toBe(label);
   });
@@ -64,10 +64,14 @@ describe('timeLabel', () => {
 
 describe('habitMeta', () => {
   test('shows the reminder time and duration', () => {
-    expect(habitMeta(habit({ remindAt: '07:30', minutes: 20 }))).toBe('7:30 am · 20 min');
+    expect(habitMeta(habit({ remindAt: '07:30', minutes: 20 }))).toBe('07:30 · 20 min');
+  });
+
+  test('shows long durations in hours', () => {
+    expect(habitMeta(habit({ remindAt: '07:30', minutes: 90 }))).toBe('07:30 · 1 hr 30');
   });
 
   test('leaves out the duration when there is none', () => {
-    expect(habitMeta(habit({ remindAt: '07:30', minutes: null }))).toBe('7:30 am');
+    expect(habitMeta(habit({ remindAt: '07:30', minutes: null }))).toBe('07:30');
   });
 });

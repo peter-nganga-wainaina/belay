@@ -11,6 +11,18 @@ const glyphs = {
       strokeLinecap="round"
     />
   ),
+  chevronUp: (
+    <Path d="M6 15l6-6 6 6" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  chevronDown: (
+    <Path d="M6 9l6 6 6-6" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  chevronLeft: (
+    <Path d="M15 6l-6 6 6 6" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  chevronRight: (
+    <Path d="M9 6l6 6-6 6" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+  ),
   plus: <Path d="M12 5v14M5 12h14" strokeWidth={3} strokeLinecap="round" />,
   people: (
     <G strokeWidth={2} strokeLinecap="round">

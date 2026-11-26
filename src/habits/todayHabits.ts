@@ -1,4 +1,5 @@
 import { type LocalDate } from '@/time/localDate';
+import { lengthLabel } from '@/time/timeOfDay';
 
 import { type Habit, type HabitLog, type TimeOfDay } from './Habit';
 
@@ -16,15 +17,13 @@ export function habitsForDay(habits: readonly Habit[], logs: readonly HabitLog[]
   return { habits: ordered, doneCount: ordered.filter((habit) => habit.isDone).length };
 }
 
-/** "7:30 am", in the prototype's style. */
+/** "07:30": 24-hour time, as the owner chose. */
 export function timeLabel(time: TimeOfDay): string {
-  const [hours, minutes] = time.split(':').map(Number);
-  const hour12 = ((hours + 11) % 12) + 1;
-  return `${hour12}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'am' : 'pm'}`;
+  return time.slice(0, 5);
 }
 
-/** "7:30 am · 20 min": the line under a habit's title. */
+/** "07:30 · 20 min": the line under a habit's title. */
 export function habitMeta(habit: Pick<Habit, 'remindAt' | 'minutes'>): string {
   const time = timeLabel(habit.remindAt);
-  return habit.minutes ? `${time} · ${habit.minutes} min` : time;
+  return habit.minutes ? `${time} · ${lengthLabel(habit.minutes)}` : time;
 }

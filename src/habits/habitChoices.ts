@@ -1,22 +1,17 @@
-import { type TimeOfDay } from './Habit';
-import { timeLabel } from './todayHabits';
+import { lengthLabel } from '@/time/timeOfDay';
 
-// Preset reminder times stand in for a time picker: React Native has none built in that
-// also works in the web preview. A picker can replace these without touching storage.
-export const REMINDER_TIMES: readonly { label: string; value: TimeOfDay }[] = [
-  '06:00',
-  '07:00',
-  '08:00',
-  '12:00',
-  '18:00',
-  '19:00',
-  '20:00',
-  '21:00',
-].map((time) => ({ label: timeLabel(time), value: time }));
+import { type TimeOfDay } from './Habit';
 
 export const DEFAULT_REMINDER_TIME: TimeOfDay = '19:00';
 
-export const DURATIONS: readonly { label: string; value: number | null }[] = [
+/** "Other" opens a stepper for any length; it starts here if no chip was chosen. */
+export const OTHER_LENGTH = 'other';
+export const DEFAULT_OTHER_MINUTES = 30;
+
+export type LengthChoice = number | null | typeof OTHER_LENGTH;
+
+export const LENGTH_CHOICES: readonly { label: string; value: LengthChoice }[] = [
   { label: 'Any length', value: null },
-  ...[5, 10, 20, 30, 60].map((minutes) => ({ label: `${minutes} min`, value: minutes })),
+  ...[10, 30, 60, 90].map((minutes) => ({ label: lengthLabel(minutes), value: minutes })),
+  { label: 'Other', value: OTHER_LENGTH },
 ];
