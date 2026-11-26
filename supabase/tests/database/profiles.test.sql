@@ -2,7 +2,7 @@
 -- (name and IANA time zone). Every date-based feature reads the time zone, so an invalid one
 -- is rejected rather than stored. Partner read access arrives in Milestone 3.
 begin;
-select plan(16);
+select plan(20);
 
 -- Fresh users with random ids, so the tests pass whatever data the database already holds.
 create temp table test_users (handle text primary key, id uuid not null default gen_random_uuid());
@@ -102,6 +102,32 @@ select throws_ok(
   '23514',
   null,
   'rest days per week cannot exceed 7'
+);
+
+select throws_ok(
+  $$ update public.profiles set rest_days_per_week = 4 where id = pg_temp.uid('alex') $$,
+  '23514',
+  null,
+  'rest days per week cannot exceed 3, the most Settings offers'
+);
+
+select lives_ok(
+  $$ update public.profiles set rest_days_per_week = 0 where id = pg_temp.uid('alex') $$,
+  'a user can turn rest days off'
+);
+
+select throws_ok(
+  $$ update public.profiles set created_at = now() - interval '1 year' where id = pg_temp.uid('alex') $$,
+  '42501',
+  null,
+  'a user cannot change when their profile was created'
+);
+
+select throws_ok(
+  $$ update public.profiles set avatar_color = '#000000' where id = pg_temp.uid('alex') $$,
+  '42501',
+  null,
+  'a user cannot change columns Settings does not offer yet'
 );
 
 update public.profiles set name = 'Hijacked' where id = pg_temp.uid('sam');

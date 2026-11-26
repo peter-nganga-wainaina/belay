@@ -55,7 +55,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.6c  | Hiker walk and confetti when a camp is done                                       | ✅     |
 | 2.7   | Up next card: ordering, Done / Not now rotation                                   | ✅     |
 | 2.8   | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip        | ✅     |
-| 2.8b  | Settings: edit name, time zone and rest days per week                             | ⬜     |
+| 2.8b  | Settings: edit name, time zone and rest days per week                             | ✅     |
 | 2.8c  | Edit and delete to-dos, habits and goals                                          | ⬜     |
 | 2.8d  | Weekly habits (e.g. 4 times a week): own progress, kept out of the day streak     | ⬜     |
 | 2.8e  | Better pickers: any reminder time, longer lengths, due dates beyond this week     | ✅     |
@@ -66,6 +66,9 @@ activity and push tokens wait for Milestones 3 and 4.
 
 To check at 2.9: signing up with an already-confirmed email is refused locally
 (`email_taken`); the hosted project may instead hide whether an email is registered.
+
+To check on a phone (Milestone 6): whether the city search lists zones on iOS and Android.
+Where a phone can't list them, typing an exact zone name such as `Europe/Lisbon` still works.
 
 Ideas to fold in: a migration that turns on RLS automatically for every new table.
 

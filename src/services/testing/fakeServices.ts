@@ -20,6 +20,8 @@ export function fakeServices(
   auth: FakeAuthService,
   profile: Pick<Profile, 'name' | 'timeZone'> = { name: 'Alex', timeZone: 'UTC' },
 ) {
+  // Settings can change the time zone and rest days, so everything reads the live profile.
+  const profileRepository = new FakeProfileRepository(profile);
   const taskStore = new FakeTaskStore();
   const signedInTasks = async (): Promise<TasksRepository> => {
     const session = await auth.getSession();
@@ -35,7 +37,7 @@ export function fakeServices(
   const signedInHabits = async (): Promise<HabitsRepository> => {
     const session = await auth.getSession();
     if (!session) throw new Error('Not signed in');
-    return habitStore.repositoryFor(session.user.id, profile.timeZone);
+    return habitStore.repositoryFor(session.user.id, (await profileRepository.getMine()).timeZone);
   };
   const habits: HabitsRepository = {
     add: async (habit) => (await signedInHabits()).add(habit),
@@ -58,12 +60,12 @@ export function fakeServices(
     completeStep: async (id) => (await signedInGoals()).completeStep(id),
   };
   const restDayStore = new FakeRestDayStore();
-  // Settings for rest days arrive in a later slice; until then everyone has the default one.
   const streaks: StreakService = {
     refresh: async () => {
       const session = await auth.getSession();
       if (!session) throw new Error('Not signed in');
-      const user = { id: session.user.id, timeZone: profile.timeZone, restDaysPerWeek: 1 };
+      const { timeZone, restDaysPerWeek } = await profileRepository.getMine();
+      const user = { id: session.user.id, timeZone, restDaysPerWeek };
       return restDayStore.serviceFor(habitStore, user).refresh();
     },
   };
@@ -71,7 +73,7 @@ export function fakeServices(
     auth,
     goals,
     habits,
-    profile: new FakeProfileRepository(profile),
+    profile: profileRepository,
     streaks,
     tasks,
   };

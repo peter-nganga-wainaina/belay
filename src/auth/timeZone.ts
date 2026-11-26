@@ -1,13 +1,6 @@
 import { getCalendars } from 'expo-localization';
 
-function isValidTimeZone(zone: string): boolean {
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone: zone });
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { isValidTimeZone } from '@/time/timeZones';
 
 /**
  * The first candidate that is a real IANA zone, else UTC. Devices can report no zone or a
