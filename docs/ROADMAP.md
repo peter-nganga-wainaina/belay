@@ -47,7 +47,9 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.3c  | Tasks on screen: add a to-do, Today › To do, check it off                         | ✅     |
 | 2.4a  | Habits data: tables, RLS, logs in the owner's day, repository and contract        | ✅     |
 | 2.4b  | Habits on screen: add a habit, Every day section, progress ring                   | ✅     |
-| 2.5   | Goals and steps: Goals tab, new goal with first step, insert and reorder steps    | ⬜     |
+| 2.5a  | Goals and steps in the database: tables, RLS, step-rule functions, pgTAP tests    | ✅     |
+| 2.5b  | Goals repository, fake and contract tests                                         | ⬜     |
+| 2.5c  | Goals on screen: Goals tab, new goal and step in the add sheet, Today next steps  | ⬜     |
 | 2.6   | Mountain screen: port `renderPath`, camps, hiker walk, confetti                   | ⬜     |
 | 2.7   | Up next card: ordering, Done / Not now rotation                                   | ⬜     |
 | 2.8   | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip        | ⬜     |
