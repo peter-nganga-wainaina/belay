@@ -1,6 +1,7 @@
 // Integration test: a goal's mountain and its camp sheet through the real route tree, with
 // fakes for Auth, the profile and storage.
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { AccessibilityInfo } from 'react-native';
 
 import { createSignedInFake } from '@/auth/testing/signedInFake';
 import { fakeServices } from '@/services/testing/fakeServices';
@@ -13,6 +14,8 @@ jest.mock('@/services/realServices', () => ({ realServices: () => mockServices }
 beforeEach(async () => {
   mockServices = fakeServices(await createSignedInFake()).services;
 });
+
+afterEach(() => jest.restoreAllMocks());
 
 /** Creates a goal with the given camps, the first `doneCount` of them done. */
 async function givenGoal(steps: string[], doneCount = 0, title = 'Run a 10k') {
@@ -29,6 +32,10 @@ async function givenGoal(steps: string[], doneCount = 0, title = 'Run a 10k') {
 async function openMountain(goalId: string) {
   await renderRouter(APP_DIR, { initialUrl: `/goals/${goalId}` });
   await screen.findByRole('header', { name: 'Run a 10k' });
+  // Tests have no layout engine, so report the size a phone would.
+  await fireEvent(screen.getByTestId('mountain'), 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 340, height: 500 } },
+  });
 }
 
 const camp = (name: string) =>
@@ -181,4 +188,28 @@ test('a finished goal can take a new camp, which reopens the climb', async () =>
 
   expect(await screen.findByText(/1 of 2 camps/)).toBeOnTheScreen();
   expect(screen.getByText('Summit')).toBeOnTheScreen();
+});
+
+describe('celebrating a finished camp', () => {
+  test('confetti bursts once the hiker reaches the next camp', async () => {
+    const goalId = await givenGoal(['Buy shoes', 'Run 5k']);
+    await openMountain(goalId);
+    await openCamp('Buy shoes');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'I did it' }));
+
+    expect(await screen.findByTestId('confetti', {}, { timeout: 3000 })).toBeOnTheScreen();
+  });
+
+  test('with less motion asked for, there is no confetti', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const goalId = await givenGoal(['Buy shoes', 'Run 5k']);
+    await openMountain(goalId);
+    await openCamp('Buy shoes');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'I did it' }));
+    await screen.findByText(/1 of 2 camps/);
+
+    await expect(screen.findByTestId('confetti', {}, { timeout: 3000 })).rejects.toThrow();
+  });
 });

@@ -1,19 +1,21 @@
-import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Polygon, Polyline, Rect } from 'react-native-svg';
 
 import { currentCampIndex } from '@/goals/camps';
 import { type GoalStep } from '@/goals/Goal';
 import {
-  hikerSpot,
+  hikerFeet,
   MOUNTAIN_WIDTH,
   mountainLayout,
   type Point,
   walkedTrail,
 } from '@/goals/mountain';
+import { USE_NATIVE_DRIVER, useReducedMotion } from '@/lib/useReducedMotion';
 import { useTheme } from '@/theme/useTheme';
 
 import { AppText } from './AppText';
+import { Confetti } from './Confetti';
 import { Hiker } from './Hiker';
 import { Icon } from './Icon';
 
@@ -49,11 +51,15 @@ export function Mountain({ steps, seed, onCampPress }: Props) {
   const isFinished = doneCount >= steps.length;
   const left = (x: number) => `${(x / MOUNTAIN_WIDTH) * 100}%` as const;
   const top = (y: number) => `${(y / height) * 100}%` as const;
-  const hiker = hikerSpot(layout, doneCount);
   const flagTop = layout.summit.y;
+  const hiker = useHikerWalk(hikerFeet(layout, doneCount), doneCount);
 
   return (
-    <View style={[styles.frame, { aspectRatio: MOUNTAIN_WIDTH / height }]}>
+    <View
+      testID="mountain"
+      style={[styles.frame, { aspectRatio: MOUNTAIN_WIDTH / height }]}
+      onLayout={(event) => hiker.setFrameWidth(event.nativeEvent.layout.width)}
+    >
       <Svg
         viewBox={`0 0 ${MOUNTAIN_WIDTH} ${height}`}
         preserveAspectRatio="xMidYMid slice"
@@ -142,15 +148,20 @@ export function Mountain({ steps, seed, onCampPress }: Props) {
         );
       })}
 
-      <View
-        pointerEvents="none"
-        style={[
-          styles.hiker,
-          { left: left(hiker.x), top: top(hiker.y), marginTop: isFinished ? -48 : -64 },
-        ]}
-      >
-        <Hiker />
-      </View>
+      {hiker.isPlaced ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.hiker, { transform: hiker.position.getTranslateTransform() }]}
+        >
+          <Bobbing>
+            <Hiker />
+          </Bobbing>
+        </Animated.View>
+      ) : null}
+
+      {hiker.burst ? (
+        <Confetti key={hiker.burst.key} at={hiker.burst.at} onEnd={hiker.clearBurst} />
+      ) : null}
     </View>
   );
 }
@@ -188,6 +199,7 @@ function Camp({ label, state, onPress }: { label: string; state: CampState; onPr
         },
       ]}
     >
+      {state === 'current' ? <PulseRing color={palette.flame} /> : null}
       <Icon name={look.glyph as 'check' | 'flame' | 'lock'} color={look.icon} size={22} />
     </Pressable>
   );
@@ -236,7 +248,18 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
   },
-  hiker: { position: 'absolute', marginLeft: -17, zIndex: 2 },
+  // Positioned by transform so the walk can run on the native thread; the offsets put the
+  // hiker's feet (bottom centre of the 34 × 42 drawing) on the point it walks to.
+  hiker: { position: 'absolute', left: -17, top: -42, zIndex: 2 },
+  pulse: {
+    position: 'absolute',
+    top: -9,
+    left: -9,
+    right: -9,
+    bottom: -9,
+    borderRadius: 40,
+    borderWidth: 4,
+  },
 });
 
 const labelStyles = StyleSheet.create({
@@ -244,3 +267,107 @@ const labelStyles = StyleSheet.create({
   current: { backgroundColor: '#ffffff', color: '#b85400' },
   later: { backgroundColor: 'rgba(251,244,239,0.62)' },
 });
+
+const WALK_MS = 1000;
+
+/**
+ * Keeps the hiker at its spot in on-screen points, and walks it up when a camp is done
+ * while the mountain is showing, then bursts confetti. Less motion: it just moves.
+ */
+function useHikerWalk(feet: Point, doneCount: number) {
+  const isReducedMotion = useReducedMotion();
+  const [frameWidth, setFrameWidth] = useState(0);
+  const [burst, setBurst] = useState<{ key: number; at: Point } | null>(null);
+  const [position] = useState(() => new Animated.ValueXY());
+  const shownDoneCount = useRef<number | null>(null);
+  const scale = frameWidth / MOUNTAIN_WIDTH;
+  const targetX = feet.x * scale;
+  const targetY = feet.y * scale;
+
+  useEffect(() => {
+    if (frameWidth === 0) return;
+    const previous = shownDoneCount.current;
+    shownDoneCount.current = doneCount;
+    const target = { x: targetX, y: targetY };
+    if (previous === null || doneCount <= previous || isReducedMotion) {
+      position.setValue(target);
+      return;
+    }
+    const walk = Animated.timing(position, {
+      toValue: target,
+      duration: WALK_MS,
+      // The prototype's ease: a gentle start and a soft arrival.
+      easing: Easing.bezier(0.45, 0, 0.2, 1),
+      useNativeDriver: USE_NATIVE_DRIVER,
+    });
+    walk.start(({ finished }) => {
+      // Confetti pops just above the hiker's head.
+      if (finished)
+        setBurst((last) => ({ key: (last?.key ?? 0) + 1, at: { x: targetX, y: targetY - 32 } }));
+    });
+    return () => walk.stop();
+  }, [doneCount, frameWidth, targetX, targetY, isReducedMotion, position]);
+
+  const clearBurst = useCallback(() => setBurst(null), []);
+  return { position, setFrameWidth, isPlaced: frameWidth > 0, burst, clearBurst };
+}
+
+/** The hiker's gentle up-and-down while standing at camp. */
+function Bobbing({ children }: { children: ReactNode }) {
+  const isReducedMotion = useReducedMotion();
+  const [lift] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (isReducedMotion) return;
+    const half = (toValue: number) =>
+      Animated.timing(lift, {
+        toValue,
+        duration: 700,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      });
+    const loop = Animated.loop(Animated.sequence([half(-4), half(0)]));
+    loop.start();
+    return () => loop.stop();
+  }, [isReducedMotion, lift]);
+  return <Animated.View style={{ transform: [{ translateY: lift }] }}>{children}</Animated.View>;
+}
+
+/** The ring that pulses out from the current camp. */
+function PulseRing({ color }: { color: string }) {
+  const isReducedMotion = useReducedMotion();
+  const [progress] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (isReducedMotion) return;
+    const loop = Animated.loop(
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: 1600,
+        easing: Easing.linear,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [isReducedMotion, progress]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.pulse,
+        {
+          borderColor: color,
+          opacity: isReducedMotion
+            ? 0.4
+            : progress.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] }),
+          transform: [
+            {
+              scale: isReducedMotion
+                ? 1
+                : progress.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.25] }),
+            },
+          ],
+        },
+      ]}
+    />
+  );
+}

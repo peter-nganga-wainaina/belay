@@ -127,3 +127,10 @@ function seededRandom(seed: number): () => number {
     return state / modulus;
   };
 }
+
+/** Where the hiker's feet go: a little above the current camp, or on the summit. */
+export function hikerFeet(layout: MountainLayout, doneCount: number): Point {
+  const spot = hikerSpot(layout, doneCount);
+  const lift = doneCount < layout.camps.length ? 22 : 6;
+  return { x: spot.x, y: spot.y - lift };
+}

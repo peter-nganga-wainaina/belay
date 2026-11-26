@@ -1,4 +1,4 @@
-import { hikerSpot, MOUNTAIN_WIDTH, mountainLayout, walkedTrail } from '../mountain';
+import { hikerFeet, hikerSpot, MOUNTAIN_WIDTH, mountainLayout, walkedTrail } from '../mountain';
 
 test('the same seed always draws the same mountain', () => {
   expect(mountainLayout(3, 42)).toEqual(mountainLayout(3, 42));
@@ -75,5 +75,20 @@ describe('where the hiker stands', () => {
     const layout = mountainLayout(3, 1);
 
     expect(hikerSpot(layout, 3)).toEqual(layout.summit);
+  });
+});
+
+describe("the hiker's feet", () => {
+  test('stand just above the current camp', () => {
+    const layout = mountainLayout(3, 1);
+    const camp = layout.camps[1]!;
+
+    expect(hikerFeet(layout, 1)).toEqual({ x: camp.x, y: camp.y - 22 });
+  });
+
+  test('stand on the summit once every camp is done', () => {
+    const layout = mountainLayout(3, 1);
+
+    expect(hikerFeet(layout, 3)).toEqual({ x: layout.summit.x, y: layout.summit.y - 6 });
   });
 });
