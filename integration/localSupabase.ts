@@ -43,6 +43,21 @@ async function newestEmailText(email: string): Promise<string | undefined> {
 
 const findCode = (text: string | undefined) => (text && /\b(\d{6})\b/.exec(text)?.[1]) || undefined;
 
+/** A client signed in as a brand-new, confirmed user, like one person's phone. */
+export async function newSignedInClient(): Promise<SupabaseClient> {
+  const client = newClient();
+  const email = `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@test.belay`;
+  const signUp = await client.auth.signUp({ email, password: 'correct-horse-battery' });
+  if (signUp.error) throw signUp.error;
+  const verify = await client.auth.verifyOtp({
+    email,
+    token: await readLatestCode(email),
+    type: 'email',
+  });
+  if (verify.error) throw verify.error;
+  return client;
+}
+
 /** Waits for the newest email to this address in Mailpit and returns its 6-digit code. */
 export async function readLatestCode(email: string): Promise<string> {
   let text: string | undefined;
