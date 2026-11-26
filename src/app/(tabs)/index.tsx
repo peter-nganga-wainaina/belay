@@ -8,6 +8,8 @@ import { PressButton } from '@/components/PressButton';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
+import { nextGoalSteps } from '@/goals/goalViews';
+import { useCompleteGoalStep, useGoals } from '@/goals/useGoals';
 import { habitMeta, habitsForDay } from '@/habits/todayHabits';
 import { useHabitsForDay, useSetHabitDone } from '@/habits/useHabits';
 import { useProfile } from '@/profile/useProfile';
@@ -23,9 +25,11 @@ export default function TodayScreen() {
   const today = timeZone ? localDate(new Date(), timeZone) : undefined;
   const tasks = useTodayTasks(timeZone);
   const habits = useHabitsForDay(today);
+  const goals = useGoals();
   const setTaskDone = useSetTaskDone();
   const setHabitDone = useSetHabitDone();
-  const queries = [profile, tasks, habits];
+  const completeStep = useCompleteGoalStep();
+  const queries = [profile, tasks, habits, goals];
 
   if (queries.some((query) => query.isError)) {
     return (
@@ -40,7 +44,7 @@ export default function TodayScreen() {
     );
   }
 
-  if (!profile.data || !tasks.data || !habits.data || !timeZone || !today) {
+  if (!profile.data || !tasks.data || !habits.data || !goals.data || !timeZone || !today) {
     return (
       <Screen title="Today">
         <ActivityIndicator accessibilityLabel="Loading" color={palette.accent} />
@@ -51,11 +55,13 @@ export default function TodayScreen() {
   const now = new Date();
   const todo = tasksForToday(tasks.data, now, timeZone);
   const everyDay = habitsForDay(habits.data.habits, habits.data.logs, today);
-  const isEmpty = everyDay.habits.length + todo.open.length + todo.done.length === 0;
+  const goalSteps = nextGoalSteps(goals.data);
+  const isEmpty =
+    everyDay.habits.length + goalSteps.length + todo.open.length + todo.done.length === 0;
 
   return (
     <Screen title="Today" subtitle={`Hi ${profile.data.name} · ${longDate(now, timeZone)}`}>
-      {setTaskDone.isError || setHabitDone.isError ? (
+      {setTaskDone.isError || setHabitDone.isError || completeStep.isError ? (
         <FormError message="That change didn't save. Check your connection and try again." />
       ) : null}
 
@@ -87,6 +93,22 @@ export default function TodayScreen() {
               onToggle={() =>
                 setHabitDone.mutate({ habitId: habit.id, day: today, isDone: !habit.isDone })
               }
+            />
+          ))}
+        </View>
+      ) : null}
+
+      {goalSteps.length > 0 ? (
+        <View>
+          <SectionHeader title="Next goal steps" note="one per goal" />
+          {goalSteps.map((step) => (
+            <CheckRow
+              key={step.stepId}
+              title={step.title}
+              meta={step.goalTitle}
+              isDone={false}
+              isPrivate={!step.shared}
+              onToggle={() => completeStep.mutate(step.stepId)}
             />
           ))}
         </View>

@@ -1,0 +1,62 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { useSignedInUser } from '@/auth/useSignedInUser';
+import { useServices } from '@/services/ServicesContext';
+
+import { type Goal, type NewGoal } from './Goal';
+
+const goalsKey = (userId: string) => ['goals', userId] as const;
+
+export function useGoals() {
+  const { goals } = useServices();
+  const { id } = useSignedInUser();
+  return useQuery({ queryKey: goalsKey(id), queryFn: () => goals.listMine() });
+}
+
+export function useCreateGoal() {
+  const { goals } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (goal: NewGoal) => goals.create(goal),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
+  });
+}
+
+export function useAddGoalStep() {
+  const { goals } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goalId, title, atIndex }: { goalId: string; title: string; atIndex: number }) =>
+      goals.addStep(goalId, title, atIndex),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
+  });
+}
+
+/** Marks a goal's current camp done, updating the screen before the server answers. */
+export function useCompleteGoalStep() {
+  const { goals } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (stepId: string) => goals.completeStep(stepId),
+    onMutate: async (stepId) => {
+      await queryClient.cancelQueries({ queryKey: goalsKey(id) });
+      const previous = queryClient.getQueryData<Goal[]>(goalsKey(id));
+      queryClient.setQueryData<Goal[]>(goalsKey(id), (current) =>
+        current?.map((goal) => ({
+          ...goal,
+          steps: goal.steps.map((step) =>
+            step.id === stepId ? { ...step, doneAt: step.doneAt ?? new Date() } : step,
+          ),
+        })),
+      );
+      return { previous };
+    },
+    onError: (_error, _stepId, context) => {
+      queryClient.setQueryData(goalsKey(id), context?.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
+  });
+}
