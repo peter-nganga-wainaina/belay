@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -8,6 +9,7 @@ import { PressButton } from '@/components/PressButton';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
+import { AllClearCard, UpNextCard } from '@/components/UpNextCard';
 import { nextGoalSteps } from '@/goals/goalViews';
 import { useCompleteGoalStep, useGoals } from '@/goals/useGoals';
 import { habitMeta, habitsForDay } from '@/habits/todayHabits';
@@ -16,6 +18,7 @@ import { useProfile } from '@/profile/useProfile';
 import { dueLabel, tasksForToday } from '@/tasks/todayTasks';
 import { useSetTaskDone, useTodayTasks } from '@/tasks/useTasks';
 import { localDate, longDate } from '@/time/localDate';
+import { pickUpNext, type UpNextItem, upNextQueue } from '@/today/upNext';
 import { useTheme } from '@/theme/useTheme';
 
 export default function TodayScreen() {
@@ -29,6 +32,8 @@ export default function TodayScreen() {
   const setTaskDone = useSetTaskDone();
   const setHabitDone = useSetHabitDone();
   const completeStep = useCompleteGoalStep();
+  // How many times "Not now" was pressed. Not saved: skipping carries no penalty.
+  const [skips, setSkips] = useState(0);
   const queries = [profile, tasks, habits, goals];
 
   if (queries.some((query) => query.isError)) {
@@ -56,6 +61,15 @@ export default function TodayScreen() {
   const todo = tasksForToday(tasks.data, now, timeZone);
   const everyDay = habitsForDay(habits.data.habits, habits.data.logs, today);
   const goalSteps = nextGoalSteps(goals.data);
+  const upNext = pickUpNext(
+    upNextQueue({ habits: everyDay.habits, goals: goals.data, tasks: todo.open, today }),
+    skips,
+  );
+  const finish = (item: UpNextItem) => {
+    if (item.kind === 'habit') setHabitDone.mutate({ habitId: item.id, day: today, isDone: true });
+    if (item.kind === 'step') completeStep.mutate(item.id);
+    if (item.kind === 'task') setTaskDone.mutate({ taskId: item.id, isDone: true });
+  };
   const isEmpty =
     everyDay.habits.length + goalSteps.length + todo.open.length + todo.done.length === 0;
 
@@ -73,6 +87,17 @@ export default function TodayScreen() {
           <PressButton label="Add your first to-do" onPress={() => router.push('/add')} />
         </View>
       ) : null}
+
+      {upNext ? (
+        <UpNextCard
+          item={upNext.item}
+          laterCount={upNext.laterCount}
+          isBusy={setHabitDone.isPending || completeStep.isPending || setTaskDone.isPending}
+          onDone={() => finish(upNext.item)}
+          onNotNow={() => setSkips((count) => count + 1)}
+        />
+      ) : null}
+      {!upNext && !isEmpty ? <AllClearCard /> : null}
 
       {everyDay.habits.length > 0 ? (
         <View>

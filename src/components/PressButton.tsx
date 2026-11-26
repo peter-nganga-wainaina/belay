@@ -5,7 +5,7 @@ import { useTheme } from '@/theme/useTheme';
 
 import { AppText } from './AppText';
 
-type Variant = 'maroon' | 'flame' | 'ghost';
+type Variant = 'maroon' | 'flame' | 'ghost' | 'white';
 
 type Props = {
   label: string;
@@ -25,6 +25,9 @@ function colorsFor(variant: Variant, palette: Palette) {
       return { face: palette.flame, shadow: palette.flameShadow, text: palette.onBrand };
     case 'ghost':
       return { face: palette.soft, shadow: palette.off, text: palette.ink };
+    // For use on a maroon card.
+    case 'white':
+      return { face: palette.onBrand, shadow: '#d9b9c4', text: palette.maroon };
   }
 }
 

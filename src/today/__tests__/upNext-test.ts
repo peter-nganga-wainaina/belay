@@ -1,0 +1,123 @@
+import { type Goal } from '@/goals/Goal';
+import { type HabitForDay } from '@/habits/todayHabits';
+import { type Task } from '@/tasks/Task';
+
+import { pickUpNext, upNextQueue } from '../upNext';
+
+const TODAY = '2026-03-02';
+const CREATED = new Date('2026-01-01T00:00:00Z');
+
+const habit = (title: string, isDone = false): HabitForDay => ({
+  id: `habit-${title}`,
+  title,
+  minutes: 20,
+  remindAt: '07:30',
+  shared: true,
+  createdAt: CREATED,
+  isDone,
+});
+
+const task = (title: string, dueDate: string | null = TODAY, isDone = false): Task => ({
+  id: `task-${title}`,
+  title,
+  dueDate,
+  shared: true,
+  createdAt: CREATED,
+  doneAt: isDone ? CREATED : null,
+});
+
+const goal = (title: string, steps: [string, boolean][]): Goal => ({
+  id: `goal-${title}`,
+  title,
+  shared: true,
+  seed: 1,
+  createdAt: CREATED,
+  completedAt: null,
+  steps: steps.map(([stepTitle, isDone]) => ({
+    id: `step-${stepTitle}`,
+    title: stepTitle,
+    doneAt: isDone ? CREATED : null,
+  })),
+});
+
+const titles = (queue: ReturnType<typeof upNextQueue>) => queue.map((item) => item.title);
+
+test('open habits come first, then each goal’s current step, then open to-dos', () => {
+  const queue = upNextQueue({
+    habits: [habit('Stretch'), habit('Read')],
+    goals: [goal('Plan a trip', [['Pick dates', false]])],
+    tasks: [task('Call the bank')],
+    today: TODAY,
+  });
+
+  expect(titles(queue)).toEqual(['Stretch', 'Read', 'Pick dates', 'Call the bank']);
+});
+
+test('anything already done is left out', () => {
+  const queue = upNextQueue({
+    habits: [habit('Stretch', true)],
+    goals: [goal('Run a 10k', [['Buy shoes', true]])],
+    tasks: [task('Call the bank', TODAY, true)],
+    today: TODAY,
+  });
+
+  expect(queue).toEqual([]);
+});
+
+test('each item says what kind it is and gives its details', () => {
+  const queue = upNextQueue({
+    habits: [habit('Read')],
+    goals: [
+      goal('Plan a trip', [
+        ['Pick dates', true],
+        ['Book flights', false],
+        ['Pack', false],
+      ]),
+    ],
+    tasks: [task('Call the bank'), task('Sort the garage', null)],
+    today: TODAY,
+  });
+
+  expect(queue.map(({ kind, meta }) => ({ kind, meta }))).toEqual([
+    { kind: 'habit', meta: 'Every day · 7:30 am · 20 min' },
+    { kind: 'step', meta: 'Step 2 of 3 · Plan a trip' },
+    { kind: 'task', meta: 'Due today' },
+    { kind: 'task', meta: 'No due date' },
+  ]);
+});
+
+test('a goal step is identified by the step, so it can be completed', () => {
+  const [item] = upNextQueue({
+    habits: [],
+    goals: [goal('Plan a trip', [['Pick dates', false]])],
+    tasks: [],
+    today: TODAY,
+  });
+
+  expect(item).toMatchObject({ kind: 'step', id: 'step-Pick dates' });
+});
+
+describe('choosing the one thing to show', () => {
+  const queue = upNextQueue({
+    habits: [habit('Read')],
+    goals: [],
+    tasks: [task('Call the bank'), task('Sort the garage')],
+    today: TODAY,
+  });
+
+  test('without skipping, it is the first item, with the rest counted', () => {
+    expect(pickUpNext(queue, 0)).toMatchObject({ item: { title: 'Read' }, laterCount: 2 });
+  });
+
+  test('"Not now" moves on to the next item', () => {
+    expect(pickUpNext(queue, 1)?.item.title).toBe('Call the bank');
+  });
+
+  test('skipping past the end comes back round to the start', () => {
+    expect(pickUpNext(queue, 3)?.item.title).toBe('Read');
+  });
+
+  test('with nothing left there is nothing to show', () => {
+    expect(pickUpNext([], 2)).toBeNull();
+  });
+});
