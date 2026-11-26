@@ -46,6 +46,8 @@ export function fakeServices(
     listActive: async () => (await signedInHabits()).listActive(),
     listLogsSince: async (day) => (await signedInHabits()).listLogsSince(day),
     setDoneOn: async (id, day, isDone) => (await signedInHabits()).setDoneOn(id, day, isDone),
+    update: async (id, changes) => (await signedInHabits()).update(id, changes),
+    archive: async (id) => (await signedInHabits()).archive(id),
   };
   const goalStore = new FakeGoalStore();
   const signedInGoals = async (): Promise<GoalsRepository> => {

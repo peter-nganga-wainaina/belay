@@ -5,7 +5,7 @@ import { useServices } from '@/services/ServicesContext';
 import { streakKey } from '@/streaks/useStreak';
 import { type LocalDate } from '@/time/localDate';
 
-import { type Habit, type HabitLog, type NewHabit } from './Habit';
+import { type Habit, type HabitChanges, type HabitLog, type NewHabit } from './Habit';
 
 const habitsKey = (userId: string) => ['habits', userId] as const;
 
@@ -63,6 +63,32 @@ export function useSetHabitDone() {
       context?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
     },
     onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: habitsKey(id) }),
+        queryClient.invalidateQueries({ queryKey: streakKey(id) }),
+      ]),
+  });
+}
+
+export function useUpdateHabit() {
+  const { habits } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ habitId, changes }: { habitId: string; changes: HabitChanges }) =>
+      habits.update(habitId, changes),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: habitsKey(id) }),
+  });
+}
+
+/** Takes a habit off Today. It stops counting towards today's streak, so that changes too. */
+export function useArchiveHabit() {
+  const { habits } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (habitId: string) => habits.archive(habitId),
+    onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: habitsKey(id) }),
         queryClient.invalidateQueries({ queryKey: streakKey(id) }),

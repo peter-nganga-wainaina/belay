@@ -15,3 +15,13 @@ export const LENGTH_CHOICES: readonly { label: string; value: LengthChoice }[] =
   ...[10, 30, 60, 90].map((minutes) => ({ label: lengthLabel(minutes), value: minutes })),
   { label: 'Other', value: OTHER_LENGTH },
 ];
+
+/** Which chip a saved length shows as, and where the Other stepper starts. */
+export function lengthChoiceFor(minutes: number | null): {
+  choice: LengthChoice;
+  otherMinutes: number;
+} {
+  if (minutes === null) return { choice: null, otherMinutes: DEFAULT_OTHER_MINUTES };
+  const hasChip = LENGTH_CHOICES.some((option) => option.value === minutes);
+  return { choice: hasChip ? minutes : OTHER_LENGTH, otherMinutes: minutes };
+}

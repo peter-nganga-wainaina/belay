@@ -58,6 +58,17 @@ export function describeStreakContract(name: string, harness: StreakContractHarn
       expect((await streaks.refresh()).streak).toBe(0);
     });
 
+    test('an archived habit no longer counts towards today', async () => {
+      const { habits, streaks } = await harness.newUser();
+      const { id } = await habits.add(READ);
+      const stretch = await habits.add({ ...READ, title: 'Stretch' });
+      await habits.setDoneOn(id, today(), true);
+
+      await habits.archive(stretch.id);
+
+      expect((await streaks.refresh()).streak).toBe(1);
+    });
+
     test("another user's habits never count", async () => {
       const mine = await harness.newUser();
       const theirs = await harness.newUser();

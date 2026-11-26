@@ -103,5 +103,63 @@ export function describeHabitsContract(name: string, harness: HabitsContractHarn
       await expect(mine.setDoneOn(id, today(), true)).rejects.toThrow();
       expect(await theirs.listLogsSince(today())).toEqual([]);
     });
+
+    test('editing a habit changes what was entered', async () => {
+      const habits = await harness.newUser();
+      const added = await habits.add(READ);
+      const changes = { title: 'Read a chapter', minutes: 45, remindAt: '21:15', shared: false };
+
+      const edited = await habits.update(added.id, changes);
+
+      expect(edited).toEqual({ ...added, ...changes });
+      expect(await habits.listActive()).toEqual([edited]);
+    });
+
+    test('an edit can clear the length and leaves out fields unchanged', async () => {
+      const habits = await harness.newUser();
+      const added = await habits.add(READ);
+
+      const edited = await habits.update(added.id, { minutes: null });
+
+      expect(edited).toEqual({ ...added, minutes: null });
+    });
+
+    test('an edit to a blank title is refused and changes nothing', async () => {
+      const habits = await harness.newUser();
+      const added = await habits.add(READ);
+
+      await expect(habits.update(added.id, { title: ' ', minutes: 5 })).rejects.toThrow();
+      expect(await habits.listActive()).toEqual([added]);
+    });
+
+    test('an archived habit is no longer listed, but its logs stay', async () => {
+      const habits = await harness.newUser();
+      const kept = await habits.add({ ...READ, title: 'Stretch' });
+      const { id } = await habits.add(READ);
+      await habits.setDoneOn(id, today(), true);
+
+      await habits.archive(id);
+
+      expect(await habits.listActive()).toEqual([kept]);
+      expect(await habits.listLogsSince(today())).toEqual([{ habitId: id, day: today() }]);
+    });
+
+    test('archiving a habit twice fails', async () => {
+      const habits = await harness.newUser();
+      const { id } = await habits.add(READ);
+      await habits.archive(id);
+
+      await expect(habits.archive(id)).rejects.toThrow();
+    });
+
+    test("editing or archiving another user's habit fails and leaves it as it was", async () => {
+      const mine = await harness.newUser();
+      const theirs = await harness.newUser();
+      const theirHabit = await theirs.add(READ);
+
+      await expect(mine.update(theirHabit.id, { title: 'Hijacked' })).rejects.toThrow();
+      await expect(mine.archive(theirHabit.id)).rejects.toThrow();
+      expect(await theirs.listActive()).toEqual([theirHabit]);
+    });
   });
 }

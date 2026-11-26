@@ -3,9 +3,15 @@
 
 import { localDate, type LocalDate } from '@/time/localDate';
 
-import { type Habit, type HabitLog, type HabitsRepository, type NewHabit } from './Habit';
+import {
+  type Habit,
+  type HabitChanges,
+  type HabitLog,
+  type HabitsRepository,
+  type NewHabit,
+} from './Habit';
 
-type StoredHabit = Habit & { ownerId: string };
+type StoredHabit = Habit & { ownerId: string; archivedAt: Date | null };
 
 export class FakeHabitStore {
   readonly habits: StoredHabit[] = [];
@@ -36,13 +42,16 @@ class FakeHabitsRepository implements HabitsRepository {
       id: this.store.newId(),
       ownerId: this.userId,
       createdAt: new Date(),
+      archivedAt: null,
     };
     this.store.habits.push(stored);
     return toHabit(stored);
   }
 
   async listActive(): Promise<Habit[]> {
-    return this.ownHabits().map(toHabit);
+    return this.ownHabits()
+      .filter((habit) => habit.archivedAt === null)
+      .map(toHabit);
   }
 
   async listLogsSince(fromDay: LocalDate): Promise<HabitLog[]> {
@@ -67,11 +76,29 @@ class FakeHabitsRepository implements HabitsRepository {
     if (index < 0) this.store.logs.push({ habitId, day });
   }
 
+  async update(habitId: string, changes: HabitChanges): Promise<Habit> {
+    const habit = this.ownHabits().find((candidate) => candidate.id === habitId);
+    if (!habit) throw new Error('Could not change the habit: not found');
+    if (changes.title !== undefined && changes.title.trim().length === 0) {
+      throw new Error('Could not change the habit: title is blank');
+    }
+    Object.assign(habit, changes);
+    return toHabit(habit);
+  }
+
+  async archive(habitId: string): Promise<void> {
+    const habit = this.ownHabits().find(
+      (candidate) => candidate.id === habitId && candidate.archivedAt === null,
+    );
+    if (!habit) throw new Error('Could not archive the habit: not found');
+    habit.archivedAt = new Date();
+  }
+
   private ownHabits() {
     return this.store.habits.filter((habit) => habit.ownerId === this.userId);
   }
 }
 
-function toHabit({ ownerId: _ownerId, ...habit }: StoredHabit): Habit {
+function toHabit({ ownerId: _ownerId, archivedAt: _archivedAt, ...habit }: StoredHabit): Habit {
   return { ...habit };
 }

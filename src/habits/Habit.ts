@@ -16,6 +16,9 @@ export type Habit = {
 
 export type NewHabit = Omit<Habit, 'id' | 'createdAt'>;
 
+/** What an edit can change; fields left out stay as they are. */
+export type HabitChanges = Partial<NewHabit>;
+
 /** One habit done on one day, in its owner's time zone. */
 export type HabitLog = { habitId: string; day: LocalDate };
 
@@ -32,4 +35,14 @@ export interface HabitsRepository {
    * owner's time zone.
    */
   setDoneOn(habitId: string, day: LocalDate, isDone: boolean): Promise<void>;
+  /**
+   * Changes a habit's title, length, reminder or sharing. Fails, changing nothing, for a
+   * blank title or a habit that doesn't exist or belongs to someone else.
+   */
+  update(habitId: string, changes: HabitChanges): Promise<Habit>;
+  /**
+   * Takes a habit off the list from now on, keeping its logs. It stops counting towards the
+   * streak from today. Fails for a habit that is missing, someone else's or already archived.
+   */
+  archive(habitId: string): Promise<void>;
 }

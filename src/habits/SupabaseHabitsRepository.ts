@@ -2,7 +2,13 @@ import { type SupabaseClient } from '@supabase/supabase-js';
 
 import { type LocalDate } from '@/time/localDate';
 
-import { type Habit, type HabitLog, type HabitsRepository, type NewHabit } from './Habit';
+import {
+  type Habit,
+  type HabitChanges,
+  type HabitLog,
+  type HabitsRepository,
+  type NewHabit,
+} from './Habit';
 
 type HabitRow = {
   id: string;
@@ -57,6 +63,28 @@ export class SupabaseHabitsRepository implements HabitsRepository {
           .upsert({ habit_id: habitId, day }, { ignoreDuplicates: true })
       : await this.client.from('habit_logs').delete().eq('habit_id', habitId).eq('day', day);
     if (error) throw new Error(`Could not update the habit: ${error.message}`, { cause: error });
+  }
+
+  async update(
+    habitId: string,
+    { title, minutes, remindAt, shared }: HabitChanges,
+  ): Promise<Habit> {
+    const { data, error } = await this.client
+      .from('habits')
+      // Undefined fields are left out of the request, so they stay as they are.
+      .update({ title, minutes, remind_at: remindAt, shared })
+      .eq('id', habitId)
+      .select(COLUMNS)
+      // Another user's habit matches no rows under RLS, which .single() reports as an error.
+      .single<HabitRow>();
+    if (error) throw new Error(`Could not change the habit: ${error.message}`, { cause: error });
+    return toHabit(data);
+  }
+
+  async archive(habitId: string): Promise<void> {
+    // A database function, so the archive time can't be back-dated from the app.
+    const { error } = await this.client.rpc('archive_habit', { target_habit_id: habitId });
+    if (error) throw new Error(`Could not archive the habit: ${error.message}`, { cause: error });
   }
 }
 

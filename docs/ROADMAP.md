@@ -57,7 +57,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.8   | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip        | ✅     |
 | 2.8b  | Settings: edit name, time zone and rest days per week                             | ✅     |
 | 2.8c1 | Edit and delete to-dos: tap a to-do on Today to change or delete it               | ✅     |
-| 2.8c2 | Edit habits and archive them, keeping their streak history                        | ⬜     |
+| 2.8c2 | Edit habits and archive them, keeping their streak history                        | ✅     |
 | 2.8c3 | Rename or re-share goals, and delete them after asking                            | ⬜     |
 | 2.8d  | Weekly habits (e.g. 4 times a week): own progress, kept out of the day streak     | ⬜     |
 | 2.8e  | Better pickers: any reminder time, longer lengths, due dates beyond this week     | ✅     |

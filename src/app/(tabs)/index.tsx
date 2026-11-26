@@ -137,6 +137,7 @@ export default function TodayScreen() {
               onToggle={() =>
                 setHabitDone.mutate({ habitId: habit.id, day: today, isDone: !habit.isDone })
               }
+              onOpen={() => router.push({ pathname: '/edit-habit', params: { id: habit.id } })}
             />
           ))}
         </View>

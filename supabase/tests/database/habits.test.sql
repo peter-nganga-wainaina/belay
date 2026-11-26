@@ -2,7 +2,7 @@
 -- nobody else can see or change them. Logs can't be for a day that hasn't started yet in
 -- the owner's time zone.
 begin;
-select plan(13);
+select plan(22);
 
 -- Fresh users with random ids, so the tests pass whatever data the database already holds.
 -- Their profiles are created by the sign-up trigger, with time zone UTC.
@@ -116,6 +116,75 @@ select ok(
 select lives_ok(
   $$ delete from public.habit_logs where day = (now() at time zone 'UTC')::date $$,
   'a user can unlog a day'
+);
+
+-- Editing and archiving (2.8c). Archived habits keep their history and stop counting
+-- towards streaks from the day they were archived, so the archive time is the database's to set.
+select lives_ok(
+  $$ update public.habits set title = 'Read a chapter', minutes = 30, remind_at = '21:15', shared = true
+     where title = 'Read' $$,
+  'a user can change their habit''s title, length, reminder and sharing'
+);
+
+select throws_ok(
+  $$ update public.habits set archived_at = now() - interval '30 days' $$,
+  '42501',
+  null,
+  'a user cannot set when a habit was archived, so past days cannot be rewritten'
+);
+
+select throws_ok(
+  $$ update public.habits set created_at = now() - interval '1 year' $$,
+  '42501',
+  null,
+  'a user cannot change when their habit was created'
+);
+
+select throws_ok(
+  $$ delete from public.habits $$,
+  '42501',
+  null,
+  'a user cannot delete a habit outright, which would erase its history'
+);
+
+select pg_temp.sign_in_as('sam');
+
+select throws_ok(
+  format($$ select public.archive_habit(%L) $$,
+    (select id from test_users where handle = 'alex')),
+  'P0002',
+  null,
+  'archiving a habit that does not exist fails'
+);
+
+select set_config('role', 'postgres', true);
+create temp table alex_habit as select id from public.habits where owner_id = pg_temp.uid('alex');
+grant select on alex_habit to public;
+select pg_temp.sign_in_as('sam');
+
+select throws_ok(
+  $$ select public.archive_habit((select id from alex_habit)) $$,
+  'P0002',
+  null,
+  'another user cannot archive the habit'
+);
+
+select pg_temp.sign_in_as('alex');
+
+select lives_ok(
+  $$ select public.archive_habit((select id from alex_habit)) $$,
+  'a user can archive their habit'
+);
+
+select ok(
+  (select archived_at between now() - interval '1 minute' and now() from public.habits
+   where id = (select id from alex_habit)),
+  'archiving stamps the current time'
+);
+
+select ok(
+  (select count(*) from public.habit_logs where habit_id = (select id from alex_habit)) > 0,
+  'an archived habit keeps its logs'
 );
 
 select * from finish();
