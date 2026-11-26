@@ -68,3 +68,13 @@ export function addDays(date: LocalDate, days: number): LocalDate {
 export function daysBetween(from: LocalDate, to: LocalDate): number {
   return Math.round((parseLocalDate(to) - parseLocalDate(from)) / DAY_MS);
 }
+
+/** "Tuesday, March 10": the day `now` falls on in `timeZone`, in English for now. */
+export function longDate(now: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    timeZone,
+  }).format(now);
+}

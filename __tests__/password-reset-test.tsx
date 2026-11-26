@@ -9,7 +9,10 @@ const APP_DIR = './src/app';
 const NEW_PASSWORD = 'a-brand-new-password';
 
 let mockAuth: FakeAuthService;
-jest.mock('@/auth/appAuthService', () => ({ appAuthService: () => mockAuth }));
+jest.mock('@/services/realServices', () => {
+  const { fakeServices } = jest.requireActual('@/services/testing/fakeServices');
+  return { realServices: () => fakeServices(mockAuth).services };
+});
 
 async function fill(label: string, text: string) {
   await fireEvent.changeText(screen.getByLabelText(label), text);

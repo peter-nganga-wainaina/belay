@@ -1,4 +1,4 @@
-import { addDays, localDate, startOfLocalDay } from '../localDate';
+import { addDays, localDate, longDate, startOfLocalDay } from '../localDate';
 
 describe('localDate', () => {
   const instant = new Date('2026-03-10T22:30:00Z');
@@ -43,5 +43,14 @@ describe('startOfLocalDay', () => {
     const now = new Date('2026-03-08T15:00:00Z');
 
     expect(startOfLocalDay(now, 'America/New_York').toISOString()).toBe('2026-03-08T05:00:00.000Z');
+  });
+});
+
+describe('longDate', () => {
+  test("names the day in the owner's time zone", () => {
+    const now = new Date('2026-03-10T22:30:00Z');
+
+    expect(longDate(now, 'UTC')).toBe('Tuesday, March 10');
+    expect(longDate(now, 'Pacific/Auckland')).toBe('Wednesday, March 11');
   });
 });

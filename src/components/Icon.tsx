@@ -1,4 +1,4 @@
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 // Line icons ported from the <symbol> set in prototype.html (24×24 viewBox).
 const glyphs = {
@@ -17,6 +17,15 @@ const glyphs = {
       <Circle cx={9} cy={8} r={3.2} />
       <Circle cx={17} cy={9} r={2.6} />
       <Path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.4c2.9 0 5.5 2 5.5 5" />
+    </G>
+  ),
+  check: (
+    <Path d="M5 12.5l4.5 4.5L19 7.5" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  lock: (
+    <G strokeWidth={2.2}>
+      <Rect x={5} y={11} width={14} height={10} rx={2.5} />
+      <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </G>
   ),
   bell: (

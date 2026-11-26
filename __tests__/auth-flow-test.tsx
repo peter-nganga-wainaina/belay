@@ -12,7 +12,10 @@ import {
 const APP_DIR = './src/app';
 
 let mockAuth: FakeAuthService;
-jest.mock('@/auth/appAuthService', () => ({ appAuthService: () => mockAuth }));
+jest.mock('@/services/realServices', () => {
+  const { fakeServices } = jest.requireActual('@/services/testing/fakeServices');
+  return { realServices: () => fakeServices(mockAuth).services };
+});
 
 async function openApp(fake: FakeAuthService, initialUrl = '/') {
   mockAuth = fake;

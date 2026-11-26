@@ -9,10 +9,13 @@ import {
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 
-import { appAuthService } from '@/auth/appAuthService';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { createQueryClient, refetchWhenAppReturns } from '@/lib/queryClient';
+import { realServices } from '@/services/realServices';
+import { ServicesContext } from '@/services/ServicesContext';
 import { useTheme } from '@/theme/useTheme';
 
 // Keep the splash screen up until Lexend and the saved session are ready, so text never flashes
@@ -20,16 +23,24 @@ import { useTheme } from '@/theme/useTheme';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [services] = useState(realServices);
+  const [queryClient] = useState(createQueryClient);
+  useEffect(refetchWhenAppReturns, []);
   return (
-    <AuthProvider service={appAuthService()}>
-      <RootStack />
-    </AuthProvider>
+    <ServicesContext.Provider value={services}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider service={services.auth}>
+          <RootStack />
+        </AuthProvider>
+      </QueryClientProvider>
+    </ServicesContext.Provider>
   );
 }
 
 function RootStack() {
   const palette = useTheme();
   const { state } = useAuth();
+  const queryClient = useQueryClient();
   const [fontsLoaded, fontError] = useFonts({
     Lexend_400Regular,
     Lexend_500Medium,
@@ -47,6 +58,11 @@ function RootStack() {
   useEffect(() => {
     if (isReady) SplashScreen.hideAsync();
   }, [isReady]);
+
+  // Nothing cached for one user may show up for the next one on the same phone.
+  useEffect(() => {
+    if (state.status === 'signedOut') queryClient.clear();
+  }, [state.status, queryClient]);
 
   if (!isReady) return null;
 

@@ -1,0 +1,15 @@
+import { SupabaseAuthService } from '@/auth/SupabaseAuthService';
+import { supabase } from '@/lib/supabase';
+import { SupabaseProfileRepository } from '@/profile/SupabaseProfileRepository';
+import { SupabaseTasksRepository } from '@/tasks/SupabaseTasksRepository';
+
+import { type AppServices } from './ServicesContext';
+
+/** The real services, backed by Supabase. Screen tests replace this module with fakes. */
+export function realServices(): AppServices {
+  return {
+    auth: new SupabaseAuthService(supabase),
+    profile: new SupabaseProfileRepository(supabase),
+    tasks: new SupabaseTasksRepository(supabase),
+  };
+}

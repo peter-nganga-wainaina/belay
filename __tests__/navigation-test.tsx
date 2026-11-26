@@ -2,13 +2,16 @@
 // would, through the tab bar.
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
-import { type AuthService } from '@/auth/AuthService';
+import { type FakeAuthService } from '@/auth/FakeAuthService';
 import { createSignedInFake } from '@/auth/testing/signedInFake';
 
 const APP_DIR = './src/app';
 
-let mockAuth: AuthService;
-jest.mock('@/auth/appAuthService', () => ({ appAuthService: () => mockAuth }));
+let mockAuth: FakeAuthService;
+jest.mock('@/services/realServices', () => {
+  const { fakeServices } = jest.requireActual('@/services/testing/fakeServices');
+  return { realServices: () => fakeServices(mockAuth).services };
+});
 
 describe('app navigation', () => {
   beforeEach(async () => {
