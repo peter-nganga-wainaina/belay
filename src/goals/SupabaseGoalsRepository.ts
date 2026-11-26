@@ -1,0 +1,97 @@
+import { type SupabaseClient } from '@supabase/supabase-js';
+
+import { type Direction } from './camps';
+import { type Goal, type GoalsRepository, type NewGoal } from './Goal';
+
+type GoalRow = {
+  id: string;
+  title: string;
+  shared: boolean;
+  seed: number;
+  created_at: string;
+  completed_at: string | null;
+  goal_steps: { id: string; title: string; position: number; done_at: string | null }[];
+};
+
+const COLUMNS =
+  'id, title, shared, seed, created_at, completed_at, goal_steps (id, title, position, done_at)';
+
+/**
+ * GoalsRepository backed by `goals` and `goal_steps`, limited to the owner by RLS. Steps
+ * change only through database functions, which keep the camp rules.
+ */
+export class SupabaseGoalsRepository implements GoalsRepository {
+  constructor(private readonly client: SupabaseClient) {}
+
+  async create({ title, shared, firstStep }: NewGoal): Promise<Goal> {
+    const id = await this.call<string>('create_goal', 'create the goal', {
+      goal_title: title,
+      is_shared: shared,
+      first_step_title: firstStep,
+    });
+    const { data, error } = await this.client
+      .from('goals')
+      .select(COLUMNS)
+      .eq('id', id)
+      .single<GoalRow>();
+    if (error) throw new Error(`Could not load the new goal: ${error.message}`, { cause: error });
+    return toGoal(data);
+  }
+
+  async listMine(): Promise<Goal[]> {
+    const { data, error } = await this.client
+      .from('goals')
+      .select(COLUMNS)
+      .order('created_at')
+      .returns<GoalRow[]>();
+    if (error) throw new Error(`Could not load goals: ${error.message}`, { cause: error });
+    return data.map(toGoal);
+  }
+
+  async addStep(goalId: string, title: string, atIndex?: number): Promise<void> {
+    await this.call('add_goal_step', 'add the step', {
+      target_goal_id: goalId,
+      step_title: title,
+      at_index: atIndex ?? null,
+    });
+  }
+
+  async moveStep(stepId: string, direction: Direction): Promise<void> {
+    await this.call('move_goal_step', 'move the step', {
+      target_step_id: stepId,
+      direction: direction === 'lower' ? -1 : 1,
+    });
+  }
+
+  async removeStep(stepId: string): Promise<void> {
+    await this.call('remove_goal_step', 'remove the step', { target_step_id: stepId });
+  }
+
+  async completeStep(stepId: string): Promise<void> {
+    await this.call('complete_goal_step', 'complete the step', { target_step_id: stepId });
+  }
+
+  private async call<T = void>(fn: string, action: string, args: object): Promise<T> {
+    const { data, error } = await this.client.rpc(fn, args);
+    if (error) throw new Error(`Could not ${action}: ${error.message}`, { cause: error });
+    return data as T;
+  }
+}
+
+function toGoal(row: GoalRow): Goal {
+  return {
+    id: row.id,
+    title: row.title,
+    shared: row.shared,
+    seed: row.seed,
+    createdAt: new Date(row.created_at),
+    completedAt: row.completed_at ? new Date(row.completed_at) : null,
+    steps: [...row.goal_steps]
+      .sort((a, b) => a.position - b.position)
+      .map((step) => ({
+        id: step.id,
+        title: step.title,
+        doneAt: step.done_at ? new Date(step.done_at) : null,
+      })),
+  };
+}

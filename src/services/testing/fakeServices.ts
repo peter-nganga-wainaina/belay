@@ -1,4 +1,6 @@
 import { type FakeAuthService } from '@/auth/FakeAuthService';
+import { FakeGoalStore } from '@/goals/FakeGoalsRepository';
+import { type GoalsRepository } from '@/goals/Goal';
 import { FakeHabitStore } from '@/habits/FakeHabitsRepository';
 import { type HabitsRepository } from '@/habits/Habit';
 import { type Profile } from '@/profile/Profile';
@@ -9,7 +11,7 @@ import { type TasksRepository } from '@/tasks/Task';
 import { type AppServices } from '../ServicesContext';
 
 /**
- * Fake services around a FakeAuthService. Tasks and habits belong to whoever is signed in,
+ * Fake services around a FakeAuthService. Tasks, habits and goals belong to whoever is signed in,
  * like Row Level Security, so switching users switches what is visible.
  */
 export function fakeServices(
@@ -39,11 +41,26 @@ export function fakeServices(
     listLogsSince: async (day) => (await signedInHabits()).listLogsSince(day),
     setDoneOn: async (id, day, isDone) => (await signedInHabits()).setDoneOn(id, day, isDone),
   };
+  const goalStore = new FakeGoalStore();
+  const signedInGoals = async (): Promise<GoalsRepository> => {
+    const session = await auth.getSession();
+    if (!session) throw new Error('Not signed in');
+    return goalStore.repositoryFor(session.user.id);
+  };
+  const goals: GoalsRepository = {
+    create: async (goal) => (await signedInGoals()).create(goal),
+    listMine: async () => (await signedInGoals()).listMine(),
+    addStep: async (id, title, atIndex) => (await signedInGoals()).addStep(id, title, atIndex),
+    moveStep: async (id, direction) => (await signedInGoals()).moveStep(id, direction),
+    removeStep: async (id) => (await signedInGoals()).removeStep(id),
+    completeStep: async (id) => (await signedInGoals()).completeStep(id),
+  };
   const services: AppServices = {
     auth,
+    goals,
     habits,
     profile: new FakeProfileRepository(profile),
     tasks,
   };
-  return { services, taskStore, habitStore };
+  return { services, taskStore, habitStore, goalStore };
 }

@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 
 import { type AuthService } from '@/auth/AuthService';
+import { type GoalsRepository } from '@/goals/Goal';
 import { type HabitsRepository } from '@/habits/Habit';
 import { type ProfileRepository } from '@/profile/Profile';
 import { type TasksRepository } from '@/tasks/Task';
@@ -8,6 +9,7 @@ import { type TasksRepository } from '@/tasks/Task';
 /** Everything the app talks to outside itself. Tests provide fakes for all of it. */
 export type AppServices = {
   auth: AuthService;
+  goals: GoalsRepository;
   habits: HabitsRepository;
   profile: ProfileRepository;
   tasks: TasksRepository;

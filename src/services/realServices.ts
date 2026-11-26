@@ -1,4 +1,5 @@
 import { SupabaseAuthService } from '@/auth/SupabaseAuthService';
+import { SupabaseGoalsRepository } from '@/goals/SupabaseGoalsRepository';
 import { SupabaseHabitsRepository } from '@/habits/SupabaseHabitsRepository';
 import { supabase } from '@/lib/supabase';
 import { SupabaseProfileRepository } from '@/profile/SupabaseProfileRepository';
@@ -10,6 +11,7 @@ import { type AppServices } from './ServicesContext';
 export function realServices(): AppServices {
   return {
     auth: new SupabaseAuthService(supabase),
+    goals: new SupabaseGoalsRepository(supabase),
     habits: new SupabaseHabitsRepository(supabase),
     profile: new SupabaseProfileRepository(supabase),
     tasks: new SupabaseTasksRepository(supabase),
