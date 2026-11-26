@@ -1,7 +1,7 @@
 -- Goals and their steps: the step rules are kept by the database functions, and nobody but
 -- the owner can see or change a goal.
 begin;
-select plan(32);
+select plan(36);
 
 create temp table test_users (handle text primary key, id uuid not null default gen_random_uuid());
 insert into test_users (handle) values ('alex'), ('sam');
@@ -208,6 +208,7 @@ select throws_ok(
 );
 
 update public.goals set title = 'Hijacked';
+delete from public.goals;
 
 reset role;
 select set_config('request.jwt.claims', null, true);
@@ -216,6 +217,33 @@ select is(
   (select count(*)::int from public.goals where title = 'Hijacked'),
   0,
   'another user cannot rename the goal'
+);
+
+select is(
+  (select count(*)::int from public.goals where owner_id = pg_temp.uid('alex')),
+  2,
+  'another user cannot delete the goals'
+);
+
+-- Deleting a goal (2.8c) takes its camps with it.
+select pg_temp.sign_in_as('alex');
+
+select lives_ok(
+  $$ delete from public.goals where id = pg_temp.saved('run') $$,
+  'the owner can delete a goal'
+);
+
+reset role;
+select set_config('request.jwt.claims', null, true);
+
+select is_empty(
+  $$ select 1 from public.goals where id = pg_temp.saved('run') $$,
+  'the deleted goal is gone'
+);
+
+select is_empty(
+  $$ select 1 from public.goal_steps where goal_id = pg_temp.saved('run') $$,
+  'its camps are gone too'
 );
 
 select * from finish();

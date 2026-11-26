@@ -65,6 +65,11 @@ export default function GoalScreen() {
         variant="ghost"
         onPress={() => router.push({ pathname: '/add', params: { kind: 'step', goal: goal.id } })}
       />
+      <PressButton
+        label="Edit goal"
+        variant="ghost"
+        onPress={() => router.push({ pathname: '/edit-goal', params: { id: goal.id } })}
+      />
     </Screen>
   );
 }

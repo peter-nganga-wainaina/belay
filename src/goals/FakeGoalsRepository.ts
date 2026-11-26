@@ -3,7 +3,13 @@
 // step changes follow the same camp rules the database functions keep.
 
 import { canComplete, canMove, canRemove, type Direction, placementIndex } from './camps';
-import { type Goal, type GoalsRepository, type GoalStep, type NewGoal } from './Goal';
+import {
+  type Goal,
+  type GoalChanges,
+  type GoalsRepository,
+  type GoalStep,
+  type NewGoal,
+} from './Goal';
 
 type StoredGoal = Goal & { ownerId: string };
 
@@ -76,6 +82,21 @@ class FakeGoalsRepository implements GoalsRepository {
     if (!canComplete(goal.steps, index)) throw new Error('Could not complete the step');
     step.doneAt = new Date();
     updateCompletion(goal);
+  }
+
+  async update(goalId: string, changes: GoalChanges): Promise<void> {
+    if (changes.title !== undefined) ensureTitled(changes.title);
+    const goal = this.ownGoals().find((g) => g.id === goalId);
+    if (!goal) throw new Error('Could not change the goal: not found');
+    Object.assign(goal, changes);
+  }
+
+  async remove(goalId: string): Promise<void> {
+    const index = this.store.goals.findIndex(
+      (goal) => goal.id === goalId && goal.ownerId === this.userId,
+    );
+    if (index === -1) throw new Error('Could not delete the goal: not found');
+    this.store.goals.splice(index, 1);
   }
 
   private newStep(title: string): GoalStep {

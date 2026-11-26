@@ -20,6 +20,9 @@ export type Goal = {
 
 export type NewGoal = { title: string; shared: boolean; firstStep: string };
 
+/** What an edit can change; fields left out stay as they are. */
+export type GoalChanges = Partial<Pick<Goal, 'title' | 'shared'>>;
+
 /**
  * The signed-in user's goals. Step changes follow the camp rules in `camps.ts`; a change
  * that breaks them, or touches someone else's goal, fails and changes nothing.
@@ -35,4 +38,8 @@ export interface GoalsRepository {
   removeStep(stepId: string): Promise<void>;
   /** Marks the current camp done. Completing a done step again changes nothing. */
   completeStep(stepId: string): Promise<void>;
+  /** Renames a goal or changes its sharing. Fails for a blank title. */
+  update(goalId: string, changes: GoalChanges): Promise<void>;
+  /** Deletes a goal and all its camps for good. */
+  remove(goalId: string): Promise<void>;
 }

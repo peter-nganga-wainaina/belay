@@ -1,7 +1,7 @@
 import { type SupabaseClient } from '@supabase/supabase-js';
 
 import { type Direction } from './camps';
-import { type Goal, type GoalsRepository, type NewGoal } from './Goal';
+import { type Goal, type GoalChanges, type GoalsRepository, type NewGoal } from './Goal';
 
 type GoalRow = {
   id: string;
@@ -69,6 +69,31 @@ export class SupabaseGoalsRepository implements GoalsRepository {
 
   async completeStep(stepId: string): Promise<void> {
     await this.call('complete_goal_step', 'complete the step', { target_step_id: stepId });
+  }
+
+  async update(goalId: string, { title, shared }: GoalChanges): Promise<void> {
+    const { data, error } = await this.client
+      .from('goals')
+      // Undefined fields are left out of the request, so they stay as they are.
+      .update({ title, shared })
+      .eq('id', goalId)
+      .select('id')
+      .returns<{ id: string }[]>();
+    if (error) throw new Error(`Could not change the goal: ${error.message}`, { cause: error });
+    // RLS hides other users' goals, so changing one matches no rows rather than erroring.
+    if (data.length === 0) throw new Error('Could not change the goal: not found');
+  }
+
+  async remove(goalId: string): Promise<void> {
+    // The camps go with it: goal_steps cascade on delete.
+    const { data, error } = await this.client
+      .from('goals')
+      .delete()
+      .eq('id', goalId)
+      .select('id')
+      .returns<{ id: string }[]>();
+    if (error) throw new Error(`Could not delete the goal: ${error.message}`, { cause: error });
+    if (data.length === 0) throw new Error('Could not delete the goal: not found');
   }
 
   private async call<T = void>(fn: string, action: string, args: object): Promise<T> {

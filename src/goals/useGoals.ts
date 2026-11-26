@@ -4,7 +4,7 @@ import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
 
 import { type Direction } from './camps';
-import { type Goal, type NewGoal } from './Goal';
+import { type Goal, type GoalChanges, type NewGoal } from './Goal';
 
 const goalsKey = (userId: string) => ['goals', userId] as const;
 
@@ -80,5 +80,26 @@ export function useRemoveGoalStep() {
   return useMutation({
     mutationFn: (stepId: string) => goals.removeStep(stepId),
     onSettled: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
+  });
+}
+
+export function useUpdateGoal() {
+  const { goals } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goalId, changes }: { goalId: string; changes: GoalChanges }) =>
+      goals.update(goalId, changes),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
+  });
+}
+
+export function useDeleteGoal() {
+  const { goals } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (goalId: string) => goals.remove(goalId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
   });
 }

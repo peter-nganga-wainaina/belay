@@ -182,5 +182,53 @@ export function describeGoalsContract(name: string, harness: GoalsContractHarnes
       await expect(mine.removeStep(firstStep)).rejects.toThrow();
       expect(camps(await only(theirs))).toEqual(['Pick dates', 'Book flights', 'Pack']);
     });
+
+    test('renaming and re-sharing a goal keeps its camps', async () => {
+      const { goals, goalId, goal } = await userWithTrip();
+
+      await goals.update(goalId, { title: 'Plan a summer trip', shared: false });
+
+      expect(await only(goals)).toEqual({ ...goal, title: 'Plan a summer trip', shared: false });
+    });
+
+    test('an edit leaves out fields unchanged', async () => {
+      const { goals, goalId, goal } = await userWithTrip();
+
+      await goals.update(goalId, { shared: false });
+
+      expect(await only(goals)).toEqual({ ...goal, shared: false });
+    });
+
+    test('renaming a goal to a blank title is refused and changes nothing', async () => {
+      const { goals, goalId, goal } = await userWithTrip();
+
+      await expect(goals.update(goalId, { title: '  ', shared: false })).rejects.toThrow();
+      expect(await only(goals)).toEqual(goal);
+    });
+
+    test('a removed goal is no longer listed, and other goals stay', async () => {
+      const { goals, goalId } = await userWithTrip();
+      const kept = await goals.create({ ...TRIP, title: 'Run a 10k', firstStep: 'Buy shoes' });
+
+      await goals.remove(goalId);
+
+      expect(await goals.listMine()).toEqual([kept]);
+    });
+
+    test('removing a goal that is already gone fails', async () => {
+      const { goals, goalId } = await userWithTrip();
+      await goals.remove(goalId);
+
+      await expect(goals.remove(goalId)).rejects.toThrow();
+    });
+
+    test("another user's goal cannot be renamed or removed", async () => {
+      const mine = await harness.newUser();
+      const { goals: theirs, goalId, goal } = await userWithTrip();
+
+      await expect(mine.update(goalId, { title: 'Hijacked' })).rejects.toThrow();
+      await expect(mine.remove(goalId)).rejects.toThrow();
+      expect(await only(theirs)).toEqual(goal);
+    });
   });
 }

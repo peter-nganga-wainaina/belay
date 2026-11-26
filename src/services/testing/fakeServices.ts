@@ -62,6 +62,8 @@ export function fakeServices(
     moveStep: async (id, direction) => (await signedInGoals()).moveStep(id, direction),
     removeStep: async (id) => (await signedInGoals()).removeStep(id),
     completeStep: async (id) => (await signedInGoals()).completeStep(id),
+    update: async (id, changes) => (await signedInGoals()).update(id, changes),
+    remove: async (id) => (await signedInGoals()).remove(id),
   };
   const restDayStore = new FakeRestDayStore();
   const streaks: StreakService = {
