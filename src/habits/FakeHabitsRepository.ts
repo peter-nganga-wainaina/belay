@@ -1,0 +1,77 @@
+// In-memory habit storage for tests. FakeHabitStore plays the database (shared by every
+// user); each repository sees it as one signed-in user would under Row Level Security.
+
+import { localDate, type LocalDate } from '@/time/localDate';
+
+import { type Habit, type HabitLog, type HabitsRepository, type NewHabit } from './Habit';
+
+type StoredHabit = Habit & { ownerId: string };
+
+export class FakeHabitStore {
+  readonly habits: StoredHabit[] = [];
+  readonly logs: HabitLog[] = [];
+  private nextId = 1;
+
+  /** `timeZone` is the user's profile time zone, which decides what "today" is. */
+  repositoryFor(userId: string, timeZone: string): HabitsRepository {
+    return new FakeHabitsRepository(this, userId, timeZone);
+  }
+
+  newId(): string {
+    return `habit-${this.nextId++}`;
+  }
+}
+
+class FakeHabitsRepository implements HabitsRepository {
+  constructor(
+    private readonly store: FakeHabitStore,
+    private readonly userId: string,
+    private readonly timeZone: string,
+  ) {}
+
+  async add(habit: NewHabit): Promise<Habit> {
+    if (habit.title.trim().length === 0) throw new Error('Could not add the habit: title is blank');
+    const stored: StoredHabit = {
+      ...habit,
+      id: this.store.newId(),
+      ownerId: this.userId,
+      createdAt: new Date(),
+    };
+    this.store.habits.push(stored);
+    return toHabit(stored);
+  }
+
+  async listActive(): Promise<Habit[]> {
+    return this.ownHabits().map(toHabit);
+  }
+
+  async listLogsSince(fromDay: LocalDate): Promise<HabitLog[]> {
+    const ownIds = new Set(this.ownHabits().map((habit) => habit.id));
+    return this.store.logs
+      .filter((log) => ownIds.has(log.habitId) && log.day >= fromDay)
+      .map((log) => ({ ...log }));
+  }
+
+  async setDoneOn(habitId: string, day: LocalDate, isDone: boolean): Promise<void> {
+    if (!this.ownHabits().some((habit) => habit.id === habitId)) {
+      throw new Error('Could not update the habit: not found');
+    }
+    const index = this.store.logs.findIndex((log) => log.habitId === habitId && log.day === day);
+    if (!isDone) {
+      if (index >= 0) this.store.logs.splice(index, 1);
+      return;
+    }
+    if (day > localDate(new Date(), this.timeZone)) {
+      throw new Error('Could not update the habit: that day has not started yet');
+    }
+    if (index < 0) this.store.logs.push({ habitId, day });
+  }
+
+  private ownHabits() {
+    return this.store.habits.filter((habit) => habit.ownerId === this.userId);
+  }
+}
+
+function toHabit({ ownerId: _ownerId, ...habit }: StoredHabit): Habit {
+  return { ...habit };
+}
