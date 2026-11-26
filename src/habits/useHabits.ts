@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
+import { streakKey } from '@/streaks/useStreak';
 import { type LocalDate } from '@/time/localDate';
 
 import { type Habit, type HabitLog, type NewHabit } from './Habit';
@@ -29,7 +30,12 @@ export function useAddHabit() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (habit: NewHabit) => habits.add(habit),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: habitsKey(id) }),
+    // A new habit is one more to finish today, so the streak changes too.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: habitsKey(id) }),
+        queryClient.invalidateQueries({ queryKey: streakKey(id) }),
+      ]),
   });
 }
 
@@ -56,6 +62,10 @@ export function useSetHabitDone() {
     onError: (_error, _variables, context) => {
       context?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: habitsKey(id) }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: habitsKey(id) }),
+        queryClient.invalidateQueries({ queryKey: streakKey(id) }),
+      ]),
   });
 }

@@ -54,7 +54,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.6b  | Goal screen: mountain with camps, camp sheet (I did it, move, remove), add a camp | ✅     |
 | 2.6c  | Hiker walk and confetti when a camp is done                                       | ✅     |
 | 2.7   | Up next card: ordering, Done / Not now rotation                                   | ✅     |
-| 2.8   | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip        | ⬜     |
+| 2.8   | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip        | ✅     |
 | 2.8b  | Settings: edit name, time zone and rest days per week                             | ⬜     |
 | 2.8c  | Edit and delete to-dos, habits and goals                                          | ⬜     |
 | 2.9   | Hosted Supabase project                                                           | ⬜     |

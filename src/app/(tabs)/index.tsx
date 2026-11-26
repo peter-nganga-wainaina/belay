@@ -4,11 +4,13 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { CheckRow } from '@/components/CheckRow';
+import { FlameStrip } from '@/components/FlameStrip';
 import { FormError } from '@/components/FormScreen';
 import { PressButton } from '@/components/PressButton';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
+import { StreakPill } from '@/components/StreakPill';
 import { AllClearCard, UpNextCard } from '@/components/UpNextCard';
 import { nextGoalSteps } from '@/goals/goalViews';
 import { useCompleteGoalStep, useGoals } from '@/goals/useGoals';
@@ -16,6 +18,7 @@ import { habitMeta, habitsForDay } from '@/habits/todayHabits';
 import { useHabitsForDay, useSetHabitDone } from '@/habits/useHabits';
 import { useProfile } from '@/profile/useProfile';
 import { dueLabel, tasksForToday } from '@/tasks/todayTasks';
+import { useStreak } from '@/streaks/useStreak';
 import { useSetTaskDone, useTodayTasks } from '@/tasks/useTasks';
 import { localDate, longDate } from '@/time/localDate';
 import { pickUpNext, type UpNextItem, upNextQueue } from '@/today/upNext';
@@ -29,6 +32,8 @@ export default function TodayScreen() {
   const tasks = useTodayTasks(timeZone);
   const habits = useHabitsForDay(today);
   const goals = useGoals();
+  // Not waited on: Today is usable without the streak, which fills in when it arrives.
+  const streak = useStreak();
   const setTaskDone = useSetTaskDone();
   const setHabitDone = useSetHabitDone();
   const completeStep = useCompleteGoalStep();
@@ -74,7 +79,15 @@ export default function TodayScreen() {
     everyDay.habits.length + goalSteps.length + todo.open.length + todo.done.length === 0;
 
   return (
-    <Screen title="Today" subtitle={`Hi ${profile.data.name} · ${longDate(now, timeZone)}`}>
+    <Screen
+      title="Today"
+      subtitle={`Hi ${profile.data.name} · ${longDate(now, timeZone)}`}
+      trailing={
+        streak.data ? (
+          <StreakPill streak={streak.data.streak} onPress={() => router.push('/streak')} />
+        ) : null
+      }
+    >
       {setTaskDone.isError || setHabitDone.isError || completeStep.isError ? (
         <FormError message="That change didn't save. Check your connection and try again." />
       ) : null}
@@ -86,6 +99,15 @@ export default function TodayScreen() {
           </AppText>
           <PressButton label="Add your first to-do" onPress={() => router.push('/add')} />
         </View>
+      ) : null}
+
+      {/* The ring stays even if the streak couldn't load; the strip then waits for it. */}
+      {streak.data || everyDay.habits.length > 0 ? (
+        <FlameStrip days={streak.data?.days ?? []}>
+          {everyDay.habits.length > 0 ? (
+            <ProgressRing done={everyDay.doneCount} total={everyDay.habits.length} />
+          ) : null}
+        </FlameStrip>
       ) : null}
 
       {upNext ? (
@@ -101,9 +123,6 @@ export default function TodayScreen() {
 
       {everyDay.habits.length > 0 ? (
         <View>
-          <View style={styles.ringRow}>
-            <ProgressRing done={everyDay.doneCount} total={everyDay.habits.length} />
-          </View>
           <SectionHeader
             title="Every day"
             note={`${everyDay.doneCount} of ${everyDay.habits.length} done`}
@@ -160,5 +179,4 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   emptyText: { marginBottom: 14 },
-  ringRow: { alignItems: 'flex-end', marginBottom: 8 },
 });

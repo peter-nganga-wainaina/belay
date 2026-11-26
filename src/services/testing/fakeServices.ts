@@ -5,6 +5,8 @@ import { FakeHabitStore } from '@/habits/FakeHabitsRepository';
 import { type HabitsRepository } from '@/habits/Habit';
 import { type Profile } from '@/profile/Profile';
 import { FakeProfileRepository } from '@/profile/FakeProfileRepository';
+import { type StreakService } from '@/streaks/Streak';
+import { FakeRestDayStore } from '@/streaks/FakeStreakService';
 import { FakeTaskStore } from '@/tasks/FakeTasksRepository';
 import { type TasksRepository } from '@/tasks/Task';
 
@@ -55,11 +57,22 @@ export function fakeServices(
     removeStep: async (id) => (await signedInGoals()).removeStep(id),
     completeStep: async (id) => (await signedInGoals()).completeStep(id),
   };
+  const restDayStore = new FakeRestDayStore();
+  // Settings for rest days arrive in a later slice; until then everyone has the default one.
+  const streaks: StreakService = {
+    refresh: async () => {
+      const session = await auth.getSession();
+      if (!session) throw new Error('Not signed in');
+      const user = { id: session.user.id, timeZone: profile.timeZone, restDaysPerWeek: 1 };
+      return restDayStore.serviceFor(habitStore, user).refresh();
+    },
+  };
   const services: AppServices = {
     auth,
     goals,
     habits,
     profile: new FakeProfileRepository(profile),
+    streaks,
     tasks,
   };
   return { services, taskStore, habitStore, goalStore };

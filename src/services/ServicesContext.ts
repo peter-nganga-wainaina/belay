@@ -4,6 +4,7 @@ import { type AuthService } from '@/auth/AuthService';
 import { type GoalsRepository } from '@/goals/Goal';
 import { type HabitsRepository } from '@/habits/Habit';
 import { type ProfileRepository } from '@/profile/Profile';
+import { type StreakService } from '@/streaks/Streak';
 import { type TasksRepository } from '@/tasks/Task';
 
 /** Everything the app talks to outside itself. Tests provide fakes for all of it. */
@@ -12,6 +13,7 @@ export type AppServices = {
   goals: GoalsRepository;
   habits: HabitsRepository;
   profile: ProfileRepository;
+  streaks: StreakService;
   tasks: TasksRepository;
 };
 
