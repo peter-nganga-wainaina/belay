@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
 
+import { type Direction } from './camps';
 import { type Goal, type NewGoal } from './Goal';
 
 const goalsKey = (userId: string) => ['goals', userId] as const;
@@ -57,6 +58,27 @@ export function useCompleteGoalStep() {
     onError: (_error, _stepId, context) => {
       queryClient.setQueryData(goalsKey(id), context?.previous);
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
+  });
+}
+
+export function useMoveGoalStep() {
+  const { goals } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ stepId, direction }: { stepId: string; direction: Direction }) =>
+      goals.moveStep(stepId, direction),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
+  });
+}
+
+export function useRemoveGoalStep() {
+  const { goals } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (stepId: string) => goals.removeStep(stepId),
     onSettled: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
   });
 }

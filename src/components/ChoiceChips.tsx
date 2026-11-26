@@ -39,7 +39,7 @@ export function ChoiceChips<T>({ label, choices, selected, onSelect }: Props<T>)
               key={choice.label}
               accessibilityRole="radio"
               accessibilityLabel={choice.label}
-              accessibilityState={{ selected: isSelected }}
+              accessibilityState={{ checked: isSelected, selected: isSelected }}
               onPress={() => onSelect(choice.value)}
               // A preselected chip can sit beyond the edge (7:00 pm in a row starting at
               // 6:00 am), so bring it into view once, when the row first lays out.

@@ -30,7 +30,8 @@ async function createGoal(title: string, firstStep: string, options: { private?:
   await fireEvent.changeText(screen.getByLabelText('First small step'), firstStep);
   if (options.private) await fireEvent(screen.getByLabelText(/^Share with/), 'valueChange', false);
   await fireEvent.press(screen.getByRole('button', { name: 'Add goal' }));
-  await screen.findByRole('header', { name: 'Goals' });
+  // A new goal opens on its mountain.
+  await screen.findByRole('header', { name: title });
 }
 
 async function addStep(title: string, options: { goal?: string; place?: RegExp } = {}) {
@@ -44,6 +45,10 @@ async function addStep(title: string, options: { goal?: string; place?: RegExp }
 
 async function goToTab(name: 'Today' | 'Goals') {
   await fireEvent.press(screen.getByRole('tab', { name }));
+  // The Goals tab remembers an open goal; a second tap goes back to the list.
+  if (name === 'Goals' && screen.queryByRole('button', { name: 'Back to goals' })) {
+    await fireEvent.press(screen.getByRole('tab', { name }));
+  }
   await screen.findByRole('header', { name });
 }
 
@@ -67,6 +72,7 @@ describe('the Goals tab', () => {
   test('a new goal shows its first step as next, with nothing done', async () => {
     await openToday();
     await createGoal('Run a 10k', 'Buy running shoes');
+    await goToTab('Goals');
 
     await expectCard('Run a 10k', /Buy running shoes/);
     await expectCard('Run a 10k', /0 of 1/);
@@ -76,6 +82,7 @@ describe('the Goals tab', () => {
   test('a goal kept private says so', async () => {
     await openToday();
     await createGoal('Run a 10k', 'Buy running shoes', { private: true });
+    await goToTab('Goals');
 
     await expectCard('Run a 10k', 'Private');
   });

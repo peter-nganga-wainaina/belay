@@ -79,6 +79,10 @@ function RootStack() {
             name="add"
             options={{ presentation: 'formSheet', sheetGrabberVisible: true }}
           />
+          <Stack.Screen
+            name="camp"
+            options={{ presentation: 'formSheet', sheetGrabberVisible: true }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn} redirectTo="/">
           <Stack.Screen name="(auth)" />

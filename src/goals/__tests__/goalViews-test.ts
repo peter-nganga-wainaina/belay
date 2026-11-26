@@ -81,3 +81,7 @@ describe('where a new step can go', () => {
     ]);
   });
 });
+
+test('a finished goal can take a new step when it is the one asked for', () => {
+  expect(openGoals([trip, finished], 'run')).toEqual([trip, finished]);
+});

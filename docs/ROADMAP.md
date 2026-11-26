@@ -51,7 +51,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.5b  | Goals repository, fake and contract tests                                         | ✅     |
 | 2.5c  | Goals on screen: Goals tab, new goal and step in the add sheet, Today next steps  | ✅     |
 | 2.6a  | Mountain geometry: ridge, camps, trail and hiker spot from the goal's seed        | ✅     |
-| 2.6b  | Goal screen: mountain with camps, camp sheet (I did it, move, remove), add a camp | ⬜     |
+| 2.6b  | Goal screen: mountain with camps, camp sheet (I did it, move, remove), add a camp | ✅     |
 | 2.6c  | Hiker walk and confetti when a camp is done                                       | ⬜     |
 | 2.7   | Up next card: ordering, Done / Not now rotation                                   | ⬜     |
 | 2.8   | Streaks: SQL function, automatic rest days, streak pill, 7-day flame strip        | ⬜     |

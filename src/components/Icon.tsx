@@ -34,6 +34,20 @@ const glyphs = {
       <Circle cx={12} cy={12} r={3} />
     </G>
   ),
+  flame: (
+    <G stroke="none">
+      <Path
+        fill="currentColor"
+        d="M12.3 2.2c.4 3 2.4 4.6 4 6.6 1.5 1.8 2.7 3.8 2.7 6.4A7 7 0 0 1 5 15.2c0-2.6 1.3-4.6 2.9-6 .1 1.7.9 3 2.2 3.6-.5-3.6.4-7.6 2.2-10.6z"
+      />
+      <Path
+        fill="#fff"
+        fillOpacity={0.45}
+        d="M12 21a3.2 3.2 0 0 1-3.2-3.3c0-1.7 1.4-2.8 2.3-4 .3 1.2 1 1.8 1.8 2 .2-.9.8-1.6 1.4-2.1.7 1.2.9 2.4.9 3.6A3.2 3.2 0 0 1 12 21z"
+      />
+    </G>
+  ),
+  back: <Path d="M15 5l-7 7 7 7" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />,
   bell: (
     <Path
       d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20.5a2 2 0 0 0 4 0"
@@ -49,7 +63,7 @@ type Props = { name: IconName; color: string; size?: number };
 
 export function Icon({ name, color, size = 24 }: Props) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color}>
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} color={color}>
       {glyphs[name]}
     </Svg>
   );

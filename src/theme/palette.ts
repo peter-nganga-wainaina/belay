@@ -24,6 +24,14 @@ const surfaces = {
     offShadow: '#cdbfb8',
     // Maroon is too dark to read on the dark ground, so accents lift to a rose there.
     accent: '#7d1d3a',
+    // The goal mountain's scenery.
+    sky: '#fbe6da',
+    sun: '#ffc98f',
+    farRidge: '#e3c0ae',
+    nearRidge: '#d2a690',
+    rock: '#7a4b33',
+    rockShade: '#643c28',
+    tree: '#4a2c1c',
   },
   dark: {
     ground: '#17100e',
@@ -34,6 +42,13 @@ const surfaces = {
     off: '#3a2d29',
     offShadow: '#271d1a',
     accent: '#d0587a',
+    sky: '#1c1218',
+    sun: '#efe2d8',
+    farRidge: '#2e1f1d',
+    nearRidge: '#3a2723',
+    rock: '#5b3524',
+    rockShade: '#45271a',
+    tree: '#20140e',
   },
 } as const;
 

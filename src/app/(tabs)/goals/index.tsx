@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { FormError } from '@/components/FormScreen';
-import { Icon } from '@/components/Icon';
+import { GoalTag } from '@/components/GoalTag';
 import { PressButton } from '@/components/PressButton';
 import { Screen } from '@/components/Screen';
 import { StepSegments } from '@/components/StepSegments';
@@ -54,20 +54,17 @@ function GoalCard({ goal }: { goal: Goal }) {
   const palette = useTheme();
   const { doneCount, total, next } = goalSummary(goal);
   return (
-    <View
+    <Pressable
+      accessibilityRole="button"
       accessibilityLabel={`Goal: ${goal.title}`}
-      style={[styles.card, { borderColor: palette.line, shadowColor: palette.line }]}
+      onPress={() => router.push(`/goals/${goal.id}`)}
+      style={[styles.card, { borderColor: palette.line, borderBottomWidth: 6 }]}
     >
       <View style={styles.titleRow}>
         <AppText weight="bold" size={17} style={styles.title}>
           {goal.title}
         </AppText>
-        <View style={styles.tag}>
-          <Icon name={goal.shared ? 'eye' : 'lock'} color={palette.muted} size={14} />
-          <AppText muted weight="semibold" size={12}>
-            {goal.shared ? 'Shared' : 'Private'}
-          </AppText>
-        </View>
+        <GoalTag shared={goal.shared} />
       </View>
       <StepSegments doneCount={doneCount} total={total} />
       <AppText muted size={14}>
@@ -85,20 +82,13 @@ function GoalCard({ goal }: { goal: Goal }) {
         )}{' '}
         · {doneCount} of {total}
       </AppText>
-    </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderWidth: 2,
-    borderRadius: 22,
-    padding: 16,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-  },
+  // The thicker bottom border stands in for the prototype's solid shadow, as on buttons.
+  card: { borderWidth: 2, borderRadius: 22, padding: 16 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
   title: { flex: 1 },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

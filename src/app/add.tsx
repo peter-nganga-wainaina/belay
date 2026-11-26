@@ -52,7 +52,7 @@ const isKind = (value: unknown): value is Kind => KINDS.some((kind) => kind.valu
 
 export default function AddScreen() {
   const palette = useTheme();
-  const params = useLocalSearchParams<{ kind?: string }>();
+  const params = useLocalSearchParams<{ kind?: string; goal?: string }>();
   const profile = useProfile();
   const goals = useGoals();
   const addTask = useAddTask();
@@ -64,7 +64,7 @@ export default function AddScreen() {
   const [dueDate, setDueDate] = useState<LocalDate | null>(null);
   const [remindAt, setRemindAt] = useState<TimeOfDay>(DEFAULT_REMINDER_TIME);
   const [minutes, setMinutes] = useState<number | null>(null);
-  const [chosenGoalId, setChosenGoalId] = useState<string | null>(null);
+  const [chosenGoalId, setChosenGoalId] = useState<string | null>(params.goal ?? null);
   // Null until the user picks a place: the default is last on whichever goal is chosen.
   const [atIndex, setAtIndex] = useState<number | null>(null);
   const [firstStep, setFirstStep] = useState('');
@@ -88,7 +88,7 @@ export default function AddScreen() {
     );
   }
 
-  const climbable = openGoals(goals.data ?? []);
+  const climbable = openGoals(goals.data ?? [], params.goal);
   const goal = climbable.find((g) => g.id === chosenGoalId) ?? climbable[0];
   const places = goal ? placementChoices(goal) : [];
   const place = atIndex ?? places.at(-1)?.value;
@@ -96,8 +96,11 @@ export default function AddScreen() {
   const mutation = { task: addTask, habit: addHabit, step: addStep, goal: createGoal }[kind];
   // Opened from a link, the sheet has no screen behind it to go back to.
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const showGoals = () =>
-    router.canGoBack() ? router.dismissTo('/goals') : router.replace('/goals');
+  // A new goal opens straight onto its mountain, with the goal list underneath for Back.
+  const showMountain = (goalId: string) =>
+    router.canGoBack()
+      ? router.dismissTo(`/goals/${goalId}`, { withAnchor: true })
+      : router.replace(`/goals/${goalId}`, { withAnchor: true });
   const add = () => {
     const trimmed = title.trim();
     if (kind === 'task') addTask.mutate({ title: trimmed, dueDate, shared }, { onSuccess: close });
@@ -110,7 +113,7 @@ export default function AddScreen() {
     if (kind === 'goal') {
       createGoal.mutate(
         { title: trimmed, shared, firstStep: firstStep.trim() || FALLBACK_FIRST_STEP },
-        { onSuccess: showGoals },
+        { onSuccess: (created) => showMountain(created.id) },
       );
     }
   };

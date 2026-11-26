@@ -35,9 +35,14 @@ export function goalSummary(goal: Goal) {
   return { doneCount, total: goal.steps.length, next: goal.steps[doneCount]?.title ?? null };
 }
 
-/** Goals with a camp still to do: the only ones a new step can be added to. */
-export function openGoals(goals: readonly Goal[]): Goal[] {
-  return goals.filter((goal) => currentCampIndex(goal.steps) < goal.steps.length);
+/**
+ * The goals offered for a new step: those with a camp still to do, plus `requestedGoalId`
+ * even if finished, since adding a camp to it from its mountain reopens the climb.
+ */
+export function openGoals(goals: readonly Goal[], requestedGoalId?: string): Goal[] {
+  return goals.filter(
+    (goal) => goal.id === requestedGoalId || currentCampIndex(goal.steps) < goal.steps.length,
+  );
 }
 
 /** The places a new step can go, as indexes for `addStep`. The last one is the default. */
