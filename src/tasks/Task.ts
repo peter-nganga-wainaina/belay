@@ -1,8 +1,9 @@
 // The app's view of to-dos. Screens depend on TasksRepository, never on Supabase directly,
 // so tests can use FakeTasksRepository.
 
-/** A calendar day, 'YYYY-MM-DD', in the owner's time zone. */
-export type LocalDate = string;
+import { type LocalDate } from '@/time/localDate';
+
+export type { LocalDate };
 
 export type Task = {
   id: string;

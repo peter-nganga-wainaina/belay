@@ -1,0 +1,47 @@
+import { addDays, localDate, startOfLocalDay } from '../localDate';
+
+describe('localDate', () => {
+  const instant = new Date('2026-03-10T22:30:00Z');
+
+  test('is the calendar day in the given time zone', () => {
+    expect(localDate(instant, 'UTC')).toBe('2026-03-10');
+    expect(localDate(instant, 'Pacific/Auckland')).toBe('2026-03-11');
+    expect(localDate(instant, 'America/Chicago')).toBe('2026-03-10');
+  });
+
+  test('two users more than 11 hours apart can be on different days at the same moment', () => {
+    const moment = new Date('2026-06-01T11:30:00Z');
+
+    expect(localDate(moment, 'Pacific/Kiritimati')).toBe('2026-06-02');
+    expect(localDate(moment, 'Pacific/Pago_Pago')).toBe('2026-06-01');
+  });
+});
+
+describe('addDays', () => {
+  test('moves across month and year ends', () => {
+    expect(addDays('2026-01-31', 1)).toBe('2026-02-01');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+
+  test('is unaffected by daylight saving changes', () => {
+    expect(addDays('2026-03-07', 2)).toBe('2026-03-09');
+  });
+});
+
+describe('startOfLocalDay', () => {
+  test('is midnight of that day in the given time zone', () => {
+    const now = new Date('2026-03-10T22:30:00Z');
+
+    expect(startOfLocalDay(now, 'UTC').toISOString()).toBe('2026-03-10T00:00:00.000Z');
+    // Auckland is UTC+13 in March, so its 11 March starts at 11:00 UTC on the 10th.
+    expect(startOfLocalDay(now, 'Pacific/Auckland').toISOString()).toBe('2026-03-10T11:00:00.000Z');
+  });
+
+  test('handles a day that starts just after a daylight saving change', () => {
+    // New York springs forward at 02:00 on 8 March 2026; midnight is still UTC-5.
+    const now = new Date('2026-03-08T15:00:00Z');
+
+    expect(startOfLocalDay(now, 'America/New_York').toISOString()).toBe('2026-03-08T05:00:00.000Z');
+  });
+});

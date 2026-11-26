@@ -43,7 +43,8 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.2b2 | Screens: sign up, confirm code, sign in, sign out; signed-out users kept out        | ✅     |
 | 2.2c  | Forgot password                                                                     | ✅     |
 | 2.3a  | Tasks data: repository, in-memory fake, one contract run on both, RLS checked       | ✅     |
-| 2.3b  | Tasks on screen: add a to-do, Today › To do, check it off                           | ⬜     |
+| 2.3b  | Day logic in the owner's time zone, due labels, profile repository                  | ✅     |
+| 2.3c  | Tasks on screen: add a to-do, Today › To do, check it off                           | ⬜     |
 | 2.4   | Habits and logs, the day in the owner's time zone, Every day section, progress ring | ⬜     |
 | 2.5   | Goals and steps: Goals tab, new goal with first step, insert and reorder steps      | ⬜     |
 | 2.6   | Mountain screen: port `renderPath`, camps, hiker walk, confetti                     | ⬜     |
