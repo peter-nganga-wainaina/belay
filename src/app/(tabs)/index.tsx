@@ -1,14 +1,16 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { CheckRow } from '@/components/CheckRow';
 import { FormError } from '@/components/FormScreen';
 import { PressButton } from '@/components/PressButton';
+import { ProgressRing } from '@/components/ProgressRing';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
+import { habitMeta, habitsForDay } from '@/habits/todayHabits';
+import { useHabitsForDay, useSetHabitDone } from '@/habits/useHabits';
 import { useProfile } from '@/profile/useProfile';
-import { type Task } from '@/tasks/Task';
 import { dueLabel, tasksForToday } from '@/tasks/todayTasks';
 import { useSetTaskDone, useTodayTasks } from '@/tasks/useTasks';
 import { localDate, longDate } from '@/time/localDate';
@@ -18,23 +20,27 @@ export default function TodayScreen() {
   const palette = useTheme();
   const profile = useProfile();
   const timeZone = profile.data?.timeZone;
+  const today = timeZone ? localDate(new Date(), timeZone) : undefined;
   const tasks = useTodayTasks(timeZone);
-  const setDone = useSetTaskDone();
+  const habits = useHabitsForDay(today);
+  const setTaskDone = useSetTaskDone();
+  const setHabitDone = useSetHabitDone();
+  const queries = [profile, tasks, habits];
 
-  if (profile.isError || tasks.isError) {
+  if (queries.some((query) => query.isError)) {
     return (
       <Screen title="Today">
         <FormError message="Couldn't load your day. Check your connection and try again." />
         <PressButton
           label="Try again"
           variant="ghost"
-          onPress={() => (profile.isError ? profile.refetch() : tasks.refetch())}
+          onPress={() => queries.filter((query) => query.isError).forEach((q) => q.refetch())}
         />
       </Screen>
     );
   }
 
-  if (!profile.data || !tasks.data || !timeZone) {
+  if (!profile.data || !tasks.data || !habits.data || !timeZone || !today) {
     return (
       <Screen title="Today">
         <ActivityIndicator accessibilityLabel="Loading" color={palette.accent} />
@@ -43,37 +49,69 @@ export default function TodayScreen() {
   }
 
   const now = new Date();
-  const today = localDate(now, timeZone);
-  const { open, done } = tasksForToday(tasks.data, now, timeZone);
-  const toggle = (task: Task) => setDone.mutate({ taskId: task.id, isDone: task.doneAt === null });
+  const todo = tasksForToday(tasks.data, now, timeZone);
+  const everyDay = habitsForDay(habits.data.habits, habits.data.logs, today);
+  const isEmpty = everyDay.habits.length + todo.open.length + todo.done.length === 0;
 
   return (
     <Screen title="Today" subtitle={`Hi ${profile.data.name} · ${longDate(now, timeZone)}`}>
-      {setDone.isError ? (
+      {setTaskDone.isError || setHabitDone.isError ? (
         <FormError message="That change didn't save. Check your connection and try again." />
       ) : null}
-      {open.length + done.length === 0 ? (
+
+      {isEmpty ? (
         <View>
-          <AppText muted style={{ marginBottom: 14 }}>
+          <AppText muted style={styles.emptyText}>
             Nothing on your list yet. What&apos;s one small thing you could do?
           </AppText>
           <PressButton label="Add your first to-do" onPress={() => router.push('/add')} />
         </View>
-      ) : (
+      ) : null}
+
+      {everyDay.habits.length > 0 ? (
         <View>
-          <SectionHeader title="To do" note={`${open.length} left`} />
-          {[...open, ...done].map((task) => (
+          <View style={styles.ringRow}>
+            <ProgressRing done={everyDay.doneCount} total={everyDay.habits.length} />
+          </View>
+          <SectionHeader
+            title="Every day"
+            note={`${everyDay.doneCount} of ${everyDay.habits.length} done`}
+          />
+          {everyDay.habits.map((habit) => (
+            <CheckRow
+              key={habit.id}
+              title={habit.title}
+              meta={habitMeta(habit)}
+              isDone={habit.isDone}
+              isPrivate={!habit.shared}
+              onToggle={() =>
+                setHabitDone.mutate({ habitId: habit.id, day: today, isDone: !habit.isDone })
+              }
+            />
+          ))}
+        </View>
+      ) : null}
+
+      {todo.open.length + todo.done.length > 0 ? (
+        <View>
+          <SectionHeader title="To do" note={`${todo.open.length} left`} />
+          {[...todo.open, ...todo.done].map((task) => (
             <CheckRow
               key={task.id}
               title={task.title}
               meta={dueLabel(task.dueDate, today)}
               isDone={task.doneAt !== null}
               isPrivate={!task.shared}
-              onToggle={() => toggle(task)}
+              onToggle={() => setTaskDone.mutate({ taskId: task.id, isDone: task.doneAt === null })}
             />
           ))}
         </View>
-      )}
+      ) : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  emptyText: { marginBottom: 14 },
+  ringRow: { alignItems: 'flex-end', marginBottom: 8 },
+});

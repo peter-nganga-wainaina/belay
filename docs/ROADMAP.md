@@ -46,7 +46,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.3b  | Day logic in the owner's time zone, due labels, profile repository                | ✅     |
 | 2.3c  | Tasks on screen: add a to-do, Today › To do, check it off                         | ✅     |
 | 2.4a  | Habits data: tables, RLS, logs in the owner's day, repository and contract        | ✅     |
-| 2.4b  | Habits on screen: add a habit, Every day section, progress ring                   | ⬜     |
+| 2.4b  | Habits on screen: add a habit, Every day section, progress ring                   | ✅     |
 | 2.5   | Goals and steps: Goals tab, new goal with first step, insert and reorder steps    | ⬜     |
 | 2.6   | Mountain screen: port `renderPath`, camps, hiker walk, confetti                   | ⬜     |
 | 2.7   | Up next card: ordering, Done / Not now rotation                                   | ⬜     |

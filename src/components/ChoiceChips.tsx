@@ -1,3 +1,4 @@
+import { type ComponentRef, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/useTheme';
@@ -16,12 +17,15 @@ type Props<T> = {
 /** A labelled row of pills where exactly one is chosen. */
 export function ChoiceChips<T>({ label, choices, selected, onSelect }: Props<T>) {
   const palette = useTheme();
+  const scrollView = useRef<ComponentRef<typeof ScrollView>>(null);
+  const hasScrolledToSelection = useRef(false);
   return (
     <View>
       <AppText weight="semibold" size={14} style={styles.label}>
         {label}
       </AppText>
       <ScrollView
+        ref={scrollView}
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityRole="radiogroup"
@@ -37,6 +41,13 @@ export function ChoiceChips<T>({ label, choices, selected, onSelect }: Props<T>)
               accessibilityLabel={choice.label}
               accessibilityState={{ selected: isSelected }}
               onPress={() => onSelect(choice.value)}
+              // A preselected chip can sit beyond the edge (7:00 pm in a row starting at
+              // 6:00 am), so bring it into view once, when the row first lays out.
+              onLayout={(event) => {
+                if (!isSelected || hasScrolledToSelection.current) return;
+                hasScrolledToSelection.current = true;
+                scrollView.current?.scrollTo({ x: event.nativeEvent.layout.x, animated: false });
+              }}
               style={[
                 styles.chip,
                 isSelected
