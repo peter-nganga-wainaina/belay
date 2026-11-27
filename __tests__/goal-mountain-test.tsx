@@ -172,6 +172,43 @@ test('"Add a camp" opens the add sheet for this goal', async () => {
   expect(screen.getByRole('radio', { name: /^Next camp, before “Buy shoes”/ })).toBeOnTheScreen();
 });
 
+test('a camp can be renamed from its sheet, and the sheet shows the new name', async () => {
+  await openMountain(await givenGoal(['Buy shoes', 'Run 5k']));
+  await openCamp('Run 5k');
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Rename camp' }));
+  await fireEvent.changeText(screen.getByLabelText('Camp name'), 'Run 5k without stopping');
+  await fireEvent.press(screen.getByRole('button', { name: 'Save name' }));
+
+  expect(await screen.findByRole('header', { name: 'Run 5k without stopping' })).toBeOnTheScreen();
+  const [goal] = await mockServices.goals.listMine();
+  expect(goal!.steps.map((step) => step.title)).toEqual(['Buy shoes', 'Run 5k without stopping']);
+});
+
+test('a camp cannot be renamed to a blank name', async () => {
+  await openMountain(await givenGoal(['Buy shoes', 'Run 5k']));
+  await openCamp('Run 5k');
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Rename camp' }));
+  await fireEvent.changeText(screen.getByLabelText('Camp name'), ' ');
+
+  expect(screen.getByRole('button', { name: 'Save name' })).toBeDisabled();
+});
+
+test('cancelling a rename keeps the camp’s name', async () => {
+  await openMountain(await givenGoal(['Buy shoes', 'Run 5k']));
+  await openCamp('Run 5k');
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Rename camp' }));
+  await fireEvent.changeText(screen.getByLabelText('Camp name'), 'Something else');
+  await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+
+  expect(screen.queryByLabelText('Camp name')).toBeNull();
+  expect(screen.getByRole('header', { name: 'Run 5k' })).toBeOnTheScreen();
+  const [goal] = await mockServices.goals.listMine();
+  expect(goal!.steps.map((step) => step.title)).toEqual(['Buy shoes', 'Run 5k']);
+});
+
 test('a goal that is not there says so', async () => {
   await renderRouter(APP_DIR, { initialUrl: '/goals/missing' });
 

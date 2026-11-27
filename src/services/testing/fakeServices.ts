@@ -61,6 +61,7 @@ export function fakeServices(
     addStep: async (id, title, atIndex) => (await signedInGoals()).addStep(id, title, atIndex),
     moveStep: async (id, direction) => (await signedInGoals()).moveStep(id, direction),
     removeStep: async (id) => (await signedInGoals()).removeStep(id),
+    renameStep: async (id, title) => (await signedInGoals()).renameStep(id, title),
     completeStep: async (id) => (await signedInGoals()).completeStep(id),
     update: async (id, changes) => (await signedInGoals()).update(id, changes),
     remove: async (id) => (await signedInGoals()).remove(id),

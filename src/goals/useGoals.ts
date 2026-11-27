@@ -83,6 +83,17 @@ export function useRemoveGoalStep() {
   });
 }
 
+export function useRenameGoalStep() {
+  const { goals } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ stepId, title }: { stepId: string; title: string }) =>
+      goals.renameStep(stepId, title),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
+  });
+}
+
 export function useUpdateGoal() {
   const { goals } = useServices();
   const { id } = useSignedInUser();

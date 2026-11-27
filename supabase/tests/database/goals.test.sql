@@ -1,7 +1,7 @@
 -- Goals and their steps: the step rules are kept by the database functions, and nobody but
 -- the owner can see or change a goal.
 begin;
-select plan(36);
+select plan(42);
 
 create temp table test_users (handle text primary key, id uuid not null default gen_random_uuid());
 insert into test_users (handle) values ('alex'), ('sam');
@@ -185,6 +185,34 @@ select throws_ok(
   'P0001', null, 'a goal keeps at least one camp'
 );
 
+-- Renaming a camp (2.8f): only its name can change; order and done state stay with the
+-- step functions.
+select lives_ok(
+  $$ update public.goal_steps set title = 'Buy running shoes' where id = pg_temp.saved('shoes') $$,
+  'the owner can rename a camp'
+);
+
+select is(
+  (select title from public.goal_steps where id = pg_temp.saved('shoes')),
+  'Buy running shoes',
+  'the camp has its new name'
+);
+
+select throws_ok(
+  $$ update public.goal_steps set title = ' ' where id = pg_temp.saved('shoes') $$,
+  '23514', null, 'a camp cannot be renamed to a blank name'
+);
+
+select throws_ok(
+  $$ update public.goal_steps set position = 5 where id = pg_temp.saved('shoes') $$,
+  '42501', null, 'a camp cannot be moved by changing its position directly'
+);
+
+select throws_ok(
+  $$ update public.goal_steps set done_at = now() where id = pg_temp.saved('shoes') $$,
+  '42501', null, 'a camp cannot be marked done directly'
+);
+
 -- Sam signs in and tries to reach Alex's goals.
 select pg_temp.sign_in_as('sam');
 
@@ -208,6 +236,7 @@ select throws_ok(
 );
 
 update public.goals set title = 'Hijacked';
+update public.goal_steps set title = 'Hijacked';
 delete from public.goals;
 
 reset role;
@@ -217,6 +246,12 @@ select is(
   (select count(*)::int from public.goals where title = 'Hijacked'),
   0,
   'another user cannot rename the goal'
+);
+
+select is(
+  (select count(*)::int from public.goal_steps where title = 'Hijacked'),
+  0,
+  'another user cannot rename a camp'
 );
 
 select is(

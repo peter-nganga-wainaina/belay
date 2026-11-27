@@ -67,6 +67,18 @@ export class SupabaseGoalsRepository implements GoalsRepository {
     await this.call('remove_goal_step', 'remove the step', { target_step_id: stepId });
   }
 
+  async renameStep(stepId: string, title: string): Promise<void> {
+    const { data, error } = await this.client
+      .from('goal_steps')
+      .update({ title })
+      .eq('id', stepId)
+      .select('id')
+      .returns<{ id: string }[]>();
+    if (error) throw new Error(`Could not rename the step: ${error.message}`, { cause: error });
+    // RLS hides other users' steps, so renaming one matches no rows rather than erroring.
+    if (data.length === 0) throw new Error('Could not rename the step: not found');
+  }
+
   async completeStep(stepId: string): Promise<void> {
     await this.call('complete_goal_step', 'complete the step', { target_step_id: stepId });
   }

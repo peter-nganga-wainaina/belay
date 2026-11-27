@@ -1,25 +1,31 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { FormError } from '@/components/FormScreen';
 import { PressButton } from '@/components/PressButton';
 import { Screen } from '@/components/Screen';
+import { TextField } from '@/components/TextField';
 import { canMove, canRemove, currentCampIndex } from '@/goals/camps';
 import {
   useCompleteGoalStep,
   useGoals,
   useMoveGoalStep,
   useRemoveGoalStep,
+  useRenameGoalStep,
 } from '@/goals/useGoals';
 
-/** One camp on a goal's mountain: finish it, or change where it sits on the climb. */
+/** One camp on a goal's mountain: finish it, rename it, or change where it sits on the climb. */
 export default function CampSheet() {
   const { goalId, stepId } = useLocalSearchParams<{ goalId: string; stepId: string }>();
   const goals = useGoals();
   const complete = useCompleteGoalStep();
   const move = useMoveGoalStep();
   const remove = useRemoveGoalStep();
+  const rename = useRenameGoalStep();
+  // The new name while renaming; null when the rename field is closed.
+  const [newName, setNewName] = useState<string | null>(null);
 
   const goal = goals.data?.find((g) => g.id === goalId);
   const index = goal?.steps.findIndex((step) => step.id === stepId) ?? -1;
@@ -34,7 +40,7 @@ export default function CampSheet() {
 
   const close = () => (router.canGoBack() ? router.back() : router.replace(`/goals/${goal.id}`));
   const current = currentCampIndex(goal.steps);
-  const isBusy = complete.isPending || move.isPending || remove.isPending;
+  const isBusy = complete.isPending || move.isPending || remove.isPending || rename.isPending;
   const previous = goal.steps[index - 1];
 
   return (
@@ -87,7 +93,46 @@ export default function CampSheet() {
           ) : null}
         </View>
       ) : null}
-      {complete.isError || move.isError || remove.isError ? (
+      {newName === null ? (
+        <PressButton
+          label="Rename camp"
+          variant="ghost"
+          disabled={isBusy}
+          onPress={() => setNewName(step.title)}
+        />
+      ) : (
+        <View style={styles.order}>
+          <TextField
+            label="Camp name"
+            value={newName}
+            onChangeText={setNewName}
+            returnKeyType="done"
+          />
+          <View style={styles.orderButtons}>
+            <View style={styles.half}>
+              <PressButton
+                label="Save name"
+                disabled={isBusy || newName.trim().length === 0}
+                onPress={() =>
+                  rename.mutate(
+                    { stepId: step.id, title: newName.trim() },
+                    { onSuccess: () => setNewName(null) },
+                  )
+                }
+              />
+            </View>
+            <View style={styles.half}>
+              <PressButton
+                label="Cancel"
+                variant="ghost"
+                disabled={isBusy}
+                onPress={() => setNewName(null)}
+              />
+            </View>
+          </View>
+        </View>
+      )}
+      {complete.isError || move.isError || remove.isError || rename.isError ? (
         <FormError message="That change didn't save. Check your connection and try again." />
       ) : null}
     </Screen>

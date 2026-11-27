@@ -230,5 +230,34 @@ export function describeGoalsContract(name: string, harness: GoalsContractHarnes
       await expect(mine.remove(goalId)).rejects.toThrow();
       expect(await only(theirs)).toEqual(goal);
     });
+
+    test('a camp can be renamed, keeping its place and done state', async () => {
+      const { goals, goal } = await userWithTrip();
+      await goals.completeStep(stepId(goal, 'Pick dates'));
+
+      await goals.renameStep(stepId(goal, 'Pick dates'), 'Pick dates in June');
+      await goals.renameStep(stepId(goal, 'Pack'), 'Pack light');
+
+      expect(camps(await only(goals))).toEqual([
+        'Pick dates in June ✓',
+        'Book flights',
+        'Pack light',
+      ]);
+    });
+
+    test('renaming a camp to a blank name is refused and changes nothing', async () => {
+      const { goals, goal } = await userWithTrip();
+
+      await expect(goals.renameStep(stepId(goal, 'Pack'), '  ')).rejects.toThrow();
+      expect(camps(await only(goals))).toEqual(['Pick dates', 'Book flights', 'Pack']);
+    });
+
+    test("another user's camp cannot be renamed", async () => {
+      const mine = await harness.newUser();
+      const { goals: theirs, goal } = await userWithTrip();
+
+      await expect(mine.renameStep(stepId(goal, 'Pack'), 'Hijacked')).rejects.toThrow();
+      expect(await only(theirs)).toEqual(goal);
+    });
   });
 }

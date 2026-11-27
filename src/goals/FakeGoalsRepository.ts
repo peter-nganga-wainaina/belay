@@ -75,6 +75,12 @@ class FakeGoalsRepository implements GoalsRepository {
     updateCompletion(goal);
   }
 
+  async renameStep(stepId: string, title: string): Promise<void> {
+    ensureTitled(title);
+    const { goal, index } = this.findStep(stepId);
+    goal.steps[index]!.title = title;
+  }
+
   async completeStep(stepId: string): Promise<void> {
     const { goal, index } = this.findStep(stepId);
     const step = goal.steps[index]!;

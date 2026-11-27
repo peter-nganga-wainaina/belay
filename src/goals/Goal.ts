@@ -36,6 +36,8 @@ export interface GoalsRepository {
   addStep(goalId: string, title: string, atIndex?: number): Promise<void>;
   moveStep(stepId: string, direction: Direction): Promise<void>;
   removeStep(stepId: string): Promise<void>;
+  /** Renames a camp, keeping its place and done state. Fails for a blank name. */
+  renameStep(stepId: string, title: string): Promise<void>;
   /** Marks the current camp done. Completing a done step again changes nothing. */
   completeStep(stepId: string): Promise<void>;
   /** Renames a goal or changes its sharing. Fails for a blank title. */
