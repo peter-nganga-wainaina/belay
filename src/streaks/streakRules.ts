@@ -2,7 +2,7 @@
 // migration, which is the real authority. The fake uses this copy so screens behave the
 // same in tests; the shared contract tests keep the two in step.
 
-import { addDays, type LocalDate, parseLocalDate } from '@/time/localDate';
+import { addDays, type LocalDate, weekStart } from '@/time/localDate';
 
 import { type StreakDay, type StreakSummary } from './Streak';
 
@@ -49,12 +49,6 @@ export function settleStreak({ today, allowance, restDays, dayStatus }: Input) {
     days,
   };
   return { ...summary, restDays: [...used].sort().reverse() };
-}
-
-/** The Monday starting the week that holds `day`. */
-function weekStart(day: LocalDate): LocalDate {
-  const weekday = new Date(parseLocalDate(day)).getUTCDay(); // 0 is Sunday
-  return addDays(day, -((weekday + 6) % 7));
 }
 
 function usedInWeek(used: ReadonlySet<LocalDate>, day: LocalDate): number {

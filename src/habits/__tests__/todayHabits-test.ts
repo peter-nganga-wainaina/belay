@@ -1,5 +1,5 @@
 import { type Habit, type HabitLog } from '../Habit';
-import { habitMeta, habitsForDay, timeLabel } from '../todayHabits';
+import { habitMeta, habitsForDay, timeLabel, weeklyHabitsForDay, weeklyMeta } from '../todayHabits';
 
 let nextId = 1;
 function habit(overrides: Partial<Habit>): Habit {
@@ -49,6 +49,76 @@ describe('habitsForDay', () => {
       ['Walk', false],
     ]);
     expect(doneCount).toBe(1);
+  });
+
+  test('leaves weekly habits off the Every day list', () => {
+    const read = habit({ title: 'Read' });
+    const gym = habit({ title: 'Gym', timesPerWeek: 4 });
+
+    const { habits } = habitsForDay([read, gym], [], '2026-03-10');
+
+    expect(habits.map((h) => h.title)).toEqual(['Read']);
+  });
+});
+
+describe('weeklyHabitsForDay', () => {
+  // 2026-03-09 is a Monday, so the week of 2026-03-11 runs from the 9th to the 15th.
+  const TODAY = '2026-03-11';
+  const log = (habitId: string, day: string): HabitLog => ({ habitId, day });
+
+  test('counts the days done since Monday, not last week', () => {
+    const gym = habit({ title: 'Gym', timesPerWeek: 4 });
+    const logs = [log(gym.id, '2026-03-08'), log(gym.id, '2026-03-09'), log(gym.id, '2026-03-10')];
+
+    const [shown] = weeklyHabitsForDay([gym], logs, TODAY);
+
+    expect(shown).toMatchObject({ title: 'Gym', doneThisWeek: 2, isDone: false });
+  });
+
+  test('leaves out daily habits', () => {
+    const read = habit({ title: 'Read' });
+
+    expect(weeklyHabitsForDay([read], [], TODAY)).toEqual([]);
+  });
+
+  test('a habit whose target was met on an earlier day is off the list', () => {
+    const swim = habit({ title: 'Swim', timesPerWeek: 2 });
+    const logs = [log(swim.id, '2026-03-09'), log(swim.id, '2026-03-10')];
+
+    expect(weeklyHabitsForDay([swim], logs, TODAY)).toEqual([]);
+  });
+
+  test('a habit whose target was met today stays, done, so it can be unticked', () => {
+    const swim = habit({ title: 'Swim', timesPerWeek: 2 });
+    const logs = [log(swim.id, '2026-03-09'), log(swim.id, TODAY)];
+
+    const [shown] = weeklyHabitsForDay([swim], logs, TODAY);
+
+    expect(shown).toMatchObject({ title: 'Swim', doneThisWeek: 2, isDone: true });
+  });
+
+  test('orders habits by reminder time', () => {
+    const late = habit({ title: 'late', remindAt: '20:00', timesPerWeek: 3 });
+    const early = habit({ title: 'early', remindAt: '06:00', timesPerWeek: 3 });
+
+    expect(weeklyHabitsForDay([late, early], [], TODAY).map((h) => h.title)).toEqual([
+      'early',
+      'late',
+    ]);
+  });
+});
+
+describe('weeklyMeta', () => {
+  test('adds how many times it was done this week to the time and length', () => {
+    const gym = { remindAt: '18:00', minutes: 60, timesPerWeek: 4, doneThisWeek: 2 };
+
+    expect(weeklyMeta(gym)).toBe('18:00 · 1 hr · 2 of 4 this week');
+  });
+
+  test('leaves the length out when there is none', () => {
+    const gym = { remindAt: '18:00', minutes: null, timesPerWeek: 4, doneThisWeek: 0 };
+
+    expect(weeklyMeta(gym)).toBe('18:00 · 0 of 4 this week');
   });
 });
 

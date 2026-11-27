@@ -1,5 +1,5 @@
 import { type Goal } from '@/goals/Goal';
-import { type HabitForDay } from '@/habits/todayHabits';
+import { type HabitForDay, type WeeklyHabitForDay } from '@/habits/todayHabits';
 import { type Task } from '@/tasks/Task';
 
 import { pickUpNext, upNextQueue } from '../upNext';
@@ -16,6 +16,15 @@ const habit = (title: string, isDone = false): HabitForDay => ({
   timesPerWeek: null,
   createdAt: CREATED,
   isDone,
+});
+
+const weekly = (title: string, isDone = false): WeeklyHabitForDay => ({
+  ...habit(title, isDone),
+  id: `weekly-${title}`,
+  minutes: 60,
+  remindAt: '18:00',
+  timesPerWeek: 4,
+  doneThisWeek: 2,
 });
 
 const task = (title: string, dueDate: string | null = TODAY, isDone = false): Task => ({
@@ -46,6 +55,7 @@ const titles = (queue: ReturnType<typeof upNextQueue>) => queue.map((item) => it
 test('open habits come first, then each goal’s current step, then open to-dos', () => {
   const queue = upNextQueue({
     habits: [habit('Stretch'), habit('Read')],
+    weeklyHabits: [],
     goals: [goal('Plan a trip', [['Pick dates', false]])],
     tasks: [task('Call the bank')],
     today: TODAY,
@@ -54,9 +64,38 @@ test('open habits come first, then each goal’s current step, then open to-dos'
   expect(titles(queue)).toEqual(['Stretch', 'Read', 'Pick dates', 'Call the bank']);
 });
 
+test('open weekly habits come after the daily ones, before goal steps', () => {
+  const queue = upNextQueue({
+    habits: [habit('Read')],
+    weeklyHabits: [weekly('Gym'), weekly('Swim', true)],
+    goals: [goal('Plan a trip', [['Pick dates', false]])],
+    tasks: [],
+    today: TODAY,
+  });
+
+  expect(titles(queue)).toEqual(['Read', 'Gym', 'Pick dates']);
+});
+
+test('a weekly habit says how far along the week it is', () => {
+  const [item] = upNextQueue({
+    habits: [],
+    weeklyHabits: [weekly('Gym')],
+    goals: [],
+    tasks: [],
+    today: TODAY,
+  });
+
+  expect(item).toMatchObject({
+    kind: 'weeklyHabit',
+    id: 'weekly-Gym',
+    meta: '2 of 4 this week · 18:00 · 1 hr',
+  });
+});
+
 test('anything already done is left out', () => {
   const queue = upNextQueue({
     habits: [habit('Stretch', true)],
+    weeklyHabits: [],
     goals: [goal('Run a 10k', [['Buy shoes', true]])],
     tasks: [task('Call the bank', TODAY, true)],
     today: TODAY,
@@ -68,6 +107,7 @@ test('anything already done is left out', () => {
 test('each item says what kind it is and gives its details', () => {
   const queue = upNextQueue({
     habits: [habit('Read')],
+    weeklyHabits: [],
     goals: [
       goal('Plan a trip', [
         ['Pick dates', true],
@@ -90,6 +130,7 @@ test('each item says what kind it is and gives its details', () => {
 test('a goal step is identified by the step, so it can be completed', () => {
   const [item] = upNextQueue({
     habits: [],
+    weeklyHabits: [],
     goals: [goal('Plan a trip', [['Pick dates', false]])],
     tasks: [],
     today: TODAY,
@@ -101,6 +142,7 @@ test('a goal step is identified by the step, so it can be completed', () => {
 describe('choosing the one thing to show', () => {
   const queue = upNextQueue({
     habits: [habit('Read')],
+    weeklyHabits: [],
     goals: [],
     tasks: [task('Call the bank'), task('Sort the garage')],
     today: TODAY,

@@ -1,4 +1,4 @@
-import { addDays, localDate, longDate, startOfLocalDay } from '../localDate';
+import { addDays, localDate, longDate, startOfLocalDay, weekStart } from '../localDate';
 
 describe('localDate', () => {
   const instant = new Date('2026-03-10T22:30:00Z');
@@ -52,5 +52,16 @@ describe('longDate', () => {
 
     expect(longDate(now, 'UTC')).toBe('Tuesday, March 10');
     expect(longDate(now, 'Pacific/Auckland')).toBe('Wednesday, March 11');
+  });
+});
+
+describe('weekStart', () => {
+  test.each([
+    ['a Monday', '2026-03-09', '2026-03-09'],
+    ['a Tuesday', '2026-03-10', '2026-03-09'],
+    ['a Sunday, the last day of its week', '2026-03-15', '2026-03-09'],
+    ['a day in a week that starts in the month before', '2026-04-01', '2026-03-30'],
+  ])('for %s is that week’s Monday', (_name, day, monday) => {
+    expect(weekStart(day)).toBe(monday);
   });
 });

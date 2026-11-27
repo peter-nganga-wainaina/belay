@@ -1,20 +1,21 @@
-// Today's "Up next" card: one thing at a time. Order: open habits by reminder time, then
-// the current step of each goal, then open to-dos.
+// Today's "Up next" card: one thing at a time. Order: open daily habits by reminder time,
+// then open weekly habits, then the current step of each goal, then open to-dos.
 
 import { currentCampIndex } from '@/goals/camps';
 import { type Goal } from '@/goals/Goal';
-import { habitMeta, type HabitForDay } from '@/habits/todayHabits';
+import { habitMeta, type HabitForDay, type WeeklyHabitForDay } from '@/habits/todayHabits';
 import { type Task } from '@/tasks/Task';
 import { dueLabel } from '@/tasks/todayTasks';
 import { type LocalDate } from '@/time/localDate';
 
-export type UpNextKind = 'habit' | 'step' | 'task';
+export type UpNextKind = 'habit' | 'weeklyHabit' | 'step' | 'task';
 
-/** `id` is what completing the item needs: the habit, the step or the task. */
+/** `id` is what completing the item needs: the habit (daily or weekly), the step or the task. */
 export type UpNextItem = { kind: UpNextKind; id: string; title: string; meta: string };
 
 export const UP_NEXT_KIND_LABELS: Record<UpNextKind, string> = {
   habit: 'Daily habit',
+  weeklyHabit: 'Weekly habit',
   step: 'Goal step',
   task: 'To do',
 };
@@ -22,13 +23,15 @@ export const UP_NEXT_KIND_LABELS: Record<UpNextKind, string> = {
 type Sources = {
   /** Already in reminder-time order, as on the Every day list. */
   habits: readonly HabitForDay[];
+  /** Already in This week order. */
+  weeklyHabits: readonly WeeklyHabitForDay[];
   goals: readonly Goal[];
   /** Already in To do order. */
   tasks: readonly Task[];
   today: LocalDate;
 };
 
-export function upNextQueue({ habits, goals, tasks, today }: Sources): UpNextItem[] {
+export function upNextQueue({ habits, weeklyHabits, goals, tasks, today }: Sources): UpNextItem[] {
   const openHabits = habits
     .filter((habit) => !habit.isDone)
     .map((habit) => ({
@@ -36,6 +39,15 @@ export function upNextQueue({ habits, goals, tasks, today }: Sources): UpNextIte
       id: habit.id,
       title: habit.title,
       meta: `Every day · ${habitMeta(habit)}`,
+    }));
+  // Daily habits come first: they are the ones that keep the streak going.
+  const openWeeklyHabits = weeklyHabits
+    .filter((habit) => !habit.isDone)
+    .map((habit) => ({
+      kind: 'weeklyHabit' as const,
+      id: habit.id,
+      title: habit.title,
+      meta: `${habit.doneThisWeek} of ${habit.timesPerWeek} this week · ${habitMeta(habit)}`,
     }));
   const currentSteps = goals.flatMap((goal) => {
     const index = currentCampIndex(goal.steps);
@@ -58,7 +70,7 @@ export function upNextQueue({ habits, goals, tasks, today }: Sources): UpNextIte
       title: task.title,
       meta: dueLabel(task.dueDate, today) ?? 'No due date',
     }));
-  return [...openHabits, ...currentSteps, ...openTasks];
+  return [...openHabits, ...openWeeklyHabits, ...currentSteps, ...openTasks];
 }
 
 /**

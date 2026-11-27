@@ -64,6 +64,12 @@ export function addDays(date: LocalDate, days: number): LocalDate {
   return new Date(parseLocalDate(date) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** The Monday starting the week that holds `day`. Weeks run Monday to Sunday. */
+export function weekStart(day: LocalDate): LocalDate {
+  const weekday = new Date(parseLocalDate(day)).getUTCDay(); // 0 is Sunday
+  return addDays(day, -((weekday + 6) % 7));
+}
+
 /** Whole calendar days from `from` to `to` (negative if `to` is earlier). */
 export function daysBetween(from: LocalDate, to: LocalDate): number {
   return Math.round((parseLocalDate(to) - parseLocalDate(from)) / DAY_MS);

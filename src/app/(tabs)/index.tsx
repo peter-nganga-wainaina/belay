@@ -14,7 +14,7 @@ import { StreakPill } from '@/components/StreakPill';
 import { AllClearCard, UpNextCard } from '@/components/UpNextCard';
 import { nextGoalSteps } from '@/goals/goalViews';
 import { useCompleteGoalStep, useGoals } from '@/goals/useGoals';
-import { habitMeta, habitsForDay } from '@/habits/todayHabits';
+import { habitMeta, habitsForDay, weeklyHabitsForDay, weeklyMeta } from '@/habits/todayHabits';
 import { useHabitsForDay, useSetHabitDone } from '@/habits/useHabits';
 import { useProfile } from '@/profile/useProfile';
 import { dueLabel, tasksForToday } from '@/tasks/todayTasks';
@@ -65,18 +65,32 @@ export default function TodayScreen() {
   const now = new Date();
   const todo = tasksForToday(tasks.data, now, timeZone);
   const everyDay = habitsForDay(habits.data.habits, habits.data.logs, today);
+  const thisWeek = weeklyHabitsForDay(habits.data.habits, habits.data.logs, today);
   const goalSteps = nextGoalSteps(goals.data);
   const upNext = pickUpNext(
-    upNextQueue({ habits: everyDay.habits, goals: goals.data, tasks: todo.open, today }),
+    upNextQueue({
+      habits: everyDay.habits,
+      weeklyHabits: thisWeek,
+      goals: goals.data,
+      tasks: todo.open,
+      today,
+    }),
     skips,
   );
   const finish = (item: UpNextItem) => {
-    if (item.kind === 'habit') setHabitDone.mutate({ habitId: item.id, day: today, isDone: true });
+    if (item.kind === 'habit' || item.kind === 'weeklyHabit') {
+      setHabitDone.mutate({ habitId: item.id, day: today, isDone: true });
+    }
     if (item.kind === 'step') completeStep.mutate(item.id);
     if (item.kind === 'task') setTaskDone.mutate({ taskId: item.id, isDone: true });
   };
   const isEmpty =
-    everyDay.habits.length + goalSteps.length + todo.open.length + todo.done.length === 0;
+    everyDay.habits.length +
+      thisWeek.length +
+      goalSteps.length +
+      todo.open.length +
+      todo.done.length ===
+    0;
 
   return (
     <Screen
@@ -132,6 +146,26 @@ export default function TodayScreen() {
               key={habit.id}
               title={habit.title}
               meta={habitMeta(habit)}
+              isDone={habit.isDone}
+              isPrivate={!habit.shared}
+              onToggle={() =>
+                setHabitDone.mutate({ habitId: habit.id, day: today, isDone: !habit.isDone })
+              }
+              onOpen={() => router.push({ pathname: '/edit-habit', params: { id: habit.id } })}
+            />
+          ))}
+        </View>
+      ) : null}
+
+      {thisWeek.length > 0 ? (
+        <View>
+          {/* Weekly habits never touch the day streak, so they sit apart from Every day. */}
+          <SectionHeader title="This week" note="not part of the streak" />
+          {thisWeek.map((habit) => (
+            <CheckRow
+              key={habit.id}
+              title={habit.title}
+              meta={weeklyMeta(habit)}
               isDone={habit.isDone}
               isPrivate={!habit.shared}
               onToggle={() =>

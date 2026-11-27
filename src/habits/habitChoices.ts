@@ -1,4 +1,4 @@
-import { lengthLabel } from '@/time/timeOfDay';
+import { lengthLabel, type Step } from '@/time/timeOfDay';
 
 import { type TimeOfDay } from './Habit';
 
@@ -24,4 +24,19 @@ export function lengthChoiceFor(minutes: number | null): {
   if (minutes === null) return { choice: null, otherMinutes: DEFAULT_OTHER_MINUTES };
   const hasChip = LENGTH_CHOICES.some((option) => option.value === minutes);
   return { choice: hasChip ? minutes : OTHER_LENGTH, otherMinutes: minutes };
+}
+
+/** Weekly habits: 1 to 6 times a week (7 would be every day). Where the stepper starts. */
+export const MIN_TIMES_PER_WEEK = 1;
+export const MAX_TIMES_PER_WEEK = 6;
+export const DEFAULT_TIMES_PER_WEEK = 3;
+
+/** One more or one fewer time a week, stopping at the ends rather than wrapping round. */
+export function stepTimesPerWeek(times: number, step: Step): number {
+  return Math.min(MAX_TIMES_PER_WEEK, Math.max(MIN_TIMES_PER_WEEK, times + step));
+}
+
+/** "4 times a week". */
+export function timesPerWeekLabel(times: number): string {
+  return `${times} ${times === 1 ? 'time' : 'times'} a week`;
 }

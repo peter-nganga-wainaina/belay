@@ -3,20 +3,23 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
 import { streakKey } from '@/streaks/useStreak';
-import { type LocalDate } from '@/time/localDate';
+import { type LocalDate, weekStart } from '@/time/localDate';
 
 import { type Habit, type HabitChanges, type HabitLog, type NewHabit } from './Habit';
 
 const habitsKey = (userId: string) => ['habits', userId] as const;
 
-/** Active habits and their logs from `today` on. */
+/** Active habits and their logs from the Monday of this week on, for weekly progress. */
 export function useHabitsForDay(today: LocalDate | undefined) {
   const { habits } = useServices();
   const { id } = useSignedInUser();
   return useQuery({
     queryKey: [...habitsKey(id), today],
     queryFn: async () => {
-      const [active, logs] = await Promise.all([habits.listActive(), habits.listLogsSince(today!)]);
+      const [active, logs] = await Promise.all([
+        habits.listActive(),
+        habits.listLogsSince(weekStart(today!)),
+      ]);
       return { habits: active, logs };
     },
     // The day can't be worked out until the profile's time zone has loaded.

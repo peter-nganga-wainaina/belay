@@ -10,7 +10,7 @@ import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { ToggleRow } from '@/components/ToggleRow';
 import { type Habit } from '@/habits/Habit';
-import { lengthChoiceFor } from '@/habits/habitChoices';
+import { lengthChoiceFor, timesPerWeekLabel } from '@/habits/habitChoices';
 import { useArchiveHabit, useHabitsForDay, useUpdateHabit } from '@/habits/useHabits';
 import { useProfile } from '@/profile/useProfile';
 import { localDate } from '@/time/localDate';
@@ -74,6 +74,13 @@ function EditHabitForm({ habit }: { habit: Habit }) {
   return (
     <Screen title={TITLE}>
       <TextField label="What is it?" value={title} onChangeText={setTitle} returnKeyType="done" />
+      {/* How often is fixed once added: changing it would rewrite past streak days. */}
+      <AppText muted size={13}>
+        {habit.timesPerWeek === null
+          ? 'Repeats every day.'
+          : `Repeats ${timesPerWeekLabel(habit.timesPerWeek)}.`}{' '}
+        To change how often, delete it and add it again.
+      </AppText>
       <HabitFields values={fields} onChange={setFields} />
       <ToggleRow label="Share with your partner" value={shared} onChange={setShared} />
       {update.isError || archive.isError ? (

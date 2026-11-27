@@ -7,6 +7,12 @@ import { ChoiceChips } from '@/components/ChoiceChips';
 import { DueDatePicker } from '@/components/DueDatePicker';
 import { FormError } from '@/components/FormScreen';
 import { type HabitFieldValues, HabitFields, minutesFrom } from '@/components/HabitFields';
+import {
+  EVERY_DAY,
+  type HowOften,
+  HowOftenField,
+  timesPerWeekFrom,
+} from '@/components/HowOftenField';
 import { PressButton } from '@/components/PressButton';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
@@ -67,6 +73,7 @@ export default function AddScreen() {
     lengthChoice: null,
     otherMinutes: DEFAULT_OTHER_MINUTES,
   });
+  const [howOften, setHowOften] = useState<HowOften>(EVERY_DAY);
   const [chosenGoalId, setChosenGoalId] = useState<string | null>(params.goal ?? null);
   // Null until the user picks a place: the default is last on whichever goal is chosen.
   const [atIndex, setAtIndex] = useState<number | null>(null);
@@ -114,7 +121,7 @@ export default function AddScreen() {
           remindAt: habitFields.remindAt,
           minutes: minutesFrom(habitFields),
           shared,
-          timesPerWeek: null,
+          timesPerWeek: timesPerWeekFrom(howOften),
         },
         { onSuccess: close },
       );
@@ -149,7 +156,12 @@ export default function AddScreen() {
           onSelect={setDueDate}
         />
       ) : null}
-      {kind === 'habit' ? <HabitFields values={habitFields} onChange={setHabitFields} /> : null}
+      {kind === 'habit' ? (
+        <>
+          <HowOftenField value={howOften} onChange={setHowOften} />
+          <HabitFields values={habitFields} onChange={setHabitFields} />
+        </>
+      ) : null}
       {kind === 'step' && goals.isError ? (
         <FormError message="Couldn't load your goals. Check your connection and try again." />
       ) : null}
