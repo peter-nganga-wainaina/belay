@@ -16,19 +16,20 @@ type HabitRow = {
   minutes: number | null;
   remind_at: string;
   shared: boolean;
+  times_per_week: number | null;
   created_at: string;
 };
 
-const COLUMNS = 'id, title, minutes, remind_at, shared, created_at';
+const COLUMNS = 'id, title, minutes, remind_at, shared, times_per_week, created_at';
 
 /** HabitsRepository backed by `habits` and `habit_logs`, limited to the owner by RLS. */
 export class SupabaseHabitsRepository implements HabitsRepository {
   constructor(private readonly client: SupabaseClient) {}
 
-  async add({ title, minutes, remindAt, shared }: NewHabit): Promise<Habit> {
+  async add({ title, minutes, remindAt, shared, timesPerWeek }: NewHabit): Promise<Habit> {
     const { data, error } = await this.client
       .from('habits')
-      .insert({ title, minutes, remind_at: remindAt, shared })
+      .insert({ title, minutes, remind_at: remindAt, shared, times_per_week: timesPerWeek })
       .select(COLUMNS)
       .single<HabitRow>();
     if (error) throw new Error(`Could not add the habit: ${error.message}`, { cause: error });
@@ -96,6 +97,7 @@ function toHabit(row: HabitRow): Habit {
     // Postgres returns times as 'HH:MM:SS'; the app works in minutes.
     remindAt: row.remind_at.slice(0, 5),
     shared: row.shared,
+    timesPerWeek: row.times_per_week,
     createdAt: new Date(row.created_at),
   };
 }

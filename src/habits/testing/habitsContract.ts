@@ -10,7 +10,13 @@ export type HabitsContractHarness = {
   newUser: () => Promise<HabitsRepository>;
 };
 
-const READ: NewHabit = { title: 'Read', minutes: 20, remindAt: '07:30', shared: true };
+const READ: NewHabit = {
+  title: 'Read',
+  minutes: 20,
+  remindAt: '07:30',
+  shared: true,
+  timesPerWeek: null,
+};
 const today = () => localDate(new Date(), 'UTC');
 
 export function describeHabitsContract(name: string, harness: HabitsContractHarness) {
@@ -30,6 +36,23 @@ export function describeHabitsContract(name: string, harness: HabitsContractHarn
       const added = await habits.add({ ...READ, minutes: null, shared: false });
 
       expect(added).toMatchObject({ minutes: null, shared: false });
+    });
+
+    test('a habit can repeat a number of times a week', async () => {
+      const habits = await harness.newUser();
+
+      const added = await habits.add({ ...READ, title: 'Gym', timesPerWeek: 4 });
+
+      expect(added.timesPerWeek).toBe(4);
+      expect(await habits.listActive()).toEqual([added]);
+    });
+
+    test('a weekly habit needs between 1 and 6 times a week', async () => {
+      const habits = await harness.newUser();
+
+      await expect(habits.add({ ...READ, timesPerWeek: 0 })).rejects.toThrow();
+      await expect(habits.add({ ...READ, timesPerWeek: 7 })).rejects.toThrow();
+      expect(await habits.listActive()).toEqual([]);
     });
 
     test('a blank title is refused', async () => {

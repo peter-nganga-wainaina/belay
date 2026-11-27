@@ -18,7 +18,13 @@ beforeEach(async () => {
 const today = () => localDate(new Date(), 'UTC');
 
 async function givenHabit(title: string, remindAt = '07:00') {
-  await mockServices.habits.add({ title, remindAt, minutes: null, shared: true });
+  await mockServices.habits.add({
+    title,
+    remindAt,
+    minutes: null,
+    shared: true,
+    timesPerWeek: null,
+  });
 }
 
 async function givenTask(title: string) {

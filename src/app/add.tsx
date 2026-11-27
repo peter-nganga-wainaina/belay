@@ -114,6 +114,7 @@ export default function AddScreen() {
           remindAt: habitFields.remindAt,
           minutes: minutesFrom(habitFields),
           shared,
+          timesPerWeek: null,
         },
         { onSuccess: close },
       );

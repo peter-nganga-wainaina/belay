@@ -13,7 +13,7 @@ export type StreakContractHarness = {
 };
 
 const today = () => localDate(new Date(), 'UTC');
-const READ = { title: 'Read', minutes: null, remindAt: '07:00', shared: true };
+const READ = { title: 'Read', minutes: null, remindAt: '07:00', shared: true, timesPerWeek: null };
 
 export function describeStreakContract(name: string, harness: StreakContractHarness) {
   describe(`${name} follows the streak contract`, () => {
@@ -41,6 +41,18 @@ export function describeStreakContract(name: string, harness: StreakContractHarn
     test('doing every habit today starts a streak', async () => {
       const { habits, streaks } = await harness.newUser();
       const { id } = await habits.add(READ);
+      await habits.setDoneOn(id, today(), true);
+
+      const summary = await streaks.refresh();
+
+      expect(summary.streak).toBe(1);
+      expect(summary.days.at(-1)).toEqual({ day: today(), state: 'done' });
+    });
+
+    test('a weekly habit not done today leaves the day done', async () => {
+      const { habits, streaks } = await harness.newUser();
+      const { id } = await habits.add(READ);
+      await habits.add({ ...READ, title: 'Gym', timesPerWeek: 4 });
       await habits.setDoneOn(id, today(), true);
 
       const summary = await streaks.refresh();

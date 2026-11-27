@@ -59,8 +59,10 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.8c1 | Edit and delete to-dos: tap a to-do on Today to change or delete it               | ✅     |
 | 2.8c2 | Edit habits and archive them, keeping their streak history                        | ✅     |
 | 2.8c3 | Rename or re-share goals, and delete them after asking                            | ✅     |
-| 2.8d  | Weekly habits (e.g. 4 times a week): own progress, kept out of the day streak     | ⬜     |
+| 2.8d1 | Weekly habits stored (1 to 6 times a week) and kept out of the day streak         | ✅     |
+| 2.8d2 | Weekly habits on screen: How often? when adding, "2 of 4 this week" on Today      | ⬜     |
 | 2.8e  | Better pickers: any reminder time, longer lengths, due dates beyond this week     | ✅     |
+| 2.8f  | Rename a camp from its camp sheet (left out of 2.8c3; the owner asked to keep it) | ⬜     |
 | 2.9   | Hosted Supabase project                                                           | ⬜     |
 
 Large slices were split further when we reached them. Tables for partners,

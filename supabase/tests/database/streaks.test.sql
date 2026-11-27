@@ -1,6 +1,6 @@
 -- Streaks and rest days, worked out in each owner's time zone.
 begin;
-select plan(19);
+select plan(21);
 
 create temp table test_users (handle text primary key, id uuid not null default gen_random_uuid());
 insert into test_users (handle) values ('alex'), ('sam'), ('kai'), ('pat');
@@ -162,6 +162,23 @@ select is(
   (pg_temp.streak('pat') -> 'days') -> 6,
   jsonb_build_object('day', pg_temp.today('Pacific/Pago_Pago'), 'state', 'done'),
   'a user far behind UTC is judged on their own today'
+);
+
+-- Kai also has a weekly habit, never done. Weekly habits have their own progress and never
+-- touch the day streak.
+create temp table kai_before as select pg_temp.streak('kai') as result;
+grant select on kai_before to public;
+insert into public.habits (owner_id, title, times_per_week, created_at)
+values (pg_temp.uid('kai'), 'Gym', 4, now() - interval '2 days');
+select is(
+  pg_temp.state_on(pg_temp.streak('kai'), pg_temp.today('Pacific/Kiritimati')),
+  'done',
+  'a weekly habit not done today leaves the day done'
+);
+select is(
+  pg_temp.streak('kai') -> 'days',
+  (select result -> 'days' from kai_before),
+  'a weekly habit never done changes no day on the strip'
 );
 
 -- Pat cannot see anyone else's rest days.

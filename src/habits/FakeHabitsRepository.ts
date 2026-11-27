@@ -37,6 +37,10 @@ class FakeHabitsRepository implements HabitsRepository {
 
   async add(habit: NewHabit): Promise<Habit> {
     if (habit.title.trim().length === 0) throw new Error('Could not add the habit: title is blank');
+    // Same check as the database: 7 a week is every day, which is null.
+    if (habit.timesPerWeek !== null && !(habit.timesPerWeek >= 1 && habit.timesPerWeek <= 6)) {
+      throw new Error('Could not add the habit: times a week must be 1 to 6');
+    }
     const stored: StoredHabit = {
       ...habit,
       id: this.store.newId(),

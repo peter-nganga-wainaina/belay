@@ -13,6 +13,7 @@ const habit = (title: string, isDone = false): HabitForDay => ({
   minutes: 20,
   remindAt: '07:30',
   shared: true,
+  timesPerWeek: null,
   createdAt: CREATED,
   isDone,
 });

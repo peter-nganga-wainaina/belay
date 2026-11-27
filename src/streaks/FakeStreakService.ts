@@ -29,10 +29,12 @@ export class FakeRestDayStore {
 }
 
 function dayStatus(habitStore: FakeHabitStore, user: User, day: LocalDate): DayStatus {
-  // A habit counts from the day it was added until the day before it was archived.
+  // A daily habit counts from the day it was added until the day before it was archived.
+  // Weekly habits have their own progress and never count.
   const active = habitStore.habits.filter(
     (habit) =>
       habit.ownerId === user.id &&
+      habit.timesPerWeek === null &&
       localDate(habit.createdAt, user.timeZone) <= day &&
       (habit.archivedAt === null || localDate(habit.archivedAt, user.timeZone) > day),
   );

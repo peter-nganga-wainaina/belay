@@ -9,6 +9,7 @@ function habit(overrides: Partial<Habit>): Habit {
     minutes: null,
     remindAt: '19:00',
     shared: true,
+    timesPerWeek: null,
     createdAt: new Date('2026-03-01T00:00:00Z'),
     ...overrides,
   };

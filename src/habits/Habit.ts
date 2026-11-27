@@ -11,13 +11,18 @@ export type Habit = {
   minutes: number | null;
   remindAt: TimeOfDay;
   shared: boolean;
+  /** How many times a week, 1 to 6; null for every day. Fixed once the habit is added. */
+  timesPerWeek: number | null;
   createdAt: Date;
 };
 
 export type NewHabit = Omit<Habit, 'id' | 'createdAt'>;
 
-/** What an edit can change; fields left out stay as they are. */
-export type HabitChanges = Partial<NewHabit>;
+/**
+ * What an edit can change; fields left out stay as they are. How often a habit repeats can't
+ * change: switching between daily and weekly would rewrite its past streak days.
+ */
+export type HabitChanges = Partial<Omit<NewHabit, 'timesPerWeek'>>;
 
 /** One habit done on one day, in its owner's time zone. */
 export type HabitLog = { habitId: string; day: LocalDate };

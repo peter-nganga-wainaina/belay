@@ -19,7 +19,13 @@ beforeEach(async () => {
   }).services;
 });
 
-const READ: NewHabit = { title: 'Read', minutes: 30, remindAt: '07:30', shared: true };
+const READ: NewHabit = {
+  title: 'Read',
+  minutes: 30,
+  remindAt: '07:30',
+  shared: true,
+  timesPerWeek: null,
+};
 
 async function openHabitOnToday(habit: NewHabit) {
   await mockServices.habits.add(habit);

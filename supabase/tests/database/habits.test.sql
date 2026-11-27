@@ -2,7 +2,7 @@
 -- nobody else can see or change them. Logs can't be for a day that hasn't started yet in
 -- the owner's time zone.
 begin;
-select plan(22);
+select plan(27);
 
 -- Fresh users with random ids, so the tests pass whatever data the database already holds.
 -- Their profiles are created by the sign-up trigger, with time zone UTC.
@@ -185,6 +185,40 @@ select ok(
 select ok(
   (select count(*) from public.habit_logs where habit_id = (select id from alex_habit)) > 0,
   'an archived habit keeps its logs'
+);
+
+-- Weekly habits: a number of times a week, from 1 to 6 (7 would be every day).
+select lives_ok(
+  $$ insert into public.habits (title, times_per_week) values ('Gym', 4) $$,
+  'a user can add a habit for a number of times a week'
+);
+
+select is(
+  (select times_per_week from public.habits where title = 'Read'),
+  null,
+  'a habit is every day unless a number of times a week is given'
+);
+
+select throws_ok(
+  $$ insert into public.habits (title, times_per_week) values ('Never', 0) $$,
+  '23514',
+  null,
+  'a weekly habit needs at least one time a week'
+);
+
+select throws_ok(
+  $$ insert into public.habits (title, times_per_week) values ('Daily', 7) $$,
+  '23514',
+  null,
+  'seven times a week is an every-day habit, not a weekly one'
+);
+
+-- Changing how often would rewrite which past days the habit counted towards the streak.
+select throws_ok(
+  $$ update public.habits set times_per_week = 3 where title = 'Gym' $$,
+  '42501',
+  null,
+  'how often a habit repeats cannot be changed after it is added'
 );
 
 select * from finish();

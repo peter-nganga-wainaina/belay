@@ -18,7 +18,13 @@ beforeEach(async () => {
 });
 
 async function openTodayWithHabit(title: string) {
-  await mockServices.habits.add({ title, minutes: null, remindAt: '07:00', shared: true });
+  await mockServices.habits.add({
+    title,
+    minutes: null,
+    remindAt: '07:00',
+    shared: true,
+    timesPerWeek: null,
+  });
   await renderRouter(APP_DIR);
   await screen.findByRole('checkbox', { name: title });
 }
