@@ -46,6 +46,12 @@ test('a habit added for some days a week shows under This week, not Every day', 
   expect(screen.queryByRole('header', { name: 'Every day' })).toBeNull();
 });
 
+test('the add sheet says how often can’t be changed once the habit is added', async () => {
+  await renderRouter(APP_DIR, { initialUrl: '/add?kind=habit' });
+
+  expect(await screen.findByText(/can’t change how often later/)).toBeOnTheScreen();
+});
+
 test('ticking a weekly habit counts it towards the week', async () => {
   await mockServices.habits.add(GYM);
   await renderRouter(APP_DIR);

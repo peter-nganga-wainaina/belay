@@ -1,5 +1,6 @@
 import { DEFAULT_TIMES_PER_WEEK, stepTimesPerWeek, timesPerWeekLabel } from '@/habits/habitChoices';
 
+import { AppText } from './AppText';
 import { ChoiceChips } from './ChoiceChips';
 import { Stepper } from './Stepper';
 
@@ -27,6 +28,10 @@ export function HowOftenField({ value, onChange }: Props) {
         selected={value.isWeekly}
         onSelect={(isWeekly) => onChange((v) => ({ ...v, isWeekly }))}
       />
+      {/* Said up front: switching later would rewrite which past days counted for the streak. */}
+      <AppText muted size={13}>
+        You can’t change how often later. To change it, delete the habit and add it again.
+      </AppText>
       {value.isWeekly ? (
         <Stepper
           label="Times a week"
