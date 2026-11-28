@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a3b35"/>
+    </marker>
+    <style>
+      .title { font-size: 21px; font-weight: 700; fill: #22140f; }
+      .sub { font-size: 13px; fill: #86726a; }
+      .name { font-size: 15px; font-weight: 700; fill: #22140f; }
+      .tech { font-size: 12px; fill: #5c4a43; }
+      .group { font-size: 13px; font-weight: 700; fill: #5c4a43; }
+      .key { font-size: 12px; fill: #22140f; }
+      .line { stroke: #4a3b35; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .both { marker-start: url(#arrow); }
+      .blocked { stroke: #b23a3a; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+      .badge { fill: #7d1d3a; }
+      .badgetext { font-size: 12px; font-weight: 700; fill: #ffffff; text-anchor: middle; dominant-baseline: central; }
+      .supa { fill: #ece4f7; stroke: #7b5ea7; stroke-width: 1.4; }
+      .store { fill: #e3f1e6; stroke: #4f8a5b; stroke-width: 1.4; }
+      .outside { fill: #ffffff; stroke: #86726a; stroke-width: 1.4; }
+      .stop { fill: #fbeaea; stroke: #b23a3a; stroke-width: 1.4; }
+      .container { fill: #faf6f3; stroke: #b9a69d; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .seen { fill: #ffe9d4; stroke: #cf6409; stroke-width: 1.6; }
+    </style>
+  </defs>
+
+  <rect width="1100" height="520" fill="#ffffff"/>
+  <text x="30" y="40" class="title">A shared change reaches the partner within seconds; a private one never leaves Postgres</text>
+  <text x="30" y="62" class="sub">Milestone 3. The same read policy decides what Realtime announces and what a refetch returns.</text>
+
+  <g transform="translate(30,80)">
+    <rect x="0" y="0" width="16" height="12" class="supa"/><text x="22" y="10" class="key">Supabase service</text>
+    <rect x="150" y="0" width="16" height="12" class="store"/><text x="172" y="10" class="key">Data</text>
+    <rect x="240" y="0" width="16" height="12" class="outside"/><text x="262" y="10" class="key">Phone</text>
+    <rect x="330" y="0" width="16" height="12" class="stop"/><text x="352" y="10" class="key">Blocked by Row Level Security</text>
+    <rect x="560" y="0" width="16" height="12" class="seen"/><text x="582" y="10" class="key">What the partner sees</text>
+  </g>
+
+  <rect x="30" y="180" width="170" height="80" rx="8" class="outside"/>
+  <text x="115" y="212" class="name" text-anchor="middle">User A's phone</text>
+  <text x="115" y="232" class="tech" text-anchor="middle">ticks a habit</text>
+
+  <rect x="240" y="120" width="620" height="270" rx="10" class="container"/>
+  <text x="258" y="142" class="group">Supabase project</text>
+
+  <rect x="270" y="180" width="160" height="60" rx="8" class="supa"/>
+  <text x="350" y="206" class="name" text-anchor="middle">Data API</text>
+  <text x="350" y="225" class="tech" text-anchor="middle">PostgREST</text>
+
+  <rect x="475" y="160" width="190" height="110" rx="8" class="store"/>
+  <text x="570" y="188" class="name" text-anchor="middle">habit_logs</text>
+  <text x="570" y="210" class="tech" text-anchor="middle">owner may write</text>
+  <text x="570" y="228" class="tech" text-anchor="middle">partner may read</text>
+  <text x="570" y="246" class="tech" text-anchor="middle">only if the habit is shared</text>
+
+  <rect x="475" y="300" width="190" height="60" rx="8" class="store"/>
+  <text x="570" y="326" class="name" text-anchor="middle">activity</text>
+  <text x="570" y="345" class="tech" text-anchor="middle">"finished today's habits"</text>
+
+  <rect x="705" y="180" width="135" height="60" rx="8" class="supa"/>
+  <text x="772" y="206" class="name" text-anchor="middle">Realtime</text>
+  <text x="772" y="225" class="tech" text-anchor="middle">per-user channel</text>
+
+  <rect x="705" y="290" width="135" height="70" rx="8" class="stop"/>
+  <text x="772" y="316" class="name" text-anchor="middle">Private habit</text>
+  <text x="772" y="334" class="tech" text-anchor="middle">fails the read policy:</text>
+  <text x="772" y="350" class="tech" text-anchor="middle">no event is sent</text>
+
+  <rect x="900" y="180" width="170" height="80" rx="8" class="outside"/>
+  <text x="985" y="212" class="name" text-anchor="middle">User B's phone</text>
+  <text x="985" y="232" class="tech" text-anchor="middle">partner</text>
+
+  <!-- 1 -->
+  <path d="M200,212 L268,210" class="line"/>
+  <path d="M430,210 L473,210" class="line"/>
+  <circle cx="234" cy="211" r="11" class="badge"/><text x="234" y="211" class="badgetext">1</text>
+
+  <!-- 2 -->
+  <path d="M665,210 L703,210" class="line"/>
+  <path d="M840,210 L898,214" class="line"/>
+  <circle cx="869" cy="212" r="11" class="badge"/><text x="869" y="212" class="badgetext">2</text>
+  <path d="M665,250 L703,300" class="blocked"/>
+
+  <!-- 3: refetch -->
+  <path d="M985,262 L985,420 L350,420 L350,242" class="line both"/>
+  <circle cx="668" cy="420" r="11" class="badge"/><text x="668" y="420" class="badgetext">3</text>
+
+  <!-- 4 -->
+  <path d="M570,270 L570,298" class="line"/>
+  <circle cx="545" cy="284" r="11" class="badge"/><text x="545" y="284" class="badgetext">4</text>
+
+  <text x="30" y="458" class="group">Where the partner sees it</text>
+  <rect x="30" y="466" width="330" height="44" rx="8" class="seen"/>
+  <text x="195" y="493" class="name" text-anchor="middle">Together: streak, today's progress</text>
+  <rect x="380" y="466" width="330" height="44" rx="8" class="seen"/>
+  <text x="545" y="493" class="name" text-anchor="middle">Activity feed with hearts</text>
+  <rect x="730" y="466" width="340" height="44" rx="8" class="seen"/>
+  <text x="900" y="493" class="name" text-anchor="middle">Goals: Partner's (shared only)</text>
+</svg>

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 800" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a3b35"/>
+    </marker>
+    <style>
+      .title { font-size: 22px; font-weight: 700; fill: #22140f; }
+      .sub { font-size: 13px; fill: #86726a; }
+      .name { font-size: 15px; font-weight: 700; fill: #22140f; }
+      .tech { font-size: 12px; fill: #5c4a43; }
+      .group { font-size: 13px; font-weight: 700; fill: #5c4a43; }
+      .key { font-size: 12px; fill: #22140f; }
+      .line { stroke: #4a3b35; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .both { marker-start: url(#arrow); }
+      .badge { fill: #7d1d3a; }
+      .badgetext { font-size: 12px; font-weight: 700; fill: #ffffff; text-anchor: middle; dominant-baseline: central; }
+      .supa { fill: #ece4f7; stroke: #7b5ea7; stroke-width: 1.4; }
+      .store { fill: #e3f1e6; stroke: #4f8a5b; stroke-width: 1.4; }
+      .job { fill: #e2edf8; stroke: #4f76a8; stroke-width: 1.4; }
+      .deliver { fill: #ffe9d4; stroke: #cf6409; stroke-width: 1.6; }
+      .outside { fill: #ffffff; stroke: #86726a; stroke-width: 1.4; stroke-dasharray: 0; }
+      .container { fill: #faf6f3; stroke: #b9a69d; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .seen { fill: #f8f1ed; stroke: #7d1d3a; stroke-width: 1.4; }
+    </style>
+  </defs>
+
+  <rect width="1220" height="800" fill="#ffffff"/>
+
+  <text x="30" y="40" class="title">One Expo app on two phones talks to one Supabase project; privacy is enforced in Postgres</text>
+  <text x="30" y="62" class="sub">Solid arrows show data flow in the order numbered below. Boxes are coloured by role.</text>
+
+  <!-- Key -->
+  <g transform="translate(30,80)">
+    <rect x="0" y="0" width="16" height="12" class="supa"/><text x="22" y="10" class="key">Supabase service</text>
+    <rect x="150" y="0" width="16" height="12" class="store"/><text x="172" y="10" class="key">Data and storage</text>
+    <rect x="300" y="0" width="16" height="12" class="job"/><text x="322" y="10" class="key">Jobs and functions</text>
+    <rect x="455" y="0" width="16" height="12" class="deliver"/><text x="477" y="10" class="key">Delivery to a user</text>
+    <rect x="610" y="0" width="16" height="12" class="outside"/><text x="632" y="10" class="key">Outside our cloud accounts</text>
+    <rect x="810" y="0" width="16" height="12" class="container"/><text x="832" y="10" class="key">Account or project</text>
+  </g>
+
+  <!-- Phones -->
+  <rect x="30" y="200" width="180" height="80" rx="8" class="outside"/>
+  <text x="120" y="232" class="name" text-anchor="middle">User A's phone</text>
+  <text x="120" y="252" class="tech" text-anchor="middle">Expo app · iPhone</text>
+
+  <rect x="30" y="420" width="180" height="80" rx="8" class="outside"/>
+  <text x="120" y="452" class="name" text-anchor="middle">User B's phone</text>
+  <text x="120" y="472" class="tech" text-anchor="middle">Expo app · Android</text>
+
+  <!-- Supabase project -->
+  <rect x="260" y="130" width="540" height="470" rx="10" class="container"/>
+  <text x="278" y="152" class="group">Supabase project · Free plan · Frankfurt</text>
+
+  <rect x="290" y="170" width="210" height="60" rx="8" class="supa"/>
+  <text x="395" y="196" class="name" text-anchor="middle">Accounts</text>
+  <text x="395" y="215" class="tech" text-anchor="middle">Supabase Auth · email + password</text>
+
+  <rect x="290" y="290" width="210" height="60" rx="8" class="supa"/>
+  <text x="395" y="316" class="name" text-anchor="middle">Data API</text>
+  <text x="395" y="335" class="tech" text-anchor="middle">PostgREST · user's token</text>
+
+  <rect x="290" y="450" width="210" height="60" rx="8" class="supa"/>
+  <text x="395" y="476" class="name" text-anchor="middle">Live updates</text>
+  <text x="395" y="495" class="tech" text-anchor="middle">Supabase Realtime (M3)</text>
+
+  <rect x="570" y="260" width="200" height="160" rx="8" class="store"/>
+  <text x="670" y="292" class="name" text-anchor="middle">Database</text>
+  <text x="670" y="312" class="tech" text-anchor="middle">Postgres</text>
+  <text x="670" y="338" class="tech" text-anchor="middle">tables · Row Level Security</text>
+  <text x="670" y="356" class="tech" text-anchor="middle">streak and camp functions</text>
+  <text x="670" y="374" class="tech" text-anchor="middle">pgTAP-tested migrations</text>
+
+  <rect x="570" y="480" width="200" height="60" rx="8" class="job"/>
+  <text x="670" y="506" class="name" text-anchor="middle">Notify</text>
+  <text x="670" y="525" class="tech" text-anchor="middle">Edge Function · TS (M4)</text>
+
+  <!-- Gmail -->
+  <rect x="850" y="150" width="170" height="60" rx="8" class="deliver"/>
+  <text x="935" y="176" class="name" text-anchor="middle">Code emails</text>
+  <text x="935" y="195" class="tech" text-anchor="middle">Gmail SMTP · app password</text>
+
+  <!-- GitHub -->
+  <rect x="835" y="260" width="190" height="130" rx="10" class="container"/>
+  <text x="850" y="280" class="group">GitHub</text>
+  <rect x="850" y="295" width="160" height="66" rx="8" class="job"/>
+  <text x="930" y="321" class="name" text-anchor="middle">Actions</text>
+  <text x="930" y="340" class="tech" text-anchor="middle">CI · nightly backup</text>
+
+  <!-- AWS -->
+  <rect x="1045" y="260" width="155" height="130" rx="10" class="container"/>
+  <text x="1060" y="280" class="group">AWS</text>
+  <rect x="1060" y="295" width="125" height="66" rx="8" class="store"/>
+  <text x="1122" y="321" class="name" text-anchor="middle">Backups</text>
+  <text x="1122" y="340" class="tech" text-anchor="middle">S3 · encrypted</text>
+
+  <!-- Expo cloud -->
+  <rect x="835" y="455" width="365" height="120" rx="10" class="container"/>
+  <text x="850" y="475" class="group">Expo cloud</text>
+  <rect x="850" y="490" width="160" height="66" rx="8" class="deliver"/>
+  <text x="930" y="516" class="name" text-anchor="middle">Push</text>
+  <text x="930" y="535" class="tech" text-anchor="middle">Expo Push API (M4)</text>
+  <rect x="1040" y="490" width="145" height="66" rx="8" class="job"/>
+  <text x="1112" y="516" class="name" text-anchor="middle">Builds, updates</text>
+  <text x="1112" y="535" class="tech" text-anchor="middle">EAS Build · Update</text>
+
+  <!-- 1: phone A -> Accounts -->
+  <path d="M210,225 L288,205" class="line"/>
+  <circle cx="249" cy="215" r="11" class="badge"/><text x="249" y="215" class="badgetext">1</text>
+
+  <!-- 2: Accounts -> Gmail -->
+  <path d="M500,190 L848,180" class="line"/>
+  <circle cx="680" cy="185" r="11" class="badge"/><text x="680" y="185" class="badgetext">2</text>
+
+  <!-- 3: phones <-> Data API <-> Database -->
+  <path d="M210,262 L288,312" class="line both"/>
+  <path d="M210,438 L288,338" class="line both"/>
+  <path d="M500,320 L568,320" class="line both"/>
+  <circle cx="534" cy="320" r="11" class="badge"/><text x="534" y="320" class="badgetext">3</text>
+
+  <!-- Accounts -> Database (profile on sign-up) -->
+  <path d="M500,215 L670,215 L670,258" class="line"/>
+
+  <!-- 4: Database -> Live updates -> phone B -->
+  <path d="M600,420 L502,470" class="line"/>
+  <circle cx="551" cy="445" r="11" class="badge"/><text x="551" y="445" class="badgetext">4</text>
+  <path d="M290,480 L212,470" class="line"/>
+
+  <!-- 5: Database -> Notify -> Push -> phone -->
+  <path d="M670,420 L670,478" class="line"/>
+  <path d="M770,515 L848,520" class="line"/>
+  <circle cx="809" cy="517" r="11" class="badge"/><text x="809" y="517" class="badgetext">5</text>
+  <path d="M930,556 L930,640 L150,640 L150,502" class="line"/>
+
+  <!-- 6: Database -> Actions -> S3 -->
+  <path d="M770,330 L848,330" class="line"/>
+  <circle cx="809" cy="330" r="11" class="badge"/><text x="809" y="330" class="badgetext">6</text>
+  <path d="M1010,328 L1058,328" class="line"/>
+
+  <!-- 7: Actions -> EAS Update -> phones -->
+  <path d="M985,361 L985,420 L1112,420 L1112,488" class="line"/>
+  <circle cx="1048" cy="420" r="11" class="badge"/><text x="1048" y="420" class="badgetext">7</text>
+  <path d="M1112,556 L1112,662 L90,662 L90,502" class="line"/>
+
+  <!-- Where the users see it -->
+  <text x="30" y="705" class="group">Where the users see it</text>
+  <rect x="30" y="715" width="270" height="56" rx="8" class="seen"/>
+  <text x="165" y="740" class="name" text-anchor="middle">App screens</text>
+  <text x="165" y="758" class="tech" text-anchor="middle">Today · Goals · Mountain · Together</text>
+  <rect x="320" y="715" width="270" height="56" rx="8" class="seen"/>
+  <text x="455" y="740" class="name" text-anchor="middle">Notifications</text>
+  <text x="455" y="758" class="tech" text-anchor="middle">local reminders · nudges · cheers</text>
+  <rect x="610" y="715" width="270" height="56" rx="8" class="seen"/>
+  <text x="745" y="740" class="name" text-anchor="middle">Email inbox</text>
+  <text x="745" y="758" class="tech" text-anchor="middle">sign-up and reset codes</text>
+  <rect x="900" y="715" width="290" height="56" rx="8" class="seen"/>
+  <text x="1045" y="740" class="name" text-anchor="middle">Calendar and home screen</text>
+  <text x="1045" y="758" class="tech" text-anchor="middle">habit events · app icon (M5)</text>
+</svg>
