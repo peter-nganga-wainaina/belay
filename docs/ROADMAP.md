@@ -93,13 +93,29 @@ Tests to add later (found in a coverage review before 2.9):
 - Some screen tests come close to Jest's time limit when the machine is busy; find the slow
   ones rather than raising the limit.
 
-## Milestones 3–6
+## Milestone 3: Two users ⬜
+
+| #    | Slice                                                                                            | Status |
+| ---- | ------------------------------------------------------------------------------------------------ | ------ |
+| 3.1a | Partnerships in the database: invite codes, join, leave, one partner per user, pgTAP             | ⬜     |
+| 3.1b | Partnership repository, in-memory fake, one contract run on both                                 | ⬜     |
+| 3.1c | Settings: create or enter an invite code, see your partner, leave the partnership                | ⬜     |
+| 3.2a | Partner read access: shared goals, camps, habits, logs and to-dos; private goals only as a count | ⬜     |
+| 3.2b | Goals tab: Mine / Partner's switch, the partner's mountain read-only                             | ⬜     |
+| 3.3a | Activity and hearts in the database: rows written by the database when shared things are done    | ⬜     |
+| 3.3b | Together tab: both users' cards (streak, today's habits), shared goals, activity feed, hearts    | ⬜     |
+| 3.3c | Nudge and cheer buttons, saved as activity (the push itself comes in Milestone 4)                | ⬜     |
+| 3.4  | Live updates: the partner's changes appear within seconds (Supabase Realtime)                    | ⬜     |
+
+Agreed: the partner sees your streak and today's habit progress counting every habit,
+private ones as a number only ("2 private habits"), never their names.
+
+## Milestones 4–6
 
 Not yet sliced. See `SPEC.md` for what each delivers.
 
 | Milestone                        | Read before starting                                                                                  | Set up                                                                                   |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| 3. Two users                     | Supabase Realtime with Row Level Security; policies that join through another table                   | A second test account on the hosted project                                              |
 | 4. Notifications                 | `expo-notifications`; Expo Push API; Supabase Edge Functions and database webhooks                    | Push credentials through EAS (APNs key for iOS, FCM for Android)                         |
 | 5. Device integration and polish | `expo-calendar`; iOS alternate icons and Android activity aliases; background tasks on both platforms | A development build (Expo Go can't change icons)                                         |
 | 6. Ship                          | EAS Build, Submit and Update; TestFlight internal testing                                             | Apple Developer Program; EAS secrets for the hosted URL and key; where the APK is hosted |
