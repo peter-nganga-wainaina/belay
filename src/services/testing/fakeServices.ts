@@ -3,6 +3,8 @@ import { FakeGoalStore } from '@/goals/FakeGoalsRepository';
 import { type GoalsRepository } from '@/goals/Goal';
 import { FakeHabitStore } from '@/habits/FakeHabitsRepository';
 import { type HabitsRepository } from '@/habits/Habit';
+import { FakePartnershipStore } from '@/partnership/FakePartnershipRepository';
+import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type Profile } from '@/profile/Profile';
 import { FakeProfileRepository } from '@/profile/FakeProfileRepository';
 import { type StreakService } from '@/streaks/Streak';
@@ -76,13 +78,27 @@ export function fakeServices(
       return restDayStore.serviceFor(habitStore, user).refresh();
     },
   };
+  const partnershipStore = new FakePartnershipStore();
+  const signedInPartnership = async (): Promise<PartnershipRepository> => {
+    const session = await auth.getSession();
+    if (!session) throw new Error('Not signed in');
+    const { name } = await profileRepository.getMine();
+    return partnershipStore.repositoryFor({ id: session.user.id, name });
+  };
+  const partnership: PartnershipRepository = {
+    getMine: async () => (await signedInPartnership()).getMine(),
+    createInvite: async () => (await signedInPartnership()).createInvite(),
+    join: async (code) => (await signedInPartnership()).join(code),
+    leave: async () => (await signedInPartnership()).leave(),
+  };
   const services: AppServices = {
     auth,
     goals,
     habits,
+    partnership,
     profile: profileRepository,
     streaks,
     tasks,
   };
-  return { services, taskStore, habitStore, goalStore };
+  return { services, taskStore, habitStore, goalStore, partnershipStore };
 }
