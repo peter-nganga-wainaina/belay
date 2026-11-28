@@ -111,8 +111,7 @@ Tests to add later (found in a coverage review before 2.9):
 Agreed: the partner sees your streak and today's habit progress counting every habit,
 private ones as a number only ("2 private habits"), never their names.
 
-Hosted: Milestone 3's migrations are not on the hosted project yet. Push them with
-`npx supabase db push --remote` (dry run first), as in `HOSTED.md`.
+Hosted: Milestone 3's migrations are on the hosted project (pushed 2026-11-28).
 
 ## Milestone 4: Notifications ⬜
 
