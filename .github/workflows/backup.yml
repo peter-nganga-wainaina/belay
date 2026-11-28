@@ -1,0 +1,44 @@
+name: Nightly backup
+
+# The Free plan keeps no backups, so this copies the hosted database every night, encrypted for
+# the public key in scripts/backup/recipients.txt, into the bucket from scripts/backup/aws.yml.
+# GitHub emails the repository owner when a scheduled run fails.
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # lets AWS check this run is the repository's main branch
+
+concurrency:
+  group: nightly-backup
+
+jobs:
+  backup:
+    # Skipped until the AWS and GitHub setup in docs/HOSTED.md is done, rather than failing nightly.
+    if: vars.BACKUP_BUCKET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Installs the Supabase CLI at the version pinned in package.json.
+      - run: npm ci
+      - run: sudo apt-get install --yes --no-install-recommends age
+      - name: Back up and encrypt
+        env:
+          # The Session pooler connection string: the direct one is IPv6 only, which
+          # GitHub's runners can't reach.
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: scripts/backup/backup.sh "belay-$(date -u +%F).tar.age" "$SUPABASE_DB_URL"
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.BACKUP_ROLE_ARN }}
+          aws-region: ${{ vars.BACKUP_REGION }}
+      - name: Upload
+        run: aws s3 cp belay-*.tar.age "s3://${{ vars.BACKUP_BUCKET }}/" --only-show-errors

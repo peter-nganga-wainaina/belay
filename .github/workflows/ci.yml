@@ -32,3 +32,6 @@ jobs:
       - run: npm run db:lint
       - run: npm run test:db
       - run: npm run test:integration
+      # After the tests, so there are rows to back up: proves a backup still restores in full.
+      - run: sudo apt-get install --yes --no-install-recommends age
+      - run: scripts/backup/test-restore.sh

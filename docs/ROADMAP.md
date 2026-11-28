@@ -19,7 +19,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | Supabase                      | Local in Docker for development and tests; a hosted project (owner's personal account) in slice 2.9.                                                                                |
 | Hosted project                | Free plan, region Central EU (Frankfurt), chosen for the user with the slower connection. Tests never touch it; only the app and deliberate one-off checks do.                      |
 | Email sender                  | Custom SMTP through the owner's Gmail with an app password. The built-in sender can't send our code emails on the Free plan. Resend with a domain if the app is shared more widely. |
-| Backups                       | The Free plan has none, so a nightly job copies the database, encrypted, to a private S3 bucket. Its key can only add files.                                                        |
+| Backups                       | The Free plan has none, so a nightly GitHub Actions job copies the database, encrypted, to a private S3 bucket. It gets AWS access per run (no stored key) and can only add files.  |
 | Security                      | Row Level Security on every table, with database tests proving other users can't reach your rows. The secret key never goes in the repo or the app.                                 |
 | Implementation order          | Follow the spec's milestones in order.                                                                                                                                              |
 | Release                       | One release at the end, when everything planned is in. iPhone via TestFlight (Apple Developer Program), Android via APK.                                                            |
@@ -70,7 +70,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.9b  | Hosted project linked and the database sent to it                                 | ✅     |
 | 2.9c  | Hosted sign-in settings: sign-up and reset emails, allowed app links              | ✅     |
 | 2.9d  | The app pointed at the hosted project (local development stays local)             | ✅     |
-| 2.9e  | Nightly encrypted backup to S3, and one test restore                              | ⬜     |
+| 2.9e  | Nightly encrypted backup to S3, and one test restore                              | 🔨     |
 
 Large slices were split further when we reached them. Tables for partners,
 activity and push tokens wait for Milestones 3 and 4.
@@ -95,5 +95,14 @@ Tests to add later (found in a coverage review before 2.9):
 
 ## Milestones 3–6
 
-Not yet sliced. See `SPEC.md`. Before the first EAS build (Milestone 6): add `expo-updates`,
-replace the placeholder bundle id `app.belay`, and join the Apple Developer Program.
+Not yet sliced. See `SPEC.md` for what each delivers.
+
+| Milestone                        | Read before starting                                                                                  | Set up                                                                                   |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 3. Two users                     | Supabase Realtime with Row Level Security; policies that join through another table                   | A second test account on the hosted project                                              |
+| 4. Notifications                 | `expo-notifications`; Expo Push API; Supabase Edge Functions and database webhooks                    | Push credentials through EAS (APNs key for iOS, FCM for Android)                         |
+| 5. Device integration and polish | `expo-calendar`; iOS alternate icons and Android activity aliases; background tasks on both platforms | A development build (Expo Go can't change icons)                                         |
+| 6. Ship                          | EAS Build, Submit and Update; TestFlight internal testing                                             | Apple Developer Program; EAS secrets for the hosted URL and key; where the APK is hosted |
+
+Before the first EAS build (Milestone 6): add `expo-updates` and replace the placeholder
+bundle id `app.belay`.

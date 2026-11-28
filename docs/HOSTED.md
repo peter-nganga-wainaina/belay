@@ -58,3 +58,31 @@ reading its URL and publishable key from `.hosted.env` (git-ignored; copy them f
 project's API settings). The file is not named `.env.*` because in development Expo loads
 every root file starting with `.env` and fails on names it doesn't recognise. Phone builds
 will get the same two values from EAS environment variables at release.
+
+## Backups
+
+The Free plan keeps no backups, so `.github/workflows/backup.yml` runs every night: it dumps
+the database with `scripts/backup/backup.sh`, encrypts it with age for the public key in
+`scripts/backup/recipients.txt`, and adds it to a private S3 bucket that keeps each copy 30
+days. CI checks on every push that a backup restores in full (`scripts/backup/test-restore.sh`).
+
+One-time setup, done by the owner:
+
+1. Make an age key: `age-keygen -o belay-backup.key`. Keep the file in a password manager,
+   never in the repo or on GitHub; without it no backup can be read. Put the public key it
+   prints (`age1…`) in `scripts/backup/recipients.txt`.
+2. In AWS, create a CloudFormation stack from `scripts/backup/aws.yml`, with
+   `GitHubRepository` set to the repository's owner/name. Set a billing alert too.
+3. In GitHub (Settings → Secrets and variables → Actions): the secret `SUPABASE_DB_URL` is the
+   Session pooler connection string from the Supabase dashboard (Connect), with the database
+   password in it. The variables `BACKUP_BUCKET`, `BACKUP_ROLE_ARN` and `BACKUP_REGION` come
+   from the stack's outputs.
+4. Run the workflow once by hand (Actions → Nightly backup → Run workflow) and check a file
+   appears in the bucket.
+
+To restore: download a copy from the bucket, make a new, empty Supabase project, and run
+
+    scripts/backup/restore.sh <backup-file> <age-key-file> <new-project-connection-string>
+
+with a `psql` at least as new as the server (or `PSQL="docker run -i --rm postgres:17 psql"`).
+Then push the sign-in settings again (see above) and point the app at the new project.
