@@ -171,6 +171,11 @@ select throws_ok(
 
 select pg_temp.sign_in_as('alex');
 
+-- Yesterday's log, so the habit has history to keep whatever the time of day. Before 10:00 UTC
+-- the Kiritimati log above falls on today's UTC date, and "a user can unlog a day" removed it.
+insert into public.habit_logs (habit_id, day)
+select id, (now() at time zone 'UTC')::date - 1 from alex_habit;
+
 select lives_ok(
   $$ select public.archive_habit((select id from alex_habit)) $$,
   'a user can archive their habit'

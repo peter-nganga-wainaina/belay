@@ -17,6 +17,9 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | Password rules                | Minimum 10 characters.                                                                                                                                                              |
 | Session storage               | The device's secure storage (iOS Keychain, Android Keystore).                                                                                                                       |
 | Supabase                      | Local in Docker for development and tests; a hosted project (owner's personal account) in slice 2.9.                                                                                |
+| Hosted project                | Free plan, region Central EU (Frankfurt), chosen for the user with the slower connection. Tests never touch it; only the app and deliberate one-off checks do.                      |
+| Email sender                  | Supabase's built-in sender to start (a few emails an hour). Switch to a custom sender before the app is shared more widely.                                                         |
+| Backups                       | The Free plan has none, so a nightly job copies the database, encrypted, to a private S3 bucket. Its key can only add files.                                                        |
 | Security                      | Row Level Security on every table, with database tests proving other users can't reach your rows. The secret key never goes in the repo or the app.                                 |
 | Implementation order          | Follow the spec's milestones in order.                                                                                                                                              |
 | Release                       | One release at the end, when everything planned is in. iPhone via TestFlight (Apple Developer Program), Android via APK.                                                            |
@@ -63,7 +66,11 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.8d2 | Weekly habits on screen: How often? when adding, "2 of 4 this week" on Today      | ✅     |
 | 2.8e  | Better pickers: any reminder time, longer lengths, due dates beyond this week     | ✅     |
 | 2.8f  | Rename a camp from its camp sheet (left out of 2.8c3; the owner asked to keep it) | ✅     |
-| 2.9   | Hosted Supabase project                                                           | ⬜     |
+| 2.9a  | Table access written out: signed-out callers can only read (and see nothing)      | ✅     |
+| 2.9b  | Hosted project linked and the database sent to it                                 | ⬜     |
+| 2.9c  | Hosted sign-in settings: sign-up and reset emails, allowed app links              | ⬜     |
+| 2.9d  | The app pointed at the hosted project (local development stays local)             | ⬜     |
+| 2.9e  | Nightly encrypted backup to S3, and one test restore                              | ⬜     |
 
 Large slices were split further when we reached them. Tables for partners,
 activity and push tokens wait for Milestones 3 and 4.
@@ -75,6 +82,16 @@ To check on a phone (Milestone 6): whether the city search lists zones on iOS an
 Where a phone can't list them, typing an exact zone name such as `Europe/Lisbon` still works.
 
 Ideas to fold in: a migration that turns on RLS automatically for every new table.
+
+Tests to add later (found in a coverage review before 2.9):
+
+- What each screen shows when the connection fails: a to-do tick that fails should untick
+  again; the Goals list, a goal's mountain and the edit-goal sheet should offer Try again.
+- Sign-in edge cases: "Send a new code" on the confirm and reset screens, a password-reset
+  request that fails (the built-in email sender's hourly limit), and a saved sign-in that
+  can't be read when the app opens.
+- Some screen tests come close to Jest's time limit when the machine is busy; find the slow
+  ones rather than raising the limit.
 
 ## Milestones 3–6
 
