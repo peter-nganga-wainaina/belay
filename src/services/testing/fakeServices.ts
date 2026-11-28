@@ -3,6 +3,7 @@ import { FakeGoalStore } from '@/goals/FakeGoalsRepository';
 import { type GoalsRepository } from '@/goals/Goal';
 import { FakeHabitStore } from '@/habits/FakeHabitsRepository';
 import { type HabitsRepository } from '@/habits/Habit';
+import { FakeLiveUpdates } from '@/live/FakeLiveUpdates';
 import { FakePartnershipStore } from '@/partnership/FakePartnershipRepository';
 import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type Profile } from '@/profile/Profile';
@@ -136,15 +137,17 @@ export function fakeServices(
     setHeart: async (id, hearted) => (await signedInTogether()).setHeart(id, hearted),
     send: async (action) => (await signedInTogether()).send(action),
   };
+  const live = new FakeLiveUpdates();
   const services: AppServices = {
     auth,
     goals,
     habits,
+    live,
     partnership,
     profile: profileRepository,
     streaks,
     tasks,
     together,
   };
-  return { services, taskStore, habitStore, goalStore, partnershipStore, togetherStore };
+  return { services, taskStore, habitStore, goalStore, partnershipStore, togetherStore, live };
 }

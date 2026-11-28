@@ -2,6 +2,7 @@ import { SupabaseAuthService } from '@/auth/SupabaseAuthService';
 import { SupabaseGoalsRepository } from '@/goals/SupabaseGoalsRepository';
 import { SupabaseHabitsRepository } from '@/habits/SupabaseHabitsRepository';
 import { supabase } from '@/lib/supabase';
+import { SupabaseLiveUpdates } from '@/live/SupabaseLiveUpdates';
 import { SupabasePartnershipRepository } from '@/partnership/SupabasePartnershipRepository';
 import { SupabaseProfileRepository } from '@/profile/SupabaseProfileRepository';
 import { SupabaseStreakService } from '@/streaks/SupabaseStreakService';
@@ -16,6 +17,7 @@ export function realServices(): AppServices {
     auth: new SupabaseAuthService(supabase),
     goals: new SupabaseGoalsRepository(supabase),
     habits: new SupabaseHabitsRepository(supabase),
+    live: new SupabaseLiveUpdates(supabase),
     partnership: new SupabasePartnershipRepository(supabase),
     profile: new SupabaseProfileRepository(supabase),
     streaks: new SupabaseStreakService(supabase),

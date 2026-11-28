@@ -1,6 +1,6 @@
 // Integration test: the Together tab through the real route tree, with fakes for Auth and
 // storage. The partner, Sam, is another user in the same fake stores.
-import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 
 import { createSignedInFake } from '@/auth/testing/signedInFake';
 import { fakeServices } from '@/services/testing/fakeServices';
@@ -168,4 +168,15 @@ test('without a partner, there is no one to nudge or cheer', async () => {
   expect(await screen.findByText(/Pair with your partner in Settings/)).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /^Nudge/ })).not.toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Send a cheer' })).not.toBeOnTheScreen();
+});
+
+test('the partner’s progress appears while the user is looking, without leaving the screen', async () => {
+  await pairWithSam();
+  await openTogether();
+  expect(await screen.findByRole('header', { name: 'You & Sam' })).toBeOnTheScreen();
+
+  fake.togetherStore.record({ actorId: 'sam', kind: 'task_done', text: 'Buy paint' });
+  act(() => fake.live.emit());
+
+  expect(await screen.findByLabelText('Sam ticked off “Buy paint”')).toBeOnTheScreen();
 });

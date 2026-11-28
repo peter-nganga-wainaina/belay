@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react';
 import { type AuthService } from '@/auth/AuthService';
 import { type GoalsRepository } from '@/goals/Goal';
 import { type HabitsRepository } from '@/habits/Habit';
+import { type LiveUpdates } from '@/live/LiveUpdates';
 import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type ProfileRepository } from '@/profile/Profile';
 import { type StreakService } from '@/streaks/Streak';
@@ -14,6 +15,7 @@ export type AppServices = {
   auth: AuthService;
   goals: GoalsRepository;
   habits: HabitsRepository;
+  live: LiveUpdates;
   partnership: PartnershipRepository;
   profile: ProfileRepository;
   streaks: StreakService;

@@ -27,7 +27,7 @@ jobs:
           cache: npm
       # Installs the Supabase CLI at the version pinned in package.json.
       - run: npm ci
-      # Database, Auth, API gateway and Mailpit only: enough for the tests, and faster.
+      # Database, Auth, API gateway, Realtime and Mailpit only: enough for the tests, and faster.
       - run: npm run backend:start
       - run: npm run db:lint
       - run: npm run test:db
