@@ -50,3 +50,11 @@ through Gmail with an app password (Authentication → Emails → SMTP Settings:
 `smtp.gmail.com`, port 587). The app password lives only in those settings. Switching to
 another sender, such as Resend with a domain, means changing those fields; the app and the
 templates stay the same.
+
+## Running the app against it
+
+`npm run web` uses the local stack from `.env`. `npm run web:hosted` uses the hosted project,
+reading its URL and publishable key from `.hosted.env` (git-ignored; copy them from the
+project's API settings). The file is not named `.env.*` because in development Expo loads
+every root file starting with `.env` and fails on names it doesn't recognise. Phone builds
+will get the same two values from EAS environment variables at release.

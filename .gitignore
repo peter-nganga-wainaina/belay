@@ -32,6 +32,9 @@ yarn-error.*
 
 # local env files
 .env*.local
+# Hosted Supabase values for `npm run web:hosted`. Not named .env.*: in development Expo loads
+# every root file starting with .env and fails on names it doesn't know.
+.hosted.env
 
 # typescript
 *.tsbuildinfo
