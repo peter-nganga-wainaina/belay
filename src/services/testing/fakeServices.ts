@@ -11,6 +11,9 @@ import { type StreakService } from '@/streaks/Streak';
 import { FakeRestDayStore } from '@/streaks/FakeStreakService';
 import { FakeTaskStore } from '@/tasks/FakeTasksRepository';
 import { type TasksRepository } from '@/tasks/Task';
+import { localDate } from '@/time/localDate';
+import { FakeTogetherStore } from '@/together/FakeTogetherRepository';
+import { type TogetherCard, type TogetherRepository } from '@/together/Together';
 
 import { type AppServices } from '../ServicesContext';
 
@@ -92,6 +95,46 @@ export function fakeServices(
     join: async (code) => (await signedInPartnership()).join(code),
     leave: async () => (await signedInPartnership()).leave(),
   };
+  // Cards are worked out from the other fakes, as together_summary() does from the tables. The
+  // partner's profile isn't faked, so their day is in UTC with one rest day a week.
+  const cardFor = async (userId: string): Promise<TogetherCard> => {
+    const session = await auth.getSession();
+    const isMe = session?.user.id === userId;
+    const profile = isMe
+      ? await profileRepository.getMine()
+      : { name: partnershipStore.nameOf(userId), timeZone: 'UTC', restDaysPerWeek: 1 };
+    const userHabits = habitStore.repositoryFor(userId, profile.timeZone);
+    const today = localDate(new Date(), profile.timeZone);
+    const daily = (await userHabits.listActive()).filter((habit) => habit.timesPerWeek === null);
+    const doneToday = new Set(
+      (await userHabits.listLogsSince(today))
+        .filter((log) => log.day === today)
+        .map((log) => log.habitId),
+    );
+    const { streak } = await restDayStore
+      .serviceFor(habitStore, { id: userId, ...profile })
+      .refresh();
+    return {
+      name: profile.name,
+      streak,
+      habitsDone: daily.filter((habit) => doneToday.has(habit.id)).length,
+      habitsTotal: daily.length,
+    };
+  };
+  const togetherStore = new FakeTogetherStore({
+    partnerOf: (userId) => partnershipStore.partnerOf(userId),
+    cardFor,
+  });
+  const signedInTogether = async (): Promise<TogetherRepository> => {
+    const session = await auth.getSession();
+    if (!session) throw new Error('Not signed in');
+    return togetherStore.repositoryFor(session.user.id);
+  };
+  const together: TogetherRepository = {
+    getSummary: async () => (await signedInTogether()).getSummary(),
+    listActivity: async () => (await signedInTogether()).listActivity(),
+    setHeart: async (id, hearted) => (await signedInTogether()).setHeart(id, hearted),
+  };
   const services: AppServices = {
     auth,
     goals,
@@ -100,6 +143,7 @@ export function fakeServices(
     profile: profileRepository,
     streaks,
     tasks,
+    together,
   };
-  return { services, taskStore, habitStore, goalStore, partnershipStore };
+  return { services, taskStore, habitStore, goalStore, partnershipStore, togetherStore };
 }

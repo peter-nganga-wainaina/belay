@@ -7,6 +7,7 @@ import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type ProfileRepository } from '@/profile/Profile';
 import { type StreakService } from '@/streaks/Streak';
 import { type TasksRepository } from '@/tasks/Task';
+import { type TogetherRepository } from '@/together/Together';
 
 /** Everything the app talks to outside itself. Tests provide fakes for all of it. */
 export type AppServices = {
@@ -17,6 +18,7 @@ export type AppServices = {
   profile: ProfileRepository;
   streaks: StreakService;
   tasks: TasksRepository;
+  together: TogetherRepository;
 };
 
 export const ServicesContext = createContext<AppServices | null>(null);
