@@ -93,11 +93,11 @@ Tests to add later (found in a coverage review before 2.9):
 - Some screen tests come close to Jest's time limit when the machine is busy; find the slow
   ones rather than raising the limit.
 
-## Milestone 3: Two users ⬜
+## Milestone 3: Two users 🔨
 
 | #    | Slice                                                                                            | Status |
 | ---- | ------------------------------------------------------------------------------------------------ | ------ |
-| 3.1a | Partnerships in the database: invite codes, join, leave, one partner per user, pgTAP             | ⬜     |
+| 3.1a | Partnerships in the database: invite codes, join, leave, one partner per user, pgTAP             | ✅     |
 | 3.1b | Partnership repository, in-memory fake, one contract run on both                                 | ⬜     |
 | 3.1c | Settings: create or enter an invite code, see your partner, leave the partnership                | ⬜     |
 | 3.2a | Partner read access: shared goals, camps, habits, logs and to-dos; private goals only as a count | ⬜     |
