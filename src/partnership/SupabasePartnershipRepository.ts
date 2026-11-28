@@ -1,5 +1,7 @@
 import { type PostgrestError, type SupabaseClient } from '@supabase/supabase-js';
 
+import { signedInUserId } from '@/lib/signedInUserId';
+
 import {
   type Partnership,
   PartnershipError,
@@ -49,7 +51,8 @@ export class SupabasePartnershipRepository implements PartnershipRepository {
         expiresAt: new Date(data.invite_expires_at!),
       };
     }
-    const partnerId = data.user_a === (await this.userId()) ? data.user_b : data.user_a;
+    const partnerId =
+      data.user_a === (await signedInUserId(this.client)) ? data.user_b : data.user_a;
     const partner = await this.client
       .from('profiles')
       .select('name')
@@ -78,12 +81,5 @@ export class SupabasePartnershipRepository implements PartnershipRepository {
   async leave(): Promise<void> {
     const { error } = await this.client.rpc('leave_partnership');
     if (error) throw toError('leave the partnership', error);
-  }
-
-  private async userId(): Promise<string> {
-    const { data } = await this.client.auth.getSession();
-    const id = data.session?.user.id;
-    if (!id) throw new Error('Not signed in');
-    return id;
   }
 }

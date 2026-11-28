@@ -1,5 +1,7 @@
 import { type SupabaseClient } from '@supabase/supabase-js';
 
+import { signedInUserId } from '@/lib/signedInUserId';
+
 import { type NewTask, type Task, type TaskChanges, type TasksRepository } from './Task';
 
 type TaskRow = {
@@ -13,7 +15,7 @@ type TaskRow = {
 
 const COLUMNS = 'id, title, due_date, shared, done_at, created_at';
 
-/** TasksRepository backed by the `tasks` table; Row Level Security limits it to the owner. */
+/** TasksRepository backed by the `tasks` table. Lists are the signed-in user's own. */
 export class SupabaseTasksRepository implements TasksRepository {
   constructor(private readonly client: SupabaseClient) {}
 
@@ -31,6 +33,7 @@ export class SupabaseTasksRepository implements TasksRepository {
     const { data, error } = await this.client
       .from('tasks')
       .select(COLUMNS)
+      .eq('owner_id', await signedInUserId(this.client))
       .or(`done_at.is.null,done_at.gte.${doneSince.toISOString()}`)
       .returns<TaskRow[]>();
     if (error) throw new Error(`Could not load tasks: ${error.message}`, { cause: error });

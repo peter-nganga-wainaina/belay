@@ -1,5 +1,6 @@
 import { type SupabaseClient } from '@supabase/supabase-js';
 
+import { signedInUserId } from '@/lib/signedInUserId';
 import { type LocalDate } from '@/time/localDate';
 
 import {
@@ -22,7 +23,7 @@ type HabitRow = {
 
 const COLUMNS = 'id, title, minutes, remind_at, shared, times_per_week, created_at';
 
-/** HabitsRepository backed by `habits` and `habit_logs`, limited to the owner by RLS. */
+/** HabitsRepository backed by `habits` and `habit_logs`. Lists are the signed-in user's own. */
 export class SupabaseHabitsRepository implements HabitsRepository {
   constructor(private readonly client: SupabaseClient) {}
 
@@ -40,6 +41,7 @@ export class SupabaseHabitsRepository implements HabitsRepository {
     const { data, error } = await this.client
       .from('habits')
       .select(COLUMNS)
+      .eq('owner_id', await signedInUserId(this.client))
       .is('archived_at', null)
       .returns<HabitRow[]>();
     if (error) throw new Error(`Could not load habits: ${error.message}`, { cause: error });
@@ -49,7 +51,8 @@ export class SupabaseHabitsRepository implements HabitsRepository {
   async listLogsSince(fromDay: LocalDate): Promise<HabitLog[]> {
     const { data, error } = await this.client
       .from('habit_logs')
-      .select('habit_id, day')
+      .select('habit_id, day, habits!inner(owner_id)')
+      .eq('habits.owner_id', await signedInUserId(this.client))
       .gte('day', fromDay)
       .returns<{ habit_id: string; day: string }[]>();
     if (error) throw new Error(`Could not load habit logs: ${error.message}`, { cause: error });

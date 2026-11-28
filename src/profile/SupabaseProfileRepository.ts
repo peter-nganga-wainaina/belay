@@ -1,5 +1,7 @@
 import { type SupabaseClient } from '@supabase/supabase-js';
 
+import { signedInUserId } from '@/lib/signedInUserId';
+
 import { type Profile, type ProfileChanges, type ProfileRepository } from './Profile';
 import { checkProfileChanges } from './profileRules';
 
@@ -13,12 +15,16 @@ const toProfile = (row: ProfileRow): Profile => ({
   restDaysPerWeek: row.rest_days_per_week,
 });
 
-/** ProfileRepository backed by `profiles`; Row Level Security returns only the user's own. */
+/** ProfileRepository backed by `profiles`. Partners can read each other's, so it filters by id. */
 export class SupabaseProfileRepository implements ProfileRepository {
   constructor(private readonly client: SupabaseClient) {}
 
   async getMine(): Promise<Profile> {
-    const { data, error } = await this.client.from('profiles').select(COLUMNS).single<ProfileRow>();
+    const { data, error } = await this.client
+      .from('profiles')
+      .select(COLUMNS)
+      .eq('id', await signedInUserId(this.client))
+      .single<ProfileRow>();
     if (error) throw new Error(`Could not load your profile: ${error.message}`, { cause: error });
     return toProfile(data);
   }
@@ -30,9 +36,7 @@ export class SupabaseProfileRepository implements ProfileRepository {
       time_zone: checked.timeZone,
       rest_days_per_week: checked.restDaysPerWeek,
     };
-    const { data: session } = await this.client.auth.getSession();
-    const userId = session.session?.user.id;
-    if (!userId) throw new Error('Not signed in');
+    const userId = await signedInUserId(this.client);
     // Undefined fields are left out of the request, so unchanged settings stay as they are.
     const { data, error } = await this.client
       .from('profiles')

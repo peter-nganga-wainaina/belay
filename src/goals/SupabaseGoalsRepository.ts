@@ -1,5 +1,7 @@
 import { type SupabaseClient } from '@supabase/supabase-js';
 
+import { signedInUserId } from '@/lib/signedInUserId';
+
 import { type Direction } from './camps';
 import { type Goal, type GoalChanges, type GoalsRepository, type NewGoal } from './Goal';
 
@@ -17,7 +19,7 @@ const COLUMNS =
   'id, title, shared, seed, created_at, completed_at, goal_steps (id, title, position, done_at)';
 
 /**
- * GoalsRepository backed by `goals` and `goal_steps`, limited to the owner by RLS. Steps
+ * GoalsRepository backed by `goals` and `goal_steps`; lists are the signed-in user's own. Steps
  * change only through database functions, which keep the camp rules.
  */
 export class SupabaseGoalsRepository implements GoalsRepository {
@@ -42,6 +44,7 @@ export class SupabaseGoalsRepository implements GoalsRepository {
     const { data, error } = await this.client
       .from('goals')
       .select(COLUMNS)
+      .eq('owner_id', await signedInUserId(this.client))
       .order('created_at')
       .returns<GoalRow[]>();
     if (error) throw new Error(`Could not load goals: ${error.message}`, { cause: error });
