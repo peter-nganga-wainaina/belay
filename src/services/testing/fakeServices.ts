@@ -134,6 +134,7 @@ export function fakeServices(
     getSummary: async () => (await signedInTogether()).getSummary(),
     listActivity: async () => (await signedInTogether()).listActivity(),
     setHeart: async (id, hearted) => (await signedInTogether()).setHeart(id, hearted),
+    send: async (action) => (await signedInTogether()).send(action),
   };
   const services: AppServices = {
     auth,

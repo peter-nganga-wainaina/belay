@@ -14,8 +14,18 @@ import { goalSummary } from '@/goals/goalViews';
 import { useGoals, usePartnerGoals } from '@/goals/useGoals';
 import { useTheme } from '@/theme/useTheme';
 import { activitySentence, timeAgo } from '@/together/activityText';
-import { type ActivityEntry, type TogetherCard } from '@/together/Together';
-import { useActivity, useSetHeart, useTogetherSummary } from '@/together/useTogether';
+import {
+  type ActivityEntry,
+  type PartnerAction,
+  type TogetherCard,
+  TogetherError,
+} from '@/together/Together';
+import {
+  useActivity,
+  useSendToPartner,
+  useSetHeart,
+  useTogetherSummary,
+} from '@/together/useTogether';
 
 export default function TogetherScreen() {
   const palette = useTheme();
@@ -63,8 +73,9 @@ export default function TogetherScreen() {
         <PersonCard card={me} isMe />
         <PersonCard card={partner} isMe={false} />
       </View>
+      <PartnerActions partnerName={partner.name} />
       <SharedGoals myName={me.name} partnerName={partner.name} />
-      <ActivityFeed partnerName={partner.name} />
+      <ActivityFeed myName={me.name} partnerName={partner.name} />
     </Screen>
   );
 }
@@ -124,6 +135,50 @@ function Initial({ name, isMe, size }: { name: string; isMe: boolean; size: numb
   );
 }
 
+function PartnerActions({ partnerName }: { partnerName: string }) {
+  const sendToPartner = useSendToPartner();
+  const send = (action: PartnerAction) => sendToPartner.mutate(action);
+  const sent = sendToPartner.isSuccess
+    ? `${sendToPartner.variables === 'nudge' ? 'Nudge' : 'Cheer'} sent to ${partnerName}`
+    : null;
+  return (
+    <View style={styles.section}>
+      <View style={styles.actions}>
+        <View style={styles.grow}>
+          <PressButton
+            label={`Nudge ${partnerName}`}
+            onPress={() => send('nudge')}
+            disabled={sendToPartner.isPending}
+          />
+        </View>
+        <View style={styles.grow}>
+          <PressButton
+            label="Send a cheer"
+            variant="ghost"
+            onPress={() => send('cheer')}
+            disabled={sendToPartner.isPending}
+          />
+        </View>
+      </View>
+      {sent ? (
+        <AppText muted accessibilityLiveRegion="polite">
+          {sent}
+        </AppText>
+      ) : null}
+      {sendToPartner.error ? (
+        <FormError message={sendErrorMessage(sendToPartner.error, partnerName)} />
+      ) : null}
+    </View>
+  );
+}
+
+function sendErrorMessage(error: Error, partnerName: string): string {
+  if (error instanceof TogetherError && error.kind === 'nudge_too_soon') {
+    return `You nudged ${partnerName} less than an hour ago. Give them a little time.`;
+  }
+  return "Couldn't send it. Check your connection and try again.";
+}
+
 function SharedGoals({ myName, partnerName }: { myName: string; partnerName: string }) {
   const mine = useGoals();
   const theirs = usePartnerGoals();
@@ -159,7 +214,7 @@ function SharedGoals({ myName, partnerName }: { myName: string; partnerName: str
   );
 }
 
-function ActivityFeed({ partnerName }: { partnerName: string }) {
+function ActivityFeed({ myName, partnerName }: { myName: string; partnerName: string }) {
   const activity = useActivity();
   const setHeart = useSetHeart();
   // Read once per render; the labels don't need to tick by themselves.
@@ -177,6 +232,7 @@ function ActivityFeed({ partnerName }: { partnerName: string }) {
         <FeedEntry
           key={entry.id}
           entry={entry}
+          myName={myName}
           partnerName={partnerName}
           now={now}
           onHeart={(hearted) => setHeart.mutate({ entryId: entry.id, hearted })}
@@ -188,18 +244,19 @@ function ActivityFeed({ partnerName }: { partnerName: string }) {
 
 type FeedEntryProps = {
   entry: ActivityEntry;
+  myName: string;
   partnerName: string;
   now: Date;
   onHeart: (hearted: boolean) => void;
 };
 
-function FeedEntry({ entry, partnerName, now, onHeart }: FeedEntryProps) {
+function FeedEntry({ entry, myName, partnerName, now, onHeart }: FeedEntryProps) {
   const palette = useTheme();
   const { who, what } = activitySentence(entry, partnerName);
   const heartColor = entry.hearted ? palette.accent : palette.off;
   return (
     <View style={styles.entry}>
-      <Initial name={entry.by === 'me' ? 'You' : partnerName} isMe={entry.by === 'me'} size={28} />
+      <Initial name={entry.by === 'me' ? myName : partnerName} isMe={entry.by === 'me'} size={28} />
       <View accessible accessibilityLabel={`${who} ${what}`} style={styles.grow}>
         <AppText size={15}>
           <AppText weight="bold" size={15}>
@@ -233,6 +290,7 @@ function FeedEntry({ entry, partnerName, now, onHeart }: FeedEntryProps) {
 
 const styles = StyleSheet.create({
   pair: { flexDirection: 'row', gap: 12 },
+  actions: { flexDirection: 'row', gap: 12 },
   card: {
     flex: 1,
     borderWidth: 2,

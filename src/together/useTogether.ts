@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
 
-import { type ActivityEntry } from './Together';
+import { type ActivityEntry, type PartnerAction } from './Together';
 
 export const togetherKey = (userId: string) => ['together', userId] as const;
 export const activityKey = (userId: string) => ['activity', userId] as const;
@@ -39,5 +39,16 @@ export function useSetHeart() {
     onError: (_error, _change, context) => {
       queryClient.setQueryData(activityKey(id), context?.previous);
     },
+  });
+}
+
+/** Sends the partner a nudge or a cheer; the user's feed then shows it. */
+export function useSendToPartner() {
+  const { together } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (action: PartnerAction) => together.send(action),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: activityKey(id) }),
   });
 }

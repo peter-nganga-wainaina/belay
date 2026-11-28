@@ -1,7 +1,7 @@
 // One description of how the Together data behaves, run against the fake (unit tests) and real
 // Supabase, where database triggers record the activity (integration tests).
 
-import { type TogetherRepository } from '../Together';
+import { type TogetherRepository, TogetherError } from '../Together';
 
 export type TogetherPair = {
   mine: TogetherRepository;
@@ -84,6 +84,47 @@ export function describeTogetherContract(name: string, harness: TogetherContract
 
       await expect(mine.setHeart(entry!.id, true)).rejects.toThrow();
       expect((await mine.listActivity())[0]?.hearted).toBe(false);
+    });
+
+    test('a nudge shows in both feeds, from the sender', async () => {
+      const { mine, partners } = await harness.newPartners();
+
+      await mine.send('nudge');
+
+      expect((await mine.listActivity()).map(({ by, kind }) => ({ by, kind }))).toEqual([
+        { by: 'me', kind: 'nudge' },
+      ]);
+      expect((await partners.listActivity()).map(({ by, kind }) => ({ by, kind }))).toEqual([
+        { by: 'partner', kind: 'nudge' },
+      ]);
+    });
+
+    test('a second nudge within the hour is refused, and not saved', async () => {
+      const { mine } = await harness.newPartners();
+      await mine.send('nudge');
+
+      await expect(mine.send('nudge')).rejects.toEqual(
+        expect.objectContaining({ kind: 'nudge_too_soon' }),
+      );
+      await expect(mine.send('nudge')).rejects.toBeInstanceOf(TogetherError);
+      expect(await mine.listActivity()).toHaveLength(1);
+    });
+
+    test('cheers are not limited', async () => {
+      const { mine, partners } = await harness.newPartners();
+
+      await mine.send('cheer');
+      await mine.send('cheer');
+
+      expect((await partners.listActivity()).map(({ kind }) => kind)).toEqual(['cheer', 'cheer']);
+    });
+
+    test('without a partner, nothing can be sent', async () => {
+      const alex = await harness.newUser('Alex');
+
+      await expect(alex.send('cheer')).rejects.toEqual(
+        expect.objectContaining({ kind: 'not_partnered' }),
+      );
     });
   });
 }

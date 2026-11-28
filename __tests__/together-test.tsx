@@ -112,7 +112,10 @@ test('hearting the partner’s entry shows on both sides, and a second tap takes
 
   await fireEvent.press(screen.getByRole('button', { name: 'Heart Sam’s entry' }));
 
-  await waitFor(async () => expect((await samsView.listActivity())[0]?.hearted).toBe(false));
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Heart Sam’s entry' })).not.toBeSelected(),
+  );
+  expect((await samsView.listActivity())[0]?.hearted).toBe(false);
 });
 
 test('the user’s own entries show the partner’s heart but cannot be hearted', async () => {
@@ -125,4 +128,44 @@ test('the user’s own entries show the partner’s heart but cannot be hearted'
 
   expect(await screen.findByLabelText('Sam hearted this')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /^Heart/ })).not.toBeOnTheScreen();
+});
+
+test('nudging the partner says it was sent, and the feed shows it', async () => {
+  await pairWithSam();
+  await openTogether();
+
+  await fireEvent.press(await screen.findByRole('button', { name: 'Nudge Sam' }));
+
+  expect(await screen.findByText('Nudge sent to Sam')).toBeOnTheScreen();
+  expect(await screen.findByLabelText('You nudged Sam')).toBeOnTheScreen();
+  expect((await fake.togetherStore.repositoryFor('sam').listActivity())[0]?.kind).toBe('nudge');
+});
+
+test('a second nudge within the hour asks the user to give the partner time', async () => {
+  await pairWithSam();
+  await mockServices.together.send('nudge');
+  await openTogether();
+
+  await fireEvent.press(await screen.findByRole('button', { name: 'Nudge Sam' }));
+
+  expect(await screen.findByText(/less than an hour ago/)).toBeOnTheScreen();
+  expect(screen.queryByText('Nudge sent to Sam')).not.toBeOnTheScreen();
+});
+
+test('sending a cheer says it was sent, and the feed shows it', async () => {
+  await pairWithSam();
+  await openTogether();
+
+  await fireEvent.press(await screen.findByRole('button', { name: 'Send a cheer' }));
+
+  expect(await screen.findByText('Cheer sent to Sam')).toBeOnTheScreen();
+  expect(await screen.findByLabelText('You sent Sam a cheer')).toBeOnTheScreen();
+});
+
+test('without a partner, there is no one to nudge or cheer', async () => {
+  await openTogether();
+
+  expect(await screen.findByText(/Pair with your partner in Settings/)).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /^Nudge/ })).not.toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Send a cheer' })).not.toBeOnTheScreen();
 });

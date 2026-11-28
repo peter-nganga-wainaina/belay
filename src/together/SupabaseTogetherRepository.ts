@@ -6,6 +6,9 @@ import {
   ACTIVITY_LIMIT,
   type ActivityEntry,
   type ActivityKind,
+  type PartnerAction,
+  TogetherError,
+  type TogetherErrorKind,
   type TogetherRepository,
   type TogetherSummary,
 } from './Together';
@@ -71,4 +74,18 @@ export class SupabaseTogetherRepository implements TogetherRepository {
       .eq('user_id', await signedInUserId(this.client));
     if (error) throw new Error(`Could not take the heart back: ${error.message}`, { cause: error });
   }
+
+  async send(action: PartnerAction): Promise<void> {
+    const { error } = await this.client.rpc('send_partner_action', { action });
+    if (!error) return;
+    const kind = SEND_ERRORS[error.code];
+    if (kind) throw new TogetherError(kind, error.message, { cause: error });
+    throw new Error(`Could not send it: ${error.message}`, { cause: error });
+  }
 }
+
+/** The SQLSTATEs send_partner_action() raises for refusals the user can act on. */
+const SEND_ERRORS: Record<string, TogetherErrorKind | undefined> = {
+  BL003: 'not_partnered',
+  BL004: 'nudge_too_soon',
+};
