@@ -17,6 +17,7 @@ export type AuthErrorKind =
   | 'email_not_confirmed'
   | 'email_taken'
   | 'weak_password'
+  | 'same_password'
   | 'invalid_code'
   | 'rate_limited'
   | 'network'
@@ -57,7 +58,8 @@ export interface AuthService {
   requestPasswordReset(email: string): Promise<void>;
   /**
    * Sets a new password using the emailed code, and signs the user in. If the new password is
-   * refused, the user stays signed out and keeps their old password.
+   * refused, the user stays signed out and keeps their old password. Fails with 'same_password'
+   * if the new password is the current one.
    */
   resetPassword(email: string, code: string, newPassword: string): Promise<Session>;
   signOut(): Promise<void>;

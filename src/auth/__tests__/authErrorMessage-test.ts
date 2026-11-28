@@ -6,6 +6,7 @@ const kinds: AuthErrorKind[] = [
   'email_not_confirmed',
   'email_taken',
   'weak_password',
+  'same_password',
   'invalid_code',
   'rate_limited',
   'network',

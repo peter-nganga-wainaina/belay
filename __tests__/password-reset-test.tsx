@@ -72,6 +72,18 @@ test('a short new password is caught before the code is used up', async () => {
   expect(mockAuth.latestCodeSentTo('alex@example.com')).toBe(code);
 });
 
+test('reusing the current password says so, and that a new code is needed', async () => {
+  await requestCodeFromSignIn('alex@example.com');
+
+  await fill('Code', mockAuth.latestCodeSentTo('alex@example.com'));
+  await fill('New password', TEST_PASSWORD);
+  await press('Save new password');
+
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent(/current password/i);
+  expect(alert).toHaveTextContent(/new code/i);
+});
+
 test('an unknown email still moves on to the code screen', async () => {
   await requestCodeFromSignIn('nobody@example.com');
 

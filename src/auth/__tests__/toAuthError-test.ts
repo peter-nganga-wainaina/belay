@@ -28,6 +28,7 @@ describe('toAuthError', () => {
     ['email_not_confirmed', 'email_not_confirmed'],
     ['user_already_exists', 'email_taken'],
     ['weak_password', 'weak_password'],
+    ['same_password', 'same_password'],
     ['otp_expired', 'invalid_code'],
     ['over_email_send_rate_limit', 'rate_limited'],
   ])('Supabase code %s becomes %s', (code, kind) => {

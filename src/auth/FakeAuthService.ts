@@ -112,6 +112,12 @@ export class FakeAuthService implements AuthService {
     // Supabase consumes the code before checking the password, so a retry needs a new code.
     account.latestCode = '';
     this.ensureStrongPassword(newPassword);
+    if (newPassword === account.password) {
+      throw new AuthError(
+        'same_password',
+        'New password should be different from the old password.',
+      );
+    }
     account.password = newPassword;
     account.isConfirmed = true;
     return this.startSession(account);

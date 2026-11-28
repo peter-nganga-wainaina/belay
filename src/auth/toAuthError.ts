@@ -8,6 +8,7 @@ const kindByCode: Record<string, AuthErrorKind> = {
   user_already_exists: 'email_taken',
   email_exists: 'email_taken',
   weak_password: 'weak_password',
+  same_password: 'same_password',
   otp_expired: 'invalid_code',
   over_email_send_rate_limit: 'rate_limited',
   over_request_rate_limit: 'rate_limited',

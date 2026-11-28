@@ -152,6 +152,14 @@ export function describeAuthContract(name: string, harness: AuthContractHarness)
         await expect(auth.signIn(email, PASSWORD)).resolves.toMatchObject({ user: { email } });
       });
 
+      test('reusing the current password is refused, leaving the user signed out', async () => {
+        const code = await requestResetCode();
+
+        await expectAuthError(auth.resetPassword(email, code, PASSWORD), 'same_password');
+        expect(await auth.getSession()).toBeNull();
+        await expect(auth.signIn(email, PASSWORD)).resolves.toMatchObject({ user: { email } });
+      });
+
       test('a code is used up by a refused password, so a retry needs a new code', async () => {
         const code = await requestResetCode();
         await expectAuthError(auth.resetPassword(email, code, 'short-pw1'), 'weak_password');
