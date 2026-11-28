@@ -67,7 +67,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.8e  | Better pickers: any reminder time, longer lengths, due dates beyond this week     | ✅     |
 | 2.8f  | Rename a camp from its camp sheet (left out of 2.8c3; the owner asked to keep it) | ✅     |
 | 2.9a  | Table access written out: signed-out callers can only read (and see nothing)      | ✅     |
-| 2.9b  | Hosted project linked and the database sent to it                                 | ⬜     |
+| 2.9b  | Hosted project linked and the database sent to it                                 | ✅     |
 | 2.9c  | Hosted sign-in settings: sign-up and reset emails, allowed app links              | ⬜     |
 | 2.9d  | The app pointed at the hosted project (local development stays local)             | ⬜     |
 | 2.9e  | Nightly encrypted backup to S3, and one test restore                              | ⬜     |

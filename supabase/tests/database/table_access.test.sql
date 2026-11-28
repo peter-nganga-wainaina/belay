@@ -2,7 +2,7 @@
 -- Security leaves them nothing to see; neither they nor signed-in users get TRUNCATE (which
 -- skips RLS), TRIGGER or REFERENCES. The schema-wide checks also cover tables added later.
 begin;
-select plan(9);
+select plan(11);
 
 create temp table test_users (handle text primary key, id uuid not null default gen_random_uuid());
 insert into test_users (handle) values ('alex');
@@ -41,6 +41,18 @@ select is_empty(
      where table_schema = 'public' and grantee = 'authenticated'
        and privilege_type in ('TRUNCATE', 'TRIGGER', 'REFERENCES') $$,
   'signed-in users get no TRUNCATE, TRIGGER or REFERENCES'
+);
+
+-- Every public function is reachable over the API, so signed-out callers must not run any.
+select is_empty(
+  $$ select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') $$,
+  'signed-out callers can run no public function'
+);
+
+select ok(
+  not has_function_privilege('authenticated', 'public.create_profile_for_new_user()', 'execute'),
+  'signed-in users cannot run the new-user profile trigger directly'
 );
 
 -- Signed out.

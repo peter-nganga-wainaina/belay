@@ -4,3 +4,4 @@ dist
 prototype.html
 package-lock.json
 supabase/config.jsonc
+supabase/.temp
