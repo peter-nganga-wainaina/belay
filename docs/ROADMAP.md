@@ -18,7 +18,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | Session storage               | The device's secure storage (iOS Keychain, Android Keystore).                                                                                                                       |
 | Supabase                      | Local in Docker for development and tests; a hosted project (owner's personal account) in slice 2.9.                                                                                |
 | Hosted project                | Free plan, region Central EU (Frankfurt), chosen for the user with the slower connection. Tests never touch it; only the app and deliberate one-off checks do.                      |
-| Email sender                  | Supabase's built-in sender to start (a few emails an hour). Switch to a custom sender before the app is shared more widely.                                                         |
+| Email sender                  | Custom SMTP through the owner's Gmail with an app password. The built-in sender can't send our code emails on the Free plan. Resend with a domain if the app is shared more widely. |
 | Backups                       | The Free plan has none, so a nightly job copies the database, encrypted, to a private S3 bucket. Its key can only add files.                                                        |
 | Security                      | Row Level Security on every table, with database tests proving other users can't reach your rows. The secret key never goes in the repo or the app.                                 |
 | Implementation order          | Follow the spec's milestones in order.                                                                                                                                              |
@@ -68,7 +68,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.8f  | Rename a camp from its camp sheet (left out of 2.8c3; the owner asked to keep it) | ✅     |
 | 2.9a  | Table access written out: signed-out callers can only read (and see nothing)      | ✅     |
 | 2.9b  | Hosted project linked and the database sent to it                                 | ✅     |
-| 2.9c  | Hosted sign-in settings: sign-up and reset emails, allowed app links              | ⬜     |
+| 2.9c  | Hosted sign-in settings: sign-up and reset emails, allowed app links              | ✅     |
 | 2.9d  | The app pointed at the hosted project (local development stays local)             | ⬜     |
 | 2.9e  | Nightly encrypted backup to S3, and one test restore                              | ⬜     |
 
