@@ -3,7 +3,13 @@ import { type SupabaseClient } from '@supabase/supabase-js';
 import { signedInUserId } from '@/lib/signedInUserId';
 
 import { type Direction } from './camps';
-import { type Goal, type GoalChanges, type GoalsRepository, type NewGoal } from './Goal';
+import {
+  type Goal,
+  type GoalChanges,
+  type GoalsRepository,
+  type NewGoal,
+  type PartnerGoals,
+} from './Goal';
 
 type GoalRow = {
   id: string;
@@ -49,6 +55,30 @@ export class SupabaseGoalsRepository implements GoalsRepository {
       .returns<GoalRow[]>();
     if (error) throw new Error(`Could not load goals: ${error.message}`, { cause: error });
     return data.map(toGoal);
+  }
+
+  async listPartnerGoals(): Promise<PartnerGoals> {
+    // Row Level Security shows another user's goals only to their partner, and only shared ones.
+    const [shared, privateCount] = await Promise.all([
+      this.client
+        .from('goals')
+        .select(COLUMNS)
+        .neq('owner_id', await signedInUserId(this.client))
+        .order('created_at')
+        .returns<GoalRow[]>(),
+      this.client.rpc('partner_private_goal_count'),
+    ]);
+    if (shared.error) {
+      throw new Error(`Could not load your partner's goals: ${shared.error.message}`, {
+        cause: shared.error,
+      });
+    }
+    if (privateCount.error) {
+      throw new Error(`Could not count your partner's goals: ${privateCount.error.message}`, {
+        cause: privateCount.error,
+      });
+    }
+    return { goals: shared.data.map(toGoal), privateCount: privateCount.data as number };
   }
 
   async addStep(goalId: string, title: string, atIndex?: number): Promise<void> {

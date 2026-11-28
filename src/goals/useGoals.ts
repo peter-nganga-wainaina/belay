@@ -7,11 +7,19 @@ import { type Direction } from './camps';
 import { type Goal, type GoalChanges, type NewGoal } from './Goal';
 
 const goalsKey = (userId: string) => ['goals', userId] as const;
+export const partnerGoalsKey = (userId: string) => ['partner-goals', userId] as const;
 
 export function useGoals() {
   const { goals } = useServices();
   const { id } = useSignedInUser();
   return useQuery({ queryKey: goalsKey(id), queryFn: () => goals.listMine() });
+}
+
+/** The partner's shared goals (read-only) and how many private ones they have. */
+export function usePartnerGoals() {
+  const { goals } = useServices();
+  const { id } = useSignedInUser();
+  return useQuery({ queryKey: partnerGoalsKey(id), queryFn: () => goals.listPartnerGoals() });
 }
 
 export function useCreateGoal() {

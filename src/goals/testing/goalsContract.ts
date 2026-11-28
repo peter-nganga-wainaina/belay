@@ -6,6 +6,8 @@ import { type Goal, type GoalsRepository, type NewGoal } from '../Goal';
 export type GoalsContractHarness = {
   /** Storage as seen by a brand-new signed-in user. */
   newUser: () => Promise<GoalsRepository>;
+  /** Two brand-new users who are partners: storage as each of them sees it. */
+  newPartners: () => Promise<[GoalsRepository, GoalsRepository]>;
 };
 
 const TRIP: NewGoal = { title: 'Plan a trip', shared: true, firstStep: 'Pick dates' };
@@ -258,6 +260,49 @@ export function describeGoalsContract(name: string, harness: GoalsContractHarnes
 
       await expect(mine.renameStep(stepId(goal, 'Pack'), 'Hijacked')).rejects.toThrow();
       expect(await only(theirs)).toEqual(goal);
+    });
+
+    test('without a partner, there are no partner goals to show', async () => {
+      const goals = await harness.newUser();
+
+      expect(await goals.listPartnerGoals()).toEqual({ goals: [], privateCount: 0 });
+    });
+
+    test("a partner's shared goals are listed with their camps, and private ones only counted", async () => {
+      const [mine, partners] = await harness.newPartners();
+      const trip = await partners.create(TRIP);
+      await partners.addStep(trip.id, 'Pack');
+      await partners.create({ ...TRIP, title: 'Run a 10k', firstStep: 'Buy shoes' });
+      await partners.create({ ...TRIP, title: 'Write a will', shared: false });
+      await partners.create({ ...TRIP, title: 'Learn Welsh', shared: false });
+
+      const { goals, privateCount } = await mine.listPartnerGoals();
+
+      expect(goals.map((goal) => goal.title)).toEqual(['Plan a trip', 'Run a 10k']);
+      expect(camps(goals[0])).toEqual(['Pick dates', 'Pack']);
+      expect(privateCount).toBe(2);
+      expect(await mine.listMine()).toEqual([]);
+    });
+
+    test("the user's own goals are not partner goals", async () => {
+      const [mine] = await harness.newPartners();
+      await mine.create(TRIP);
+
+      expect(await mine.listPartnerGoals()).toEqual({ goals: [], privateCount: 0 });
+    });
+
+    test("a partner's shared goal can be seen but not changed", async () => {
+      const [mine, partners] = await harness.newPartners();
+      const trip = await partners.create(TRIP);
+      const firstStep = stepId(trip, 'Pick dates');
+
+      await expect(mine.addStep(trip.id, 'Sneaky')).rejects.toThrow();
+      await expect(mine.completeStep(firstStep)).rejects.toThrow();
+      await expect(mine.renameStep(firstStep, 'Hijacked')).rejects.toThrow();
+      await expect(mine.removeStep(firstStep)).rejects.toThrow();
+      await expect(mine.update(trip.id, { title: 'Hijacked' })).rejects.toThrow();
+      await expect(mine.remove(trip.id)).rejects.toThrow();
+      expect(await only(partners)).toEqual(trip);
     });
   });
 }

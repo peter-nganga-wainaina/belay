@@ -51,7 +51,8 @@ export function fakeServices(
     update: async (id, changes) => (await signedInHabits()).update(id, changes),
     archive: async (id) => (await signedInHabits()).archive(id),
   };
-  const goalStore = new FakeGoalStore();
+  const partnershipStore = new FakePartnershipStore();
+  const goalStore = new FakeGoalStore((userId) => partnershipStore.partnerOf(userId));
   const signedInGoals = async (): Promise<GoalsRepository> => {
     const session = await auth.getSession();
     if (!session) throw new Error('Not signed in');
@@ -60,6 +61,7 @@ export function fakeServices(
   const goals: GoalsRepository = {
     create: async (goal) => (await signedInGoals()).create(goal),
     listMine: async () => (await signedInGoals()).listMine(),
+    listPartnerGoals: async () => (await signedInGoals()).listPartnerGoals(),
     addStep: async (id, title, atIndex) => (await signedInGoals()).addStep(id, title, atIndex),
     moveStep: async (id, direction) => (await signedInGoals()).moveStep(id, direction),
     removeStep: async (id) => (await signedInGoals()).removeStep(id),
@@ -78,7 +80,6 @@ export function fakeServices(
       return restDayStore.serviceFor(habitStore, user).refresh();
     },
   };
-  const partnershipStore = new FakePartnershipStore();
   const signedInPartnership = async (): Promise<PartnershipRepository> => {
     const session = await auth.getSession();
     if (!session) throw new Error('Not signed in');

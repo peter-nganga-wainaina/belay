@@ -22,7 +22,8 @@ import { Icon } from './Icon';
 type Props = {
   steps: GoalStep[];
   seed: number;
-  onCampPress: (stepId: string) => void;
+  /** Leave out to show the mountain read-only, as for a partner's goal. */
+  onCampPress?: (stepId: string) => void;
 };
 
 type CampState = 'done' | 'current' | 'later';
@@ -132,7 +133,7 @@ export function Mountain({ steps, seed, onCampPress }: Props) {
             <Camp
               label={`Camp ${index + 1}: ${step.title}`}
               state={state}
-              onPress={() => onCampPress(step.id)}
+              onPress={onCampPress ? () => onCampPress(step.id) : undefined}
             />
             <View pointerEvents="none" style={styles.campLabel}>
               <AppText
@@ -166,7 +167,15 @@ export function Mountain({ steps, seed, onCampPress }: Props) {
   );
 }
 
-function Camp({ label, state, onPress }: { label: string; state: CampState; onPress: () => void }) {
+function Camp({
+  label,
+  state,
+  onPress,
+}: {
+  label: string;
+  state: CampState;
+  onPress?: () => void;
+}) {
   const palette = useTheme();
   const look = {
     done: { face: SNOW, shadow: '#d4c0b5', icon: palette.maroon, glyph: 'check' },
@@ -185,7 +194,8 @@ function Camp({ label, state, onPress }: { label: string; state: CampState; onPr
   }[state];
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={onPress ? 'button' : 'image'}
+      disabled={!onPress}
       accessibilityLabel={label}
       accessibilityValue={{ text: CAMP_VALUES[state] }}
       onPress={onPress}

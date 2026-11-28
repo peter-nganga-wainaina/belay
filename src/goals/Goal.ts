@@ -20,6 +20,9 @@ export type Goal = {
 
 export type NewGoal = { title: string; shared: boolean; firstStep: string };
 
+/** The partner's shared goals, and how many private ones they keep to themselves. */
+export type PartnerGoals = { goals: Goal[]; privateCount: number };
+
 /** What an edit can change; fields left out stay as they are. */
 export type GoalChanges = Partial<Pick<Goal, 'title' | 'shared'>>;
 
@@ -32,6 +35,8 @@ export interface GoalsRepository {
   create(goal: NewGoal): Promise<Goal>;
   /** The signed-in user's goals, oldest first. */
   listMine(): Promise<Goal[]>;
+  /** The partner's shared goals, oldest first, read-only. Empty with no partner. */
+  listPartnerGoals(): Promise<PartnerGoals>;
   /** Adds a step at `atIndex` (moved up to the current camp if lower), or last if omitted. */
   addStep(goalId: string, title: string, atIndex?: number): Promise<void>;
   moveStep(stepId: string, direction: Direction): Promise<void>;

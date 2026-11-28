@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -6,58 +7,126 @@ import { FormError } from '@/components/FormScreen';
 import { GoalTag } from '@/components/GoalTag';
 import { PressButton } from '@/components/PressButton';
 import { Screen } from '@/components/Screen';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import { StepSegments } from '@/components/StepSegments';
 import { type Goal } from '@/goals/Goal';
 import { goalSummary } from '@/goals/goalViews';
-import { useGoals } from '@/goals/useGoals';
+import { useGoals, usePartnerGoals } from '@/goals/useGoals';
+import { usePartnership } from '@/partnership/usePartnership';
 import { useTheme } from '@/theme/useTheme';
 
+type GoalsView = 'mine' | 'partner';
+
+const VIEWS = [
+  { label: 'Mine', value: 'mine' },
+  { label: "Partner's", value: 'partner' },
+] as const;
+
 export default function GoalsScreen() {
+  const [view, setView] = useState<GoalsView>('mine');
+  return (
+    <Screen title="Goals" subtitle="Your climbs, one camp at a time.">
+      <SegmentedControl segments={VIEWS} selected={view} onSelect={setView} />
+      {view === 'mine' ? <MyGoals /> : <PartnerGoals />}
+    </Screen>
+  );
+}
+
+function MyGoals() {
   const palette = useTheme();
   const goals = useGoals();
 
   if (goals.isError) {
     return (
-      <Screen title="Goals">
+      <>
         <FormError message="Couldn't load your goals. Check your connection and try again." />
         <PressButton label="Try again" variant="ghost" onPress={() => goals.refetch()} />
-      </Screen>
+      </>
     );
   }
-
-  if (!goals.data) {
-    return (
-      <Screen title="Goals">
-        <ActivityIndicator accessibilityLabel="Loading" color={palette.accent} />
-      </Screen>
-    );
-  }
+  if (!goals.data) return <ActivityIndicator accessibilityLabel="Loading" color={palette.accent} />;
 
   return (
-    <Screen title="Goals" subtitle="Your climbs, one camp at a time.">
+    <>
       {goals.data.length === 0 ? (
         <AppText muted>No goals yet. What would you like to work towards?</AppText>
       ) : null}
       {goals.data.map((goal) => (
-        <GoalCard key={goal.id} goal={goal} />
+        <GoalCard key={goal.id} goal={goal} onPress={() => router.push(`/goals/${goal.id}`)} />
       ))}
       <PressButton
         label="New goal"
         variant="ghost"
         onPress={() => router.push({ pathname: '/add', params: { kind: 'goal' } })}
       />
-    </Screen>
+    </>
   );
 }
 
-function GoalCard({ goal }: { goal: Goal }) {
+function PartnerGoals() {
+  const palette = useTheme();
+  const partnership = usePartnership();
+  const partnerGoals = usePartnerGoals();
+
+  if (partnership.isError || partnerGoals.isError) {
+    return (
+      <>
+        <FormError message="Couldn't load your partner's goals. Check your connection and try again." />
+        <PressButton
+          label="Try again"
+          variant="ghost"
+          onPress={() => {
+            void partnership.refetch();
+            void partnerGoals.refetch();
+          }}
+        />
+      </>
+    );
+  }
+  if (!partnership.data || !partnerGoals.data) {
+    return <ActivityIndicator accessibilityLabel="Loading" color={palette.accent} />;
+  }
+  if (partnership.data.status !== 'partnered') {
+    return (
+      <AppText muted>Pair with your partner in Settings to see their shared goals here.</AppText>
+    );
+  }
+
+  const name = partnership.data.partner.name;
+  const { goals, privateCount } = partnerGoals.data;
+  return (
+    <>
+      {goals.length === 0 ? (
+        <AppText muted>{name} hasn&apos;t shared any goals yet.</AppText>
+      ) : null}
+      {goals.map((goal) => (
+        <GoalCard
+          key={goal.id}
+          goal={goal}
+          onPress={() =>
+            router.push({ pathname: '/goals/[id]', params: { id: goal.id, owner: 'partner' } })
+          }
+        />
+      ))}
+      {privateCount > 0 ? (
+        <AppText muted>
+          {privateCount === 1
+            ? "1 private goal you can't see"
+            : `${privateCount} private goals you can't see`}
+        </AppText>
+      ) : null}
+    </>
+  );
+}
+
+function GoalCard({ goal, onPress }: { goal: Goal; onPress: () => void }) {
   const palette = useTheme();
   const { doneCount, total, next } = goalSummary(goal);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Goal: ${goal.title}`}
-      onPress={() => router.push(`/goals/${goal.id}`)}
+      onPress={onPress}
       style={[styles.card, { borderColor: palette.line, borderBottomWidth: 6 }]}
     >
       <View style={styles.titleRow}>

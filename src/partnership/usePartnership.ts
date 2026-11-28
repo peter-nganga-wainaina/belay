@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSignedInUser } from '@/auth/useSignedInUser';
+import { partnerGoalsKey } from '@/goals/useGoals';
 import { useServices } from '@/services/ServicesContext';
 
 import { type Partnership, PartnershipError } from './Partnership';
@@ -32,7 +33,11 @@ export function useChangePartnership() {
           return { status: 'none' };
       }
     },
-    onSuccess: (saved) => queryClient.setQueryData(partnershipKey(id), saved),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(partnershipKey(id), saved);
+      // A new or ended partnership changes whose shared things the user can see.
+      return queryClient.invalidateQueries({ queryKey: partnerGoalsKey(id) });
+    },
   });
 }
 

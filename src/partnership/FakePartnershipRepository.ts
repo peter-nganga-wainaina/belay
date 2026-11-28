@@ -33,6 +33,15 @@ export class FakePartnershipStore {
     return new FakePartnershipRepository(this, user.id);
   }
 
+  /** The user's partner once joined, or null; other fake stores use it as their partnerships table. */
+  partnerOf(userId: string): string | null {
+    const joined = this.partnerships.find(
+      (p) => p.userB !== null && (p.userA === userId || p.userB === userId),
+    );
+    if (!joined) return null;
+    return joined.userA === userId ? joined.userB : joined.userA;
+  }
+
   nameOf(userId: string): string {
     return this.names.get(userId) ?? '';
   }

@@ -65,6 +65,16 @@ export async function newSignedInClient(
   return client;
 }
 
+/** Two brand-new signed-in users who are partners, paired with an invite code. */
+export async function newPartnerClients(): Promise<[SupabaseClient, SupabaseClient]> {
+  const [a, b] = await Promise.all([newSignedInClient(), newSignedInClient()]);
+  const invite = await a.rpc('create_invite');
+  if (invite.error) throw invite.error;
+  const joined = await b.rpc('join_partnership', { code: invite.data });
+  if (joined.error) throw joined.error;
+  return [a, b];
+}
+
 /** Waits for the newest email to this address in Mailpit and returns its 6-digit code. */
 export async function readLatestCode(email: string): Promise<string> {
   let text: string | undefined;

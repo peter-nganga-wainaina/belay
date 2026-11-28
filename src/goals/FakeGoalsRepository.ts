@@ -9,6 +9,7 @@ import {
   type GoalsRepository,
   type GoalStep,
   type NewGoal,
+  type PartnerGoals,
 } from './Goal';
 
 type StoredGoal = Goal & { ownerId: string };
@@ -16,6 +17,9 @@ type StoredGoal = Goal & { ownerId: string };
 export class FakeGoalStore {
   readonly goals: StoredGoal[] = [];
   private nextId = 1;
+
+  /** `partnerOf` plays the partnerships table: whose shared goals each user may read. */
+  constructor(readonly partnerOf: (userId: string) => string | null = () => null) {}
 
   repositoryFor(userId: string): GoalsRepository {
     return new FakeGoalsRepository(this, userId);
@@ -51,6 +55,15 @@ class FakeGoalsRepository implements GoalsRepository {
 
   async listMine(): Promise<Goal[]> {
     return this.ownGoals().map(toGoal);
+  }
+
+  async listPartnerGoals(): Promise<PartnerGoals> {
+    const partnerId = this.store.partnerOf(this.userId);
+    const theirs = this.store.goals.filter((goal) => partnerId && goal.ownerId === partnerId);
+    return {
+      goals: theirs.filter((goal) => goal.shared).map(toGoal),
+      privateCount: theirs.filter((goal) => !goal.shared).length,
+    };
   }
 
   async addStep(goalId: string, title: string, atIndex?: number): Promise<void> {
