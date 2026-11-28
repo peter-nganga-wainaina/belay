@@ -104,7 +104,7 @@ Tests to add later (found in a coverage review before 2.9):
 | 3.2b  | Goals tab: Mine / Partner's switch, the partner's mountain read-only                                    | ✅     |
 | 3.3a  | Activity and hearts in the database: rows written by the database when shared things are done           | ✅     |
 | 3.3b1 | Together data: both users' streak and today's habits, the activity feed and hearts, repository and fake | ✅     |
-| 3.3b2 | Together tab: both users' cards, shared goals, activity feed with hearts                                | ⬜     |
+| 3.3b2 | Together tab: both users' cards, shared goals, activity feed with hearts                                | ✅     |
 | 3.3c  | Nudge and cheer buttons, saved as activity (the push itself comes in Milestone 4)                       | ⬜     |
 | 3.4   | Live updates: the partner's changes appear within seconds (Supabase Realtime)                           | ⬜     |
 

@@ -59,6 +59,13 @@ const glyphs = {
       />
     </G>
   ),
+  heart: (
+    <Path
+      stroke="none"
+      fill="currentColor"
+      d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.9-8 10.6-8 10.6z"
+    />
+  ),
   back: <Path d="M15 5l-7 7 7 7" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />,
   bell: (
     <Path

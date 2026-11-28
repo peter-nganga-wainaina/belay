@@ -1,5 +1,254 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/AppText';
+import { FormError } from '@/components/FormScreen';
+import { Icon } from '@/components/Icon';
+import { PressButton } from '@/components/PressButton';
 import { Screen } from '@/components/Screen';
+import { SectionHeader } from '@/components/SectionHeader';
+import { StepSegments } from '@/components/StepSegments';
+import { type Goal } from '@/goals/Goal';
+import { goalSummary } from '@/goals/goalViews';
+import { useGoals, usePartnerGoals } from '@/goals/useGoals';
+import { useTheme } from '@/theme/useTheme';
+import { activitySentence, timeAgo } from '@/together/activityText';
+import { type ActivityEntry, type TogetherCard } from '@/together/Together';
+import { useActivity, useSetHeart, useTogetherSummary } from '@/together/useTogether';
 
 export default function TogetherScreen() {
-  return <Screen title="Together" subtitle="You and your partner, side by side." />;
+  const palette = useTheme();
+  const summary = useTogetherSummary();
+
+  if (summary.isError) {
+    return (
+      <Screen title="Together">
+        <FormError message="Couldn't load Together. Check your connection and try again." />
+        <PressButton label="Try again" variant="ghost" onPress={() => summary.refetch()} />
+      </Screen>
+    );
+  }
+  if (!summary.data) {
+    return (
+      <Screen title="Together">
+        <ActivityIndicator accessibilityLabel="Loading" color={palette.accent} />
+      </Screen>
+    );
+  }
+
+  const { me, partner } = summary.data;
+  if (!partner) {
+    return (
+      <Screen title="Together" subtitle="You and your partner, side by side.">
+        <View style={styles.pair}>
+          <PersonCard card={me} isMe />
+        </View>
+        <AppText muted>
+          Pair with your partner in Settings to keep each other going: you&apos;ll see each
+          other&apos;s streak, shared goals and progress here.
+        </AppText>
+        <PressButton
+          label="Go to Settings"
+          variant="ghost"
+          onPress={() => router.push('/settings')}
+        />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen title={`You & ${partner.name}`}>
+      <View style={styles.pair}>
+        <PersonCard card={me} isMe />
+        <PersonCard card={partner} isMe={false} />
+      </View>
+      <SharedGoals myName={me.name} partnerName={partner.name} />
+      <ActivityFeed partnerName={partner.name} />
+    </Screen>
+  );
 }
+
+const days = (count: number) => (count === 1 ? '1 day' : `${count} days`);
+
+function PersonCard({ card, isMe }: { card: TogetherCard; isMe: boolean }) {
+  const palette = useTheme();
+  const label = isMe ? `${card.name} (you)` : card.name;
+  const share = card.habitsTotal === 0 ? 0 : card.habitsDone / card.habitsTotal;
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${label}: ${days(card.streak)} streak, ${card.habitsDone} of ${card.habitsTotal} habits today`}
+      style={[styles.card, { borderColor: palette.line }]}
+    >
+      <Initial name={card.name} isMe={isMe} size={44} />
+      <AppText weight="bold" numberOfLines={1}>
+        {label}
+      </AppText>
+      <View style={styles.streak}>
+        <Icon name="flame" color={palette.flame} size={18} />
+        <AppText weight="semibold" size={14}>
+          {days(card.streak)}
+        </AppText>
+      </View>
+      <View style={[styles.bar, { backgroundColor: palette.off }]}>
+        <View
+          style={[styles.barFill, { width: `${share * 100}%`, backgroundColor: palette.cocoa }]}
+        />
+      </View>
+      <AppText muted size={13}>
+        {card.habitsDone} of {card.habitsTotal} today
+      </AppText>
+    </View>
+  );
+}
+
+function Initial({ name, isMe, size }: { name: string; isMe: boolean; size: number }) {
+  const palette = useTheme();
+  return (
+    <View
+      style={[
+        styles.initial,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: isMe ? palette.maroon : palette.cocoa,
+        },
+      ]}
+    >
+      <AppText weight="bold" size={size * 0.42} style={{ color: palette.onBrand }}>
+        {name.slice(0, 1).toUpperCase()}
+      </AppText>
+    </View>
+  );
+}
+
+function SharedGoals({ myName, partnerName }: { myName: string; partnerName: string }) {
+  const mine = useGoals();
+  const theirs = usePartnerGoals();
+  const goals: { goal: Goal; ownerName: string; isMe: boolean }[] = [
+    ...(mine.data ?? [])
+      .filter((g) => g.shared)
+      .map((goal) => ({ goal, ownerName: myName, isMe: true })),
+    ...(theirs.data?.goals ?? []).map((goal) => ({ goal, ownerName: partnerName, isMe: false })),
+  ];
+  return (
+    <View style={styles.section}>
+      <SectionHeader title="Shared goals" />
+      {goals.length === 0 ? (
+        <AppText muted>Goals either of you shares show up here.</AppText>
+      ) : (
+        goals.map(({ goal, ownerName, isMe }) => {
+          const { doneCount, total } = goalSummary(goal);
+          return (
+            <View key={goal.id} style={styles.goalRow}>
+              <Initial name={ownerName} isMe={isMe} size={28} />
+              <View style={styles.grow}>
+                <AppText weight="semibold">{goal.title}</AppText>
+                <StepSegments doneCount={doneCount} total={total} />
+              </View>
+              <AppText muted size={13}>
+                {doneCount}/{total}
+              </AppText>
+            </View>
+          );
+        })
+      )}
+    </View>
+  );
+}
+
+function ActivityFeed({ partnerName }: { partnerName: string }) {
+  const activity = useActivity();
+  const setHeart = useSetHeart();
+  // Read once per render; the labels don't need to tick by themselves.
+  const [now] = useState(() => new Date());
+  return (
+    <View style={styles.section}>
+      <SectionHeader title="Activity" />
+      {activity.isError ? (
+        <FormError message="Couldn't load the activity. Check your connection and try again." />
+      ) : null}
+      {activity.data?.length === 0 ? (
+        <AppText muted>When either of you finishes something shared, it shows up here.</AppText>
+      ) : null}
+      {activity.data?.map((entry) => (
+        <FeedEntry
+          key={entry.id}
+          entry={entry}
+          partnerName={partnerName}
+          now={now}
+          onHeart={(hearted) => setHeart.mutate({ entryId: entry.id, hearted })}
+        />
+      ))}
+    </View>
+  );
+}
+
+type FeedEntryProps = {
+  entry: ActivityEntry;
+  partnerName: string;
+  now: Date;
+  onHeart: (hearted: boolean) => void;
+};
+
+function FeedEntry({ entry, partnerName, now, onHeart }: FeedEntryProps) {
+  const palette = useTheme();
+  const { who, what } = activitySentence(entry, partnerName);
+  const heartColor = entry.hearted ? palette.accent : palette.off;
+  return (
+    <View style={styles.entry}>
+      <Initial name={entry.by === 'me' ? 'You' : partnerName} isMe={entry.by === 'me'} size={28} />
+      <View accessible accessibilityLabel={`${who} ${what}`} style={styles.grow}>
+        <AppText size={15}>
+          <AppText weight="bold" size={15}>
+            {who}
+          </AppText>{' '}
+          {what}
+        </AppText>
+        <AppText muted size={12}>
+          {timeAgo(entry.at, now)}
+        </AppText>
+      </View>
+      {entry.by === 'partner' ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Heart ${partnerName}’s entry`}
+          accessibilityState={{ checked: entry.hearted, selected: entry.hearted }}
+          onPress={() => onHeart(!entry.hearted)}
+          hitSlop={8}
+          style={styles.heart}
+        >
+          <Icon name="heart" color={heartColor} size={24} />
+        </Pressable>
+      ) : entry.hearted ? (
+        <View accessible accessibilityLabel={`${partnerName} hearted this`} style={styles.heart}>
+          <Icon name="heart" color={heartColor} size={24} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  pair: { flexDirection: 'row', gap: 12 },
+  card: {
+    flex: 1,
+    borderWidth: 2,
+    borderBottomWidth: 6,
+    borderRadius: 22,
+    padding: 14,
+    gap: 6,
+    alignItems: 'flex-start',
+  },
+  initial: { alignItems: 'center', justifyContent: 'center' },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  bar: { alignSelf: 'stretch', height: 8, borderRadius: 4, overflow: 'hidden' },
+  barFill: { height: 8, borderRadius: 4 },
+  section: { gap: 12 },
+  goalRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  entry: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  grow: { flex: 1, gap: 4 },
+  heart: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+});
