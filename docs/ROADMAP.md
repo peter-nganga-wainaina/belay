@@ -113,7 +113,7 @@ private ones as a number only ("2 private habits"), never their names.
 
 Hosted: Milestone 3's migrations are on the hosted project (pushed 2026-11-28).
 
-## Milestone 4: Notifications ⬜
+## Milestone 4: Notifications 🔨
 
 Read first: `expo-notifications`, the Expo Push API, Supabase Edge Functions and database
 webhooks. Set up (owner): push credentials through EAS, an APNs key for iOS and FCM for Android.
@@ -124,8 +124,8 @@ for the rules, the browser for settings screens, a phone for the rest.
 
 | #    | Slice                                                                                                                                                     | Checked by                           | Status |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------ |
-| 4.1a | Notification settings in the database: reminders on or off, evening check-in time (default 8pm), quiet hours (default 10pm–7am), pgTAP                    | pgTAP                                | ⬜     |
-| 4.1b | Settings: a Notifications section for those three                                                                                                         | Browser                              | ⬜     |
+| 4.1a | Notification settings in the database: reminders on or off, evening check-in time (default 8pm), quiet hours (default 10pm–7am), pgTAP                    | pgTAP                                | ✅     |
+| 4.1b | Settings: a Notifications section for those three; the habit form asks to confirm a reminder inside quiet hours                                           | Browser                              | ⬜     |
 | 4.2a | The reminder plan, as plain logic: each habit at its `remind_at`, and the evening check-in only while habits are open, in the owner's time zone           | Unit tests                           | ⬜     |
 | 4.2b | Scheduling on the phone: ask permission, schedule the plan behind a thin wrapper, redo it when habits, ticks or settings change                           | Phone (Expo Go)                      | ⬜     |
 | 4.3a | Push tokens: the phone registers its Expo push token after sign-in (own rows only, RLS), and removes it on sign-out                                       | pgTAP, unit tests, phone             | ⬜     |
@@ -133,16 +133,14 @@ for the rules, the browser for settings screens, a phone for the rest.
 | 4.3c | Tapping a push opens the right screen; tokens Expo reports as gone are removed                                                                            | Unit tests, phone                    | ⬜     |
 | 4.4  | Two phones end to end: a nudge reaches the partner's phone (needs the push credentials below)                                                             | Two phones                           | ⬜     |
 
-Open questions for the owner, to settle before the slice that needs them:
+Agreed (owner, 2026-11-28):
 
-1. **Which partner progress sends a push (4.3b)?** Every shared habit tick could be a lot. Options:
-   camps, summits, every-habit-done days and to-dos only; or everything; or one evening summary.
-2. **A push during the partner's quiet hours (4.3b):** drop it (it's still in the feed), or hold it
-   until quiet hours end?
-3. **A habit reminder set inside quiet hours (4.2a):** fire it anyway, since the user chose that
-   time, or hold it?
-4. **Cheers (4.3b):** cheers aren't limited (3.3c). Limit how many pushes they send, e.g. one per
-   few minutes?
+1. **Partner progress pushes:** finished camps, summits and shared to-dos send a push; habit ticks
+   don't. They show in the Together feed the next time the partner opens the app.
+2. **Quiet hours:** a push during the partner's quiet hours is dropped. It's still in the feed.
+3. **A habit reminder inside quiet hours:** the app asks the user to confirm that time when they
+   set it; if they confirm, the reminder fires as set.
+4. **Cheers:** no limit on their pushes for now.
 
 To check at the start of 4.3a, not assumed: whether remote pushes work in Expo Go on each
 platform with the current SDK, or need a development build earlier than Milestone 5.
