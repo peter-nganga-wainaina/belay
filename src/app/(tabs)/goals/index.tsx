@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { EmptyState } from '@/components/EmptyState';
 import { FormError } from '@/components/FormScreen';
 import { GoalTag } from '@/components/GoalTag';
 import { PressButton } from '@/components/PressButton';
@@ -45,20 +46,25 @@ function MyGoals() {
     );
   }
   if (!goals.data) return <ActivityIndicator accessibilityLabel="Loading" color={palette.accent} />;
+  const newGoal = () => router.push({ pathname: '/add', params: { kind: 'goal' } });
 
   return (
     <>
       {goals.data.length === 0 ? (
-        <AppText muted>No goals yet. What would you like to work towards?</AppText>
-      ) : null}
-      {goals.data.map((goal) => (
-        <GoalCard key={goal.id} goal={goal} onPress={() => router.push(`/goals/${goal.id}`)} />
-      ))}
-      <PressButton
-        label="New goal"
-        variant="ghost"
-        onPress={() => router.push({ pathname: '/add', params: { kind: 'goal' } })}
-      />
+        <EmptyState
+          icon="flag"
+          title="No goals yet"
+          message="What would you like to work towards? Climb it one camp at a time."
+          action={{ label: 'New goal', onPress: newGoal }}
+        />
+      ) : (
+        <>
+          {goals.data.map((goal) => (
+            <GoalCard key={goal.id} goal={goal} onPress={() => router.push(`/goals/${goal.id}`)} />
+          ))}
+          <PressButton label="New goal" variant="ghost" onPress={newGoal} />
+        </>
+      )}
     </>
   );
 }
@@ -88,7 +94,12 @@ function PartnerGoals() {
   }
   if (partnership.data.status !== 'partnered') {
     return (
-      <AppText muted>Pair with your partner in Settings to see their shared goals here.</AppText>
+      <EmptyState
+        icon="people"
+        title="No partner yet"
+        message="Pair with your partner in Settings to see their shared goals here."
+        action={{ label: 'Go to Settings', onPress: () => router.push('/settings') }}
+      />
     );
   }
 
@@ -97,7 +108,11 @@ function PartnerGoals() {
   return (
     <>
       {goals.length === 0 ? (
-        <AppText muted>{name} hasn&apos;t shared any goals yet.</AppText>
+        <EmptyState
+          icon="eye"
+          title="Nothing shared yet"
+          message={`${name} hasn't shared any goals yet.`}
+        />
       ) : null}
       {goals.map((goal) => (
         <GoalCard

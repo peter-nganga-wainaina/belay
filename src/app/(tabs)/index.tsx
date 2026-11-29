@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { campEvent, type CalendarEvent, habitEvent, taskEvent } from '@/calendar/calendarEvents';
 import { useAddToCalendar } from '@/calendar/useAddToCalendar';
 import { type ScreenPoint, useCelebrate } from '@/celebrations/Celebration';
 import { finishesTheDay, finishesTheGoal } from '@/celebrations/milestones';
-import { AppText } from '@/components/AppText';
 import { CheckRow } from '@/components/CheckRow';
+import { EmptyState } from '@/components/EmptyState';
 import { FlameStrip } from '@/components/FlameStrip';
 import { FormError } from '@/components/FormScreen';
 import { PressButton } from '@/components/PressButton';
@@ -166,12 +166,12 @@ export default function TodayScreen() {
       {calendar.didFail ? <FormError message="Couldn't open your calendar. Try again." /> : null}
 
       {isEmpty ? (
-        <View>
-          <AppText muted style={styles.emptyText}>
-            Nothing on your list yet. What&apos;s one small thing you could do?
-          </AppText>
-          <PressButton label="Add your first to-do" onPress={() => router.push('/add')} />
-        </View>
+        <EmptyState
+          icon="plus"
+          title="Your day is open"
+          message="Nothing on your list yet. What's one small thing you could do?"
+          action={{ label: 'Add your first to-do', onPress: () => router.push('/add') }}
+        />
       ) : null}
 
       {/* The ring stays even if the streak couldn't load; the strip then waits for it. */}
@@ -275,7 +275,3 @@ export default function TodayScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  emptyText: { marginBottom: 14 },
-});

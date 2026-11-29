@@ -5,6 +5,7 @@ import { UP_NEXT_KIND_LABELS, type UpNextItem } from '@/today/upNext';
 import { useTheme } from '@/theme/useTheme';
 
 import { AppText } from './AppText';
+import { EmptyState } from './EmptyState';
 import { Icon } from './Icon';
 import { PressButton } from './PressButton';
 
@@ -87,24 +88,12 @@ export function UpNextCard({ item, laterCount, isBusy, onDone, onNotNow, onCalen
 
 /** Shown in the card's place once everything for today is done. */
 export function AllClearCard() {
-  const palette = useTheme();
   return (
-    <View style={[styles.allClear, { backgroundColor: palette.soft }]}>
-      <View
-        style={[
-          styles.bigCheck,
-          { backgroundColor: palette.maroon, borderBottomColor: palette.maroonShadow },
-        ]}
-      >
-        <Icon name="check" color={palette.onBrand} size={32} />
-      </View>
-      <AppText weight="bold" size={18}>
-        All clear for today
-      </AppText>
-      <AppText muted size={14}>
-        Nothing left. Enjoy the rest of your day.
-      </AppText>
-    </View>
+    <EmptyState
+      icon="check"
+      title="All clear for today"
+      message="Nothing left. Enjoy the rest of your day."
+    />
   );
 }
 
@@ -126,14 +115,4 @@ const styles = StyleSheet.create({
   },
   withIcon: { flexDirection: 'row', gap: 6 },
   later: { opacity: 0.7, marginTop: 12 },
-  allClear: { alignItems: 'center', borderRadius: 26, padding: 28, gap: 4 },
-  bigCheck: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 5,
-    marginBottom: 6,
-  },
 });

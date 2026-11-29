@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { EmptyState } from '@/components/EmptyState';
 import { FormError } from '@/components/FormScreen';
 import { Icon } from '@/components/Icon';
 import { PressButton } from '@/components/PressButton';
@@ -54,14 +55,11 @@ export default function TogetherScreen() {
         <View style={styles.pair}>
           <PersonCard card={me} isMe />
         </View>
-        <AppText muted>
-          Pair with your partner in Settings to keep each other going: you&apos;ll see each
-          other&apos;s streak, shared goals and progress here.
-        </AppText>
-        <PressButton
-          label="Go to Settings"
-          variant="ghost"
-          onPress={() => router.push('/settings')}
+        <EmptyState
+          icon="people"
+          title="Better together"
+          message="Pair with your partner in Settings to keep each other going: you'll see each other's streak, shared goals and progress here."
+          action={{ label: 'Go to Settings', onPress: () => router.push('/settings') }}
         />
       </Screen>
     );
