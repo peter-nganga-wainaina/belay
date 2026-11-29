@@ -13,10 +13,12 @@ type Props = {
   isBusy: boolean;
   onDone: () => void;
   onNotNow: () => void;
+  /** Left out where there's no calendar to open. */
+  onCalendar?: () => void;
 };
 
-/** The one thing to do now, with Done and Not now. */
-export function UpNextCard({ item, laterCount, isBusy, onDone, onNotNow }: Props) {
+/** The one thing to do now, with Done, Calendar and Not now. */
+export function UpNextCard({ item, laterCount, isBusy, onDone, onNotNow, onCalendar }: Props) {
   const palette = useTheme();
   const onCard = { color: palette.onBrand };
   return (
@@ -43,6 +45,19 @@ export function UpNextCard({ item, laterCount, isBusy, onDone, onNotNow }: Props
         <View style={styles.button}>
           <PressButton label="Done" variant="white" disabled={isBusy} onPress={onDone} />
         </View>
+        {onCalendar ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Calendar"
+            onPress={onCalendar}
+            style={[styles.button, styles.notNow, styles.withIcon]}
+          >
+            <Icon name="calendar" color={palette.onBrand} size={18} />
+            <AppText weight="semibold" size={14} style={onCard}>
+              Calendar
+            </AppText>
+          </Pressable>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Not now"
@@ -102,6 +117,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.14)',
   },
+  withIcon: { flexDirection: 'row', gap: 6 },
   later: { opacity: 0.7, marginTop: 12 },
   allClear: { alignItems: 'center', borderRadius: 26, padding: 28, gap: 4 },
   bigCheck: {

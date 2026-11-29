@@ -2,6 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { campEvent } from '@/calendar/calendarEvents';
+import { useAddToCalendar } from '@/calendar/useAddToCalendar';
 import { AppText } from '@/components/AppText';
 import { FormError } from '@/components/FormScreen';
 import { PressButton } from '@/components/PressButton';
@@ -15,6 +17,7 @@ import {
   useRemoveGoalStep,
   useRenameGoalStep,
 } from '@/goals/useGoals';
+import { useProfile } from '@/profile/useProfile';
 
 /** One camp on a goal's mountain: finish it, rename it, or change where it sits on the climb. */
 export default function CampSheet() {
@@ -24,6 +27,8 @@ export default function CampSheet() {
   const move = useMoveGoalStep();
   const remove = useRemoveGoalStep();
   const rename = useRenameGoalStep();
+  const calendar = useAddToCalendar();
+  const timeZone = useProfile().data?.timeZone;
   // The new name while renaming; null when the rename field is closed.
   const [newName, setNewName] = useState<string | null>(null);
 
@@ -59,6 +64,13 @@ export default function CampSheet() {
       ) : null}
       {index > current && previous ? (
         <AppText muted>Unlocks after “{previous.title}”. One step at a time.</AppText>
+      ) : null}
+      {step.doneAt === null && calendar.isAvailable && timeZone ? (
+        <PressButton
+          label="Block time in calendar"
+          variant="ghost"
+          onPress={() => calendar.add(campEvent(step, goal, { now: new Date(), timeZone }))}
+        />
       ) : null}
       {step.doneAt === null ? (
         <View style={styles.order}>
@@ -135,6 +147,7 @@ export default function CampSheet() {
       {complete.isError || move.isError || remove.isError || rename.isError ? (
         <FormError message="That change didn't save. Check your connection and try again." />
       ) : null}
+      {calendar.didFail ? <FormError message="Couldn't open your calendar. Try again." /> : null}
     </Screen>
   );
 }

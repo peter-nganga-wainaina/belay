@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { campEvent, type CalendarEvent, habitEvent, taskEvent } from '@/calendar/calendarEvents';
+import { useAddToCalendar } from '@/calendar/useAddToCalendar';
 import { AppText } from '@/components/AppText';
 import { CheckRow } from '@/components/CheckRow';
 import { FlameStrip } from '@/components/FlameStrip';
@@ -37,6 +39,7 @@ export default function TodayScreen() {
   const setTaskDone = useSetTaskDone();
   const setHabitDone = useSetHabitDone();
   const completeStep = useCompleteGoalStep();
+  const calendar = useAddToCalendar();
   // How many times "Not now" was pressed. Not saved: skipping carries no penalty.
   const [skips, setSkips] = useState(0);
   const queries = [profile, tasks, habits, goals];
@@ -84,6 +87,25 @@ export default function TodayScreen() {
     if (item.kind === 'step') completeStep.mutate(item.id);
     if (item.kind === 'task') setTaskDone.mutate({ taskId: item.id, isDone: true });
   };
+  const clock = { now, timeZone };
+  const habitById = new Map(habits.data.habits.map((habit) => [habit.id, habit]));
+  const stepById = new Map(goalSteps.map((step) => [step.stepId, step]));
+  const taskById = new Map(todo.open.map((task) => [task.id, task]));
+  const eventFor = (item: UpNextItem): CalendarEvent | undefined => {
+    if (item.kind === 'habit' || item.kind === 'weeklyHabit') {
+      const habit = habitById.get(item.id);
+      return habit && habitEvent(habit, clock);
+    }
+    if (item.kind === 'step') {
+      const step = stepById.get(item.id);
+      return step && campEvent(step, { title: step.goalTitle }, clock);
+    }
+    const task = taskById.get(item.id);
+    return task && taskEvent(task, clock);
+  };
+  // Left out where there's no calendar, so no button shows.
+  const openCalendar = (event: CalendarEvent | undefined) =>
+    calendar.isAvailable && event ? () => calendar.add(event) : undefined;
   const isEmpty =
     everyDay.habits.length +
       thisWeek.length +
@@ -105,6 +127,7 @@ export default function TodayScreen() {
       {setTaskDone.isError || setHabitDone.isError || completeStep.isError ? (
         <FormError message="That change didn't save. Check your connection and try again." />
       ) : null}
+      {calendar.didFail ? <FormError message="Couldn't open your calendar. Try again." /> : null}
 
       {isEmpty ? (
         <View>
@@ -131,6 +154,7 @@ export default function TodayScreen() {
           isBusy={setHabitDone.isPending || completeStep.isPending || setTaskDone.isPending}
           onDone={() => finish(upNext.item)}
           onNotNow={() => setSkips((count) => count + 1)}
+          onCalendar={openCalendar(eventFor(upNext.item))}
         />
       ) : null}
       {!upNext && !isEmpty ? <AllClearCard /> : null}
@@ -152,6 +176,7 @@ export default function TodayScreen() {
                 setHabitDone.mutate({ habitId: habit.id, day: today, isDone: !habit.isDone })
               }
               onOpen={() => router.push({ pathname: '/edit-habit', params: { id: habit.id } })}
+              onCalendar={openCalendar(habitEvent(habit, clock))}
             />
           ))}
         </View>
@@ -172,6 +197,7 @@ export default function TodayScreen() {
                 setHabitDone.mutate({ habitId: habit.id, day: today, isDone: !habit.isDone })
               }
               onOpen={() => router.push({ pathname: '/edit-habit', params: { id: habit.id } })}
+              onCalendar={openCalendar(habitEvent(habit, clock))}
             />
           ))}
         </View>
@@ -188,6 +214,7 @@ export default function TodayScreen() {
               isDone={false}
               isPrivate={!step.shared}
               onToggle={() => completeStep.mutate(step.stepId)}
+              onCalendar={openCalendar(campEvent(step, { title: step.goalTitle }, clock))}
             />
           ))}
         </View>
@@ -205,6 +232,7 @@ export default function TodayScreen() {
               isPrivate={!task.shared}
               onToggle={() => setTaskDone.mutate({ taskId: task.id, isDone: task.doneAt === null })}
               onOpen={() => router.push({ pathname: '/edit-task', params: { id: task.id } })}
+              onCalendar={openCalendar(taskEvent(task, clock))}
             />
           ))}
         </View>

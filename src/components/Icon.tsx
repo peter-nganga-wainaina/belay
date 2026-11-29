@@ -67,6 +67,12 @@ const glyphs = {
     />
   ),
   back: <Path d="M15 5l-7 7 7 7" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />,
+  calendar: (
+    <G strokeWidth={2} strokeLinecap="round">
+      <Rect x={3.5} y={5} width={17} height={15.5} rx={3} />
+      <Path d="M3.5 10h17M8 3v4M16 3v4" />
+    </G>
+  ),
   bell: (
     <Path
       d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20.5a2 2 0 0 0 4 0"

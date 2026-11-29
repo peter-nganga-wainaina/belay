@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import { SupabaseAuthService } from '@/auth/SupabaseAuthService';
+import { ExpoPhoneCalendar, UnavailablePhoneCalendar } from '@/calendar/ExpoPhoneCalendar';
 import { SupabaseGoalsRepository } from '@/goals/SupabaseGoalsRepository';
 import { SupabaseHabitsRepository } from '@/habits/SupabaseHabitsRepository';
 import { supabase } from '@/lib/supabase';
@@ -28,6 +29,7 @@ export function realServices(): AppServices {
   if (isPhone) showNotificationsWhileOpen();
   return {
     auth: new SupabaseAuthService(supabase),
+    calendar: isPhone ? new ExpoPhoneCalendar() : new UnavailablePhoneCalendar(),
     goals: new SupabaseGoalsRepository(supabase),
     habits: new SupabaseHabitsRepository(supabase),
     live: new SupabaseLiveUpdates(supabase),

@@ -1,4 +1,5 @@
 import { type FakeAuthService } from '@/auth/FakeAuthService';
+import { FakePhoneCalendar } from '@/calendar/FakePhoneCalendar';
 import { FakeGoalStore } from '@/goals/FakeGoalsRepository';
 import { type GoalsRepository } from '@/goals/Goal';
 import { FakeHabitStore } from '@/habits/FakeHabitsRepository';
@@ -146,6 +147,7 @@ export function fakeServices(
     send: async (action) => (await signedInTogether()).send(action),
   };
   const live = new FakeLiveUpdates();
+  const calendar = new FakePhoneCalendar();
   const reminders = new FakeLocalReminders();
   const notificationTaps = new FakeNotificationTaps();
   const pushTokenStore = new FakePushTokenStore();
@@ -160,6 +162,7 @@ export function fakeServices(
   };
   const services: AppServices = {
     auth,
+    calendar,
     goals,
     habits,
     live,
@@ -185,5 +188,6 @@ export function fakeServices(
     reminders,
     pushTokenStore,
     notificationTaps,
+    calendar,
   };
 }

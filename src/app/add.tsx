@@ -2,6 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
+import { campEvent, type CalendarEvent, habitEvent, taskEvent } from '@/calendar/calendarEvents';
+import { useAddToCalendar } from '@/calendar/useAddToCalendar';
 import { AppText } from '@/components/AppText';
 import { ChoiceChips } from '@/components/ChoiceChips';
 import { DueDatePicker } from '@/components/DueDatePicker';
@@ -72,6 +74,7 @@ export default function AddScreen() {
   const addStep = useAddGoalStep();
   const createGoal = useCreateGoal();
   const quietHours = useReminderQuietHours();
+  const calendar = useAddToCalendar();
   const [kind, setKind] = useState<Kind>(isKind(params.kind) ? params.kind : 'task');
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState<LocalDate | null>(null);
@@ -88,6 +91,8 @@ export default function AddScreen() {
   const [firstStep, setFirstStep] = useState('');
   // Sharing is on by default, as in the prototype; the partner sees it once they join.
   const [shared, setShared] = useState(true);
+  // Off by default, as in the prototype: most things don't need a calendar slot.
+  const [addToCalendar, setAddToCalendar] = useState(false);
 
   if (profile.isError) {
     return (
@@ -119,28 +124,58 @@ export default function AddScreen() {
     router.canGoBack()
       ? router.dismissTo(`/goals/${goalId}`, { withAnchor: true })
       : router.replace(`/goals/${goalId}`, { withAnchor: true });
+  const clock = { now: new Date(), timeZone: profile.data.timeZone };
+  // Once it's saved, the phone's "New event" form opens over wherever the sheet closes to.
+  const thenCalendar = (event: CalendarEvent) => {
+    if (addToCalendar) calendar.add(event);
+  };
   const add = () => {
     const trimmed = title.trim();
-    if (kind === 'task') addTask.mutate({ title: trimmed, dueDate, shared }, { onSuccess: close });
-    if (kind === 'habit') {
-      addHabit.mutate(
-        {
-          title: trimmed,
-          remindAt: habitFields.remindAt,
-          minutes: minutesFrom(habitFields),
-          shared,
-          timesPerWeek: timesPerWeekFrom(howOften),
+    if (kind === 'task') {
+      const task = { title: trimmed, dueDate, shared };
+      addTask.mutate(task, {
+        onSuccess: () => {
+          thenCalendar(taskEvent(task, clock));
+          close();
         },
-        { onSuccess: close },
-      );
+      });
+    }
+    if (kind === 'habit') {
+      const habit = {
+        title: trimmed,
+        remindAt: habitFields.remindAt,
+        minutes: minutesFrom(habitFields),
+        shared,
+        timesPerWeek: timesPerWeekFrom(howOften),
+      };
+      addHabit.mutate(habit, {
+        onSuccess: () => {
+          thenCalendar(habitEvent(habit, clock));
+          close();
+        },
+      });
     }
     if (kind === 'step' && goal && place !== undefined) {
-      addStep.mutate({ goalId: goal.id, title: trimmed, atIndex: place }, { onSuccess: close });
+      addStep.mutate(
+        { goalId: goal.id, title: trimmed, atIndex: place },
+        {
+          onSuccess: () => {
+            thenCalendar(campEvent({ title: trimmed }, goal, clock));
+            close();
+          },
+        },
+      );
     }
     if (kind === 'goal') {
+      const first = firstStep.trim() || FALLBACK_FIRST_STEP;
       createGoal.mutate(
-        { title: trimmed, shared, firstStep: firstStep.trim() || FALLBACK_FIRST_STEP },
-        { onSuccess: (created) => showMountain(created.id) },
+        { title: trimmed, shared, firstStep: first },
+        {
+          onSuccess: (created) => {
+            thenCalendar(campEvent({ title: first }, created, clock));
+            showMountain(created.id);
+          },
+        },
       );
     }
   };
@@ -211,6 +246,9 @@ export default function AddScreen() {
       {/* A step is shared or private along with its goal. */}
       {kind !== 'step' ? (
         <ToggleRow label="Share with your partner" value={shared} onChange={setShared} />
+      ) : null}
+      {calendar.isAvailable ? (
+        <ToggleRow label="Add to calendar" value={addToCalendar} onChange={setAddToCalendar} />
       ) : null}
       {mutation.isError ? (
         <FormError message="That didn't save. Check your connection and try again." />

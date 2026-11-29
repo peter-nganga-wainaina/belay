@@ -13,10 +13,12 @@ type Props = {
   onToggle: () => void;
   /** Opens the item to edit it, from a tap anywhere beside the check circle. */
   onOpen?: () => void;
+  /** Opens the phone's calendar for it; left out where there's no calendar. */
+  onCalendar?: () => void;
 };
 
 /** A to-do, habit or step: check circle, title, meta line and a lock when private. */
-export function CheckRow({ title, meta, isDone, isPrivate, onToggle, onOpen }: Props) {
+export function CheckRow({ title, meta, isDone, isPrivate, onToggle, onOpen, onCalendar }: Props) {
   const palette = useTheme();
   const text = (
     <>
@@ -67,6 +69,16 @@ export function CheckRow({ title, meta, isDone, isPrivate, onToggle, onOpen }: P
           <Icon name="lock" color={palette.muted} size={16} />
         </View>
       ) : null}
+      {onCalendar ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Add ${title} to calendar`}
+          onPress={onCalendar}
+          style={styles.calendar}
+        >
+          <Icon name="calendar" color={palette.muted} size={20} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -89,5 +101,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: { flex: 1 },
+  calendar: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   doneTitle: { textDecorationLine: 'line-through' },
 });
