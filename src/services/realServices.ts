@@ -21,6 +21,7 @@ import { SupabaseProfileRepository } from '@/profile/SupabaseProfileRepository';
 import { SupabaseStreakService } from '@/streaks/SupabaseStreakService';
 import { SupabaseTasksRepository } from '@/tasks/SupabaseTasksRepository';
 import { SupabaseTogetherRepository } from '@/together/SupabaseTogetherRepository';
+import { SupabaseXpRepository } from '@/xp/SupabaseXpRepository';
 
 import { type AppServices } from './ServicesContext';
 
@@ -45,5 +46,6 @@ export function realServices(): AppServices {
     streaks: new SupabaseStreakService(supabase),
     tasks: new SupabaseTasksRepository(supabase),
     together: new SupabaseTogetherRepository(supabase),
+    xp: new SupabaseXpRepository(supabase),
   };
 }

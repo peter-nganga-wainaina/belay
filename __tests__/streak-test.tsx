@@ -1,6 +1,7 @@
 // Integration test: the streak pill, the flame strip and the streak sheet on Today, through
 // the real route tree with fakes for Auth, the profile and storage.
-import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 
 import { createSignedInFake } from '@/auth/testing/signedInFake';
 import { fakeServices } from '@/services/testing/fakeServices';
@@ -60,4 +61,27 @@ test('the pill opens a sheet explaining rest days', async () => {
 
   expect(await screen.findByRole('header', { name: '0 day streak' })).toBeOnTheScreen();
   expect(screen.getByText(/1 rest day left this week/)).toBeOnTheScreen();
+});
+
+test('the sheet shows the XP earned so far', async () => {
+  await openTodayWithHabit('Read');
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Read' }));
+  await screen.findByRole('button', { name: '1 day streak' });
+
+  await fireEvent.press(screen.getByRole('button', { name: '1 day streak' }));
+
+  expect(await screen.findByText('10 XP earned so far')).toBeOnTheScreen();
+});
+
+test('the XP is up to date each time the sheet opens', async () => {
+  await openTodayWithHabit('Read');
+  await fireEvent.press(screen.getByRole('button', { name: '0 day streak' }));
+  await screen.findByText('0 XP earned so far');
+  await act(() => router.back());
+  await fireEvent.press(await screen.findByRole('checkbox', { name: 'Read' }));
+  await screen.findByRole('button', { name: '1 day streak' });
+
+  await fireEvent.press(screen.getByRole('button', { name: '1 day streak' }));
+
+  expect(await screen.findByText('10 XP earned so far')).toBeOnTheScreen();
 });

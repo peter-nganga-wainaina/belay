@@ -22,6 +22,7 @@ import { type TasksRepository } from '@/tasks/Task';
 import { localDate } from '@/time/localDate';
 import { FakeTogetherStore } from '@/together/FakeTogetherRepository';
 import { type TogetherCard, type TogetherRepository } from '@/together/Together';
+import { FakeXpRepository } from '@/xp/FakeXpRepository';
 
 import { type AppServices } from '../ServicesContext';
 
@@ -179,6 +180,8 @@ export function fakeServices(
     streaks,
     tasks,
     together,
+    // Reads the signed-in user's things through the wrappers above, so it follows sign-ins.
+    xp: new FakeXpRepository({ habits, tasks, goals }),
   };
   return {
     services,

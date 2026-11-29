@@ -8,11 +8,14 @@ import { Screen } from '@/components/Screen';
 import { restDaysNote } from '@/streaks/streakViews';
 import { useStreak } from '@/streaks/useStreak';
 import { useTheme } from '@/theme/useTheme';
+import { useXp } from '@/xp/useXp';
 
 /** Opened from the streak pill: the streak, this week's flames and how rest days work. */
 export default function StreakSheet() {
   const palette = useTheme();
   const streak = useStreak();
+  // Not waited on: the sheet is useful without it, and it fills in when it arrives.
+  const xp = useXp();
 
   if (!streak.data) {
     return (
@@ -33,6 +36,7 @@ export default function StreakSheet() {
       </View>
       <FlameStrip days={streak.data.days} />
       <AppText muted>{restDaysNote(streak.data.restDaysLeft)}</AppText>
+      {xp.data !== undefined ? <AppText muted>{xp.data} XP earned so far</AppText> : null}
     </Screen>
   );
 }
