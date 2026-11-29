@@ -1,5 +1,11 @@
 // Stepping a 24-hour "HH:MM" time and habit lengths, for the add sheet's steppers.
 
+/** A local time of day, 'HH:MM' (24-hour), in the owner's time zone. */
+export type TimeOfDay = string;
+
+/** Whether `text` is a 24-hour 'HH:MM' time. */
+export const isTimeOfDay = (text: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(text);
+
 export type TimePart = 'hour' | 'minute';
 export type Step = 1 | -1;
 

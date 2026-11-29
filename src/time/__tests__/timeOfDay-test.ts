@@ -1,4 +1,4 @@
-import { lengthLabel, stepLength, stepTime } from '../timeOfDay';
+import { isTimeOfDay, lengthLabel, stepLength, stepTime } from '../timeOfDay';
 
 describe('stepTime', () => {
   test('moves the hour by one, wrapping around midnight', () => {
@@ -51,4 +51,14 @@ describe('stepLength', () => {
     expect(stepLength(450, 'hour', 1)).toBe(450);
     expect(stepLength(480, 'minute', 1)).toBe(480);
   });
+});
+
+describe('isTimeOfDay', () => {
+  test.each(['00:00', '07:05', '23:59'])('%s is a time', (text) =>
+    expect(isTimeOfDay(text)).toBe(true),
+  );
+
+  test.each(['24:00', '7:05', '12:60', '12:00:00', ''])('"%s" is not', (text) =>
+    expect(isTimeOfDay(text)).toBe(false),
+  );
 });

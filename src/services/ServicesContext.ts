@@ -4,6 +4,7 @@ import { type AuthService } from '@/auth/AuthService';
 import { type GoalsRepository } from '@/goals/Goal';
 import { type HabitsRepository } from '@/habits/Habit';
 import { type LiveUpdates } from '@/live/LiveUpdates';
+import { type NotificationSettingsRepository } from '@/notifications/NotificationSettings';
 import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type ProfileRepository } from '@/profile/Profile';
 import { type StreakService } from '@/streaks/Streak';
@@ -16,6 +17,7 @@ export type AppServices = {
   goals: GoalsRepository;
   habits: HabitsRepository;
   live: LiveUpdates;
+  notificationSettings: NotificationSettingsRepository;
   partnership: PartnershipRepository;
   profile: ProfileRepository;
   streaks: StreakService;

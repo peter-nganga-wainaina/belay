@@ -1,6 +1,4 @@
-import { lengthLabel, type Step } from '@/time/timeOfDay';
-
-import { type TimeOfDay } from './Habit';
+import { lengthLabel, type Step, type TimeOfDay } from '@/time/timeOfDay';
 
 export const DEFAULT_REMINDER_TIME: TimeOfDay = '19:00';
 

@@ -7,6 +7,7 @@ import { deviceTimeZone } from '@/auth/timeZone';
 import { AppText } from '@/components/AppText';
 import { ChoiceChips } from '@/components/ChoiceChips';
 import { FormError } from '@/components/FormScreen';
+import { NotificationSettingsSection } from '@/components/NotificationSettingsSection';
 import { PartnerSettings } from '@/components/PartnerSettings';
 import { PressButton } from '@/components/PressButton';
 import { Screen } from '@/components/Screen';
@@ -39,6 +40,7 @@ export default function SettingsScreen() {
       ) : profile.isPending ? (
         <ActivityIndicator accessibilityLabel="Loading" color={palette.accent} />
       ) : null}
+      <NotificationSettingsSection />
       <PartnerSettings />
       <SignOut />
     </Screen>

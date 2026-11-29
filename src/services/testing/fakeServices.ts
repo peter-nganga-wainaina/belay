@@ -4,6 +4,7 @@ import { type GoalsRepository } from '@/goals/Goal';
 import { FakeHabitStore } from '@/habits/FakeHabitsRepository';
 import { type HabitsRepository } from '@/habits/Habit';
 import { FakeLiveUpdates } from '@/live/FakeLiveUpdates';
+import { FakeNotificationSettingsRepository } from '@/notifications/FakeNotificationSettingsRepository';
 import { FakePartnershipStore } from '@/partnership/FakePartnershipRepository';
 import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type Profile } from '@/profile/Profile';
@@ -143,6 +144,7 @@ export function fakeServices(
     goals,
     habits,
     live,
+    notificationSettings: new FakeNotificationSettingsRepository(),
     partnership,
     profile: profileRepository,
     streaks,

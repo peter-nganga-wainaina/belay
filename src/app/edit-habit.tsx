@@ -4,7 +4,12 @@ import { ActivityIndicator } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { FormError } from '@/components/FormScreen';
-import { type HabitFieldValues, HabitFields, minutesFrom } from '@/components/HabitFields';
+import {
+  type HabitFieldValues,
+  HabitFields,
+  isReminderConfirmed,
+  minutesFrom,
+} from '@/components/HabitFields';
 import { PressButton } from '@/components/PressButton';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
@@ -12,6 +17,7 @@ import { ToggleRow } from '@/components/ToggleRow';
 import { type Habit } from '@/habits/Habit';
 import { lengthChoiceFor, timesPerWeekLabel } from '@/habits/habitChoices';
 import { useArchiveHabit, useHabitsForDay, useUpdateHabit } from '@/habits/useHabits';
+import { useReminderQuietHours } from '@/notifications/useNotificationSettings';
 import { useProfile } from '@/profile/useProfile';
 import { localDate } from '@/time/localDate';
 import { useTheme } from '@/theme/useTheme';
@@ -56,10 +62,16 @@ export default function EditHabitSheet() {
 function EditHabitForm({ habit }: { habit: Habit }) {
   const update = useUpdateHabit();
   const archive = useArchiveHabit();
+  const quietHours = useReminderQuietHours();
   const [title, setTitle] = useState(habit.title);
   const [fields, setFields] = useState<HabitFieldValues>(() => {
     const { choice, otherMinutes } = lengthChoiceFor(habit.minutes);
-    return { remindAt: habit.remindAt, lengthChoice: choice, otherMinutes };
+    return {
+      remindAt: habit.remindAt,
+      lengthChoice: choice,
+      otherMinutes,
+      remindInQuietHours: false,
+    };
   });
   const [shared, setShared] = useState(habit.shared);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -81,14 +93,14 @@ function EditHabitForm({ habit }: { habit: Habit }) {
           : `Repeats ${timesPerWeekLabel(habit.timesPerWeek)}.`}{' '}
         To change how often, delete it and add it again.
       </AppText>
-      <HabitFields values={fields} onChange={setFields} />
+      <HabitFields values={fields} onChange={setFields} quietHours={quietHours} />
       <ToggleRow label="Share with your partner" value={shared} onChange={setShared} />
       {update.isError || archive.isError ? (
         <FormError message="That didn't save. Check your connection and try again." />
       ) : null}
       <PressButton
         label="Save changes"
-        disabled={isBusy || changes.title.length === 0}
+        disabled={isBusy || changes.title.length === 0 || !isReminderConfirmed(fields, quietHours)}
         onPress={() => update.mutate({ habitId: habit.id, changes }, { onSuccess: close })}
       />
       <PressButton

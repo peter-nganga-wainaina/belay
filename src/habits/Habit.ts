@@ -1,9 +1,7 @@
 // The app's view of daily habits. Screens depend on HabitsRepository, never on Supabase.
 
 import { type LocalDate } from '@/time/localDate';
-
-/** A local time of day, 'HH:MM' (24-hour), in the owner's time zone. */
-export type TimeOfDay = string;
+import { type TimeOfDay } from '@/time/timeOfDay';
 
 export type Habit = {
   id: string;

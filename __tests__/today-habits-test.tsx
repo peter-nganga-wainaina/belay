@@ -29,6 +29,9 @@ async function addHabit(title: string, options: { time?: string; minutes?: strin
   await fireEvent.changeText(screen.getByLabelText('What is it?'), title);
   if (options.time) await setReminderTime(options.time);
   if (options.minutes) await fireEvent.press(screen.getByRole('radio', { name: options.minutes }));
+  // A time inside quiet hours (10pm to 7am by default) asks to be confirmed first.
+  const confirm = screen.queryByLabelText('Remind me anyway');
+  if (confirm) await fireEvent(confirm, 'valueChange', true);
   await fireEvent.press(screen.getByRole('button', { name: 'Add habit' }));
   await screen.findByRole('checkbox', { name: title });
 }

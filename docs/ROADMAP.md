@@ -125,7 +125,7 @@ for the rules, the browser for settings screens, a phone for the rest.
 | #    | Slice                                                                                                                                                     | Checked by                           | Status |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------ |
 | 4.1a | Notification settings in the database: reminders on or off, evening check-in time (default 8pm), quiet hours (default 10pm–7am), pgTAP                    | pgTAP                                | ✅     |
-| 4.1b | Settings: a Notifications section for those three; the habit form asks to confirm a reminder inside quiet hours                                           | Browser                              | ⬜     |
+| 4.1b | Settings: a Notifications section for those three; the habit form asks to confirm a reminder inside quiet hours                                           | Browser                              | ✅     |
 | 4.2a | The reminder plan, as plain logic: each habit at its `remind_at`, and the evening check-in only while habits are open, in the owner's time zone           | Unit tests                           | ⬜     |
 | 4.2b | Scheduling on the phone: ask permission, schedule the plan behind a thin wrapper, redo it when habits, ticks or settings change                           | Phone (Expo Go)                      | ⬜     |
 | 4.3a | Push tokens: the phone registers its Expo push token after sign-in (own rows only, RLS), and removes it on sign-out                                       | pgTAP, unit tests, phone             | ⬜     |

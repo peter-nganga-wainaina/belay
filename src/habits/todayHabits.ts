@@ -1,7 +1,7 @@
 import { type LocalDate, weekStart } from '@/time/localDate';
-import { lengthLabel } from '@/time/timeOfDay';
+import { lengthLabel, type TimeOfDay } from '@/time/timeOfDay';
 
-import { type Habit, type HabitLog, type TimeOfDay } from './Habit';
+import { type Habit, type HabitLog } from './Habit';
 
 export type HabitForDay = Habit & { isDone: boolean };
 

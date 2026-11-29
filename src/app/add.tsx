@@ -6,7 +6,12 @@ import { AppText } from '@/components/AppText';
 import { ChoiceChips } from '@/components/ChoiceChips';
 import { DueDatePicker } from '@/components/DueDatePicker';
 import { FormError } from '@/components/FormScreen';
-import { type HabitFieldValues, HabitFields, minutesFrom } from '@/components/HabitFields';
+import {
+  type HabitFieldValues,
+  HabitFields,
+  isReminderConfirmed,
+  minutesFrom,
+} from '@/components/HabitFields';
 import {
   EVERY_DAY,
   type HowOften,
@@ -22,6 +27,7 @@ import { openGoals, placementChoices } from '@/goals/goalViews';
 import { useAddGoalStep, useCreateGoal, useGoals } from '@/goals/useGoals';
 import { DEFAULT_OTHER_MINUTES, DEFAULT_REMINDER_TIME } from '@/habits/habitChoices';
 import { useAddHabit } from '@/habits/useHabits';
+import { useReminderQuietHours } from '@/notifications/useNotificationSettings';
 import { useProfile } from '@/profile/useProfile';
 import { type LocalDate } from '@/tasks/Task';
 import { useAddTask } from '@/tasks/useTasks';
@@ -65,6 +71,7 @@ export default function AddScreen() {
   const addHabit = useAddHabit();
   const addStep = useAddGoalStep();
   const createGoal = useCreateGoal();
+  const quietHours = useReminderQuietHours();
   const [kind, setKind] = useState<Kind>(isKind(params.kind) ? params.kind : 'task');
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState<LocalDate | null>(null);
@@ -72,6 +79,7 @@ export default function AddScreen() {
     remindAt: DEFAULT_REMINDER_TIME,
     lengthChoice: null,
     otherMinutes: DEFAULT_OTHER_MINUTES,
+    remindInQuietHours: false,
   });
   const [howOften, setHowOften] = useState<HowOften>(EVERY_DAY);
   const [chosenGoalId, setChosenGoalId] = useState<string | null>(params.goal ?? null);
@@ -137,6 +145,7 @@ export default function AddScreen() {
     }
   };
   const canAdd = kind !== 'step' || goal !== undefined;
+  const isConfirmed = kind !== 'habit' || isReminderConfirmed(habitFields, quietHours);
 
   return (
     <Screen title="Add something">
@@ -159,7 +168,7 @@ export default function AddScreen() {
       {kind === 'habit' ? (
         <>
           <HowOftenField value={howOften} onChange={setHowOften} />
-          <HabitFields values={habitFields} onChange={setHabitFields} />
+          <HabitFields values={habitFields} onChange={setHabitFields} quietHours={quietHours} />
         </>
       ) : null}
       {kind === 'step' && goals.isError ? (
@@ -210,7 +219,7 @@ export default function AddScreen() {
         <PressButton
           label={BUTTON_LABELS[kind]}
           onPress={add}
-          disabled={mutation.isPending || title.trim().length === 0}
+          disabled={mutation.isPending || title.trim().length === 0 || !isConfirmed}
         />
       ) : null}
     </Screen>
