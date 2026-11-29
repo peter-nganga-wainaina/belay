@@ -1,5 +1,6 @@
 import { type FakeAuthService } from '@/auth/FakeAuthService';
 import { FakePhoneCalendar } from '@/calendar/FakePhoneCalendar';
+import { FakeHaptics } from '@/celebrations/FakeHaptics';
 import { FakeGoalStore } from '@/goals/FakeGoalsRepository';
 import { type GoalsRepository } from '@/goals/Goal';
 import { FakeHabitStore } from '@/habits/FakeHabitsRepository';
@@ -148,6 +149,7 @@ export function fakeServices(
   };
   const live = new FakeLiveUpdates();
   const calendar = new FakePhoneCalendar();
+  const haptics = new FakeHaptics();
   const reminders = new FakeLocalReminders();
   const notificationTaps = new FakeNotificationTaps();
   const pushTokenStore = new FakePushTokenStore();
@@ -165,6 +167,7 @@ export function fakeServices(
     calendar,
     goals,
     habits,
+    haptics,
     live,
     notificationSettings: new FakeNotificationSettingsRepository(),
     notificationTaps,
@@ -189,5 +192,6 @@ export function fakeServices(
     pushTokenStore,
     notificationTaps,
     calendar,
+    haptics,
   };
 }

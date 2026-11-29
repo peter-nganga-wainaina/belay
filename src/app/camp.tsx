@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { campEvent } from '@/calendar/calendarEvents';
 import { useAddToCalendar } from '@/calendar/useAddToCalendar';
+import { useCelebrate } from '@/celebrations/Celebration';
 import { AppText } from '@/components/AppText';
 import { FormError } from '@/components/FormScreen';
 import { PressButton } from '@/components/PressButton';
@@ -28,6 +29,7 @@ export default function CampSheet() {
   const remove = useRemoveGoalStep();
   const rename = useRenameGoalStep();
   const calendar = useAddToCalendar();
+  const celebrate = useCelebrate();
   const timeZone = useProfile().data?.timeZone;
   // The new name while renaming; null when the rename field is closed.
   const [newName, setNewName] = useState<string | null>(null);
@@ -59,7 +61,15 @@ export default function CampSheet() {
           label="I did it"
           variant="flame"
           disabled={isBusy}
-          onPress={() => complete.mutate(step.id, { onSuccess: close })}
+          onPress={() =>
+            complete.mutate(step.id, {
+              // The sheet sits above the celebration, so it plays once the sheet has gone.
+              onSuccess: () => {
+                close();
+                celebrate();
+              },
+            })
+          }
         />
       ) : null}
       {index > current && previous ? (

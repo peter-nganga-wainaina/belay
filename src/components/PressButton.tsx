@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { type GestureResponderEvent, Pressable, StyleSheet } from 'react-native';
 
 import { type Palette } from '@/theme/palette';
 import { useTheme } from '@/theme/useTheme';
@@ -9,7 +9,7 @@ type Variant = 'maroon' | 'flame' | 'ghost' | 'white';
 
 type Props = {
   label: string;
-  onPress: () => void;
+  onPress: (event: GestureResponderEvent) => void;
   variant?: Variant;
   disabled?: boolean;
 };

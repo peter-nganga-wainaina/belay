@@ -13,6 +13,7 @@ import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { CelebrationProvider } from '@/celebrations/Celebration';
 import { createQueryClient, refetchWhenAppReturns } from '@/lib/queryClient';
 import { realServices } from '@/services/realServices';
 import { ServicesContext } from '@/services/ServicesContext';
@@ -30,7 +31,9 @@ export default function RootLayout() {
     <ServicesContext.Provider value={services}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider service={services.auth}>
-          <RootStack />
+          <CelebrationProvider>
+            <RootStack />
+          </CelebrationProvider>
         </AuthProvider>
       </QueryClientProvider>
     </ServicesContext.Provider>

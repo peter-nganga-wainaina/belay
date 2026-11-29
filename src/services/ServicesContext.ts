@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 
 import { type AuthService } from '@/auth/AuthService';
 import { type PhoneCalendar } from '@/calendar/PhoneCalendar';
+import { type Haptics } from '@/celebrations/Haptics';
 import { type GoalsRepository } from '@/goals/Goal';
 import { type HabitsRepository } from '@/habits/Habit';
 import { type LiveUpdates } from '@/live/LiveUpdates';
@@ -21,6 +22,7 @@ export type AppServices = {
   calendar: PhoneCalendar;
   goals: GoalsRepository;
   habits: HabitsRepository;
+  haptics: Haptics;
   live: LiveUpdates;
   notificationSettings: NotificationSettingsRepository;
   notificationTaps: NotificationTaps;

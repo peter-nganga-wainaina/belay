@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { pointOf, type ScreenPoint } from '@/celebrations/Celebration';
 import { UP_NEXT_KIND_LABELS, type UpNextItem } from '@/today/upNext';
 import { useTheme } from '@/theme/useTheme';
 
@@ -11,7 +12,8 @@ type Props = {
   item: UpNextItem;
   laterCount: number;
   isBusy: boolean;
-  onDone: () => void;
+  /** Given where Done was tapped, for the celebration. */
+  onDone: (at?: ScreenPoint) => void;
   onNotNow: () => void;
   /** Left out where there's no calendar to open. */
   onCalendar?: () => void;
@@ -43,7 +45,12 @@ export function UpNextCard({ item, laterCount, isBusy, onDone, onNotNow, onCalen
       </AppText>
       <View style={styles.buttons}>
         <View style={styles.button}>
-          <PressButton label="Done" variant="white" disabled={isBusy} onPress={onDone} />
+          <PressButton
+            label="Done"
+            variant="white"
+            disabled={isBusy}
+            onPress={(event) => onDone(pointOf(event))}
+          />
         </View>
         {onCalendar ? (
           <Pressable

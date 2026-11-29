@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { pointOf, type ScreenPoint } from '@/celebrations/Celebration';
 import { useTheme } from '@/theme/useTheme';
 
 import { AppText } from './AppText';
@@ -10,7 +11,8 @@ type Props = {
   meta?: string | null;
   isDone: boolean;
   isPrivate: boolean;
-  onToggle: () => void;
+  /** Given where the check was tapped, for the celebration. */
+  onToggle: (at?: ScreenPoint) => void;
   /** Opens the item to edit it, from a tap anywhere beside the check circle. */
   onOpen?: () => void;
   /** Opens the phone's calendar for it; left out where there's no calendar. */
@@ -42,7 +44,7 @@ export function CheckRow({ title, meta, isDone, isPrivate, onToggle, onOpen, onC
         accessibilityLabel={title}
         accessibilityState={{ checked: isDone }}
         hitSlop={8}
-        onPress={onToggle}
+        onPress={(event) => onToggle(pointOf(event))}
         style={[
           styles.check,
           isDone
