@@ -2,7 +2,7 @@
 -- phones; habit ticks don't (they wait in the feed). Nothing is pushed during the partner's quiet
 -- hours. Each push goes to the Expo Push API through pg_net when the activity is saved.
 begin;
-select plan(16);
+select plan(17);
 
 create temp table test_users (handle text primary key, id uuid not null default gen_random_uuid());
 insert into test_users (handle) values ('alex'), ('sam'), ('casey');
@@ -173,6 +173,12 @@ select is_empty(
 select ok(
   not has_function_privilege('authenticated', 'private.activity_pushes(uuid)', 'execute'),
   'signed-in users cannot read anyone''s pushes'
+);
+
+select is(
+  (select extnamespace::regnamespace::text from pg_extension where extname = 'pg_net'),
+  'extensions',
+  'pg_net lives in the extensions schema, out of the API''s public schema'
 );
 
 select * from finish();
