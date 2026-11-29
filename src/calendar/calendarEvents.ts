@@ -2,7 +2,7 @@
 // times are tested without a phone; all of them follow the owner's time zone.
 
 import { type Habit } from '@/habits/Habit';
-import { addDays, instantAt, type LocalDate, localDate, localTime } from '@/time/localDate';
+import { addDays, instantAt, type LocalDate, localDate } from '@/time/localDate';
 
 export type CalendarEvent = {
   title: string;
@@ -16,8 +16,11 @@ export type CalendarEvent = {
 
 export type EventClock = { now: Date; timeZone: string };
 
+// The prototype's times: a to-do at noon, a camp in the evening with a little longer.
 const DEFAULT_MINUTES = 30;
-const TASK_TIME = '09:00';
+const TASK_TIME = '12:00';
+const CAMP_TIME = '18:00';
+const CAMP_MINUTES = 45;
 const NOTE = 'Added from Belay';
 const MINUTE_MS = 60_000;
 
@@ -35,23 +38,12 @@ function event(title: string, { start, minutes }: Slot, timeZone: string, extra 
   } satisfies CalendarEvent;
 }
 
-/** The first :00 or :30 on the owner's clock strictly after now. */
-function nextHalfHour({ now, timeZone }: EventClock): Date {
-  const [hours, minutes] = localTime(now, timeZone).split(':').map(Number);
-  const next = (Math.floor((hours * 60 + minutes) / 30) + 1) * 30;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  // Past 23:30 this is '24:00', which instantAt reads as midnight starting tomorrow.
-  return instantAt(
-    localDate(now, timeZone),
-    `${pad(Math.floor(next / 60))}:${pad(next % 60)}`,
-    timeZone,
-  );
-}
-
-/** `time` on `day`, or the next half hour if that has already passed. */
-function atOrNext(day: LocalDate, time: string, clock: EventClock): Date {
-  const wanted = instantAt(day, time, clock.timeZone);
-  return wanted > clock.now ? wanted : nextHalfHour(clock);
+/** `time` on `day` (today if `day` has passed), or the day after once that moment has gone. */
+function nextAt(time: string, clock: EventClock, day?: LocalDate): Date {
+  const today = localDate(clock.now, clock.timeZone);
+  const first = day && day > today ? day : today;
+  const wanted = instantAt(first, time, clock.timeZone);
+  return wanted > clock.now ? wanted : instantAt(addDays(first, 1), time, clock.timeZone);
 }
 
 /** A daily habit repeats each day at its reminder time; one for some days a week doesn't. */
@@ -59,26 +51,22 @@ export function habitEvent(
   habit: Pick<Habit, 'title' | 'minutes' | 'remindAt' | 'timesPerWeek'>,
   clock: EventClock,
 ): CalendarEvent {
-  const today = localDate(clock.now, clock.timeZone);
-  const todayAt = instantAt(today, habit.remindAt, clock.timeZone);
-  const start =
-    todayAt > clock.now ? todayAt : instantAt(addDays(today, 1), habit.remindAt, clock.timeZone);
+  const start = nextAt(habit.remindAt, clock);
   return event(habit.title, { start, minutes: habit.minutes ?? DEFAULT_MINUTES }, clock.timeZone, {
     repeatsDaily: habit.timesPerWeek === null,
   });
 }
 
-/** A to-do at 9am on its due date, or the next half hour when there's none or it has passed. */
+/** A to-do at noon on its due date, or the next noon when there's none or it has passed. */
 export function taskEvent(
   task: { title: string; dueDate: LocalDate | null },
   clock: EventClock,
 ): CalendarEvent {
-  // An overdue date has passed too, so it lands on the next half hour as well.
-  const start = task.dueDate ? atOrNext(task.dueDate, TASK_TIME, clock) : nextHalfHour(clock);
+  const start = nextAt(TASK_TIME, clock, task.dueDate ?? undefined);
   return event(task.title, { start, minutes: DEFAULT_MINUTES }, clock.timeZone);
 }
 
-/** Time blocked for a camp: the next half hour. */
+/** Time blocked for a camp: the next 6pm. */
 export function campEvent(
   step: { title: string },
   goal: { title: string },
@@ -86,10 +74,8 @@ export function campEvent(
 ): CalendarEvent {
   return event(
     step.title,
-    { start: nextHalfHour(clock), minutes: DEFAULT_MINUTES },
+    { start: nextAt(CAMP_TIME, clock), minutes: CAMP_MINUTES },
     clock.timeZone,
-    {
-      notes: `A camp on “${goal.title}”. ${NOTE}`,
-    },
+    { notes: `A camp on “${goal.title}”. ${NOTE}` },
   );
 }

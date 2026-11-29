@@ -37,12 +37,6 @@ export function localDate(instant: Date, timeZone: string): LocalDate {
   return `${year}-${pad(month)}-${pad(day)}`;
 }
 
-/** The wall-clock time of `instant` in `timeZone`, as 'HH:MM'. */
-export function localTime(instant: Date, timeZone: string): string {
-  const { hour, minute } = wallClock(instant, timeZone);
-  return `${pad(hour)}:${pad(minute)}`;
-}
-
 /** Milliseconds the zone's clock is ahead of UTC at `instant`. */
 function utcOffsetMs(instant: Date, timeZone: string): number {
   const { year, month, day, hour, minute, second } = wallClock(instant, timeZone);

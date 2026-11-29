@@ -1,12 +1,4 @@
-import {
-  addDays,
-  instantAt,
-  localDate,
-  localTime,
-  longDate,
-  startOfLocalDay,
-  weekStart,
-} from '../localDate';
+import { addDays, instantAt, localDate, longDate, startOfLocalDay, weekStart } from '../localDate';
 
 describe('localDate', () => {
   const instant = new Date('2026-03-10T22:30:00Z');
@@ -98,14 +90,5 @@ describe('instantAt', () => {
     expect(instantAt('2026-03-29', '01:30', 'Europe/London')).toEqual(
       new Date('2026-03-29T01:30:00Z'),
     );
-  });
-});
-
-describe('localTime', () => {
-  test("is the wall-clock 'HH:MM' in the given time zone", () => {
-    const instant = new Date('2026-07-01T23:05:00Z');
-
-    expect(localTime(instant, 'Asia/Tokyo')).toBe('08:05');
-    expect(localTime(instant, 'UTC')).toBe('23:05');
   });
 });
