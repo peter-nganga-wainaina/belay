@@ -1,8 +1,13 @@
-import { StyleSheet, Switch, View } from 'react-native';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { useTheme } from '@/theme/useTheme';
 
 import { AppText } from './AppText';
+
+// react-native-web colours the thumb with its own activeThumbColor while on (teal by default),
+// ignoring thumbColor, so it's passed there too. Not in React Native's types.
+const webOnThumb = (color: string) =>
+  Platform.OS === 'web' ? ({ activeThumbColor: color } as object) : {};
 
 type Props = { label: string; value: boolean; onChange: (value: boolean) => void };
 
@@ -20,6 +25,7 @@ export function ToggleRow({ label, value, onChange }: Props) {
         trackColor={{ true: palette.accent, false: palette.off }}
         // Without this the thumb takes each platform's default colour.
         thumbColor={palette.onBrand}
+        {...webOnThumb(palette.onBrand)}
       />
     </View>
   );
