@@ -133,6 +133,8 @@ for the rules, the browser for settings screens, a phone for the rest.
 | 4.3c | Tapping a notification opens its screen (Together for pushes, Today for reminders); tokens Expo reports as gone are removed before the next push            | pgTAP, unit tests, phone                       | 🔨     |
 | 4.4  | Two phones end to end: a nudge reaches the partner's phone (needs the push credentials below)                                                               | Two phones                                     | ⬜     |
 
+Hosted: Milestone 4's migrations are on the hosted project (pushed 2026-11-28).
+
 Agreed (owner, 2026-11-28):
 
 1. **Partner progress pushes:** finished camps, summits and shared to-dos send a push; habit ticks
