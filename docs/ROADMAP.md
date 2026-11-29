@@ -122,16 +122,16 @@ Local reminders on the phone, and pushes from the server for nudges, cheers and 
 progress. Notifications don't run in a browser, so each slice says how it is checked: unit tests
 for the rules, the browser for settings screens, a phone for the rest.
 
-| #    | Slice                                                                                                                                                     | Checked by                           | Status |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------ |
-| 4.1a | Notification settings in the database: reminders on or off, evening check-in time (default 8pm), quiet hours (default 10pm–7am), pgTAP                    | pgTAP                                | ✅     |
-| 4.1b | Settings: a Notifications section for those three; the habit form asks to confirm a reminder inside quiet hours                                           | Browser                              | ✅     |
-| 4.2a | The reminder plan, as plain logic: each habit at its `remind_at`, and the evening check-in only while habits are open, in the owner's time zone           | Unit tests                           | ✅     |
-| 4.2b | Scheduling on the phone: ask permission, schedule the plan behind a thin wrapper, redo it when habits, ticks or settings change                           | Phone (Expo Go)                      | 🔨     |
-| 4.3a | Push tokens: the phone registers its Expo push token after sign-in (own rows only, RLS), and removes it on sign-out                                       | pgTAP, unit tests, phone             | 🔨     |
-| 4.3b | Edge Function: new activity (nudge, cheer, partner progress) sends a push to the partner's phones through the Expo Push API, respecting their quiet hours | Deno tests with a fake Expo endpoint | ⬜     |
-| 4.3c | Tapping a push opens the right screen; tokens Expo reports as gone are removed                                                                            | Unit tests, phone                    | ⬜     |
-| 4.4  | Two phones end to end: a nudge reaches the partner's phone (needs the push credentials below)                                                             | Two phones                           | ⬜     |
+| #    | Slice                                                                                                                                                       | Checked by                                     | Status |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------ |
+| 4.1a | Notification settings in the database: reminders on or off, evening check-in time (default 8pm), quiet hours (default 10pm–7am), pgTAP                      | pgTAP                                          | ✅     |
+| 4.1b | Settings: a Notifications section for those three; the habit form asks to confirm a reminder inside quiet hours                                             | Browser                                        | ✅     |
+| 4.2a | The reminder plan, as plain logic: each habit at its `remind_at`, and the evening check-in only while habits are open, in the owner's time zone             | Unit tests                                     | ✅     |
+| 4.2b | Scheduling on the phone: ask permission, schedule the plan behind a thin wrapper, redo it when habits, ticks or settings change                             | Phone (Expo Go)                                | 🔨     |
+| 4.3a | Push tokens: the phone registers its Expo push token after sign-in (own rows only, RLS), and removes it on sign-out                                         | pgTAP, unit tests, phone                       | 🔨     |
+| 4.3b | Pushes: new activity (nudge, cheer, camp, summit, shared to-do) is posted by the database to the Expo Push API (pg_net), skipping the partner's quiet hours | pgTAP; one real post to Expo with a fake token | ✅     |
+| 4.3c | Tapping a push opens the right screen; tokens Expo reports as gone are removed                                                                              | Unit tests, phone                              | ⬜     |
+| 4.4  | Two phones end to end: a nudge reaches the partner's phone (needs the push credentials below)                                                               | Two phones                                     | ⬜     |
 
 Agreed (owner, 2026-11-28):
 
