@@ -11,7 +11,6 @@ import {
   useState,
 } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
   type GestureResponderEvent,
   Platform,
@@ -23,6 +22,9 @@ import {
 import { AppText } from '@/components/AppText';
 import { useServices } from '@/services/ServicesContext';
 import { useTheme } from '@/theme/useTheme';
+
+import { Confetti, CONFETTI_MS } from './Confetti';
+import { useReduceMotion } from './useReduceMotion';
 
 export type ScreenPoint = { x: number; y: number };
 
@@ -82,51 +84,9 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function useReduceMotion(): boolean {
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => {
-    let isMounted = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((isOn) => isMounted && setReduceMotion(isOn))
-      .catch((error) => console.warn('Could not read the reduce motion setting', error));
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => {
-      isMounted = false;
-      subscription.remove();
-    };
-  }, []);
-  return reduceMotion;
-}
-
-// The prototype's timings: the XP rises 60pt over 0.9s; confetti falls for about a second.
-const DURATION_MS = 950;
+// The prototype's timings: the XP rises 60pt as the confetti falls.
 const RISE = 60;
 const XP_WIDTH = 100;
-// The prototype's confetti: brand flame, maroon and cocoa, with a gold and a rose.
-const CONFETTI_COLORS = ['#ff8a1f', '#7d1d3a', '#ffc23d', '#c0486b', '#7a4b33'];
-const PIECES = 40;
-// Sampled along each piece's arc, as Animated can only interpolate between fixed points.
-const STEPS = [0, 0.25, 0.5, 0.75, 1];
-
-type Piece = { color: string; size: number; xs: number[]; ys: number[]; turns: number };
-
-function randomPieces(): Piece[] {
-  return Array.from({ length: PIECES }, (_, i) => {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = 90 + Math.random() * 150;
-    const vx = Math.cos(angle) * speed;
-    const vy = Math.sin(angle) * speed - 140;
-    return {
-      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length]!,
-      size: 5 + Math.random() * 5,
-      // Thrown out and up, then pulled down.
-      xs: STEPS.map((t) => vx * t),
-      ys: STEPS.map((t) => vy * t + 420 * t * t),
-      turns: 1 + Math.random() * 2,
-    };
-  });
-}
-
 function BurstView({
   burst,
   withConfetti,
@@ -143,12 +103,11 @@ function BurstView({
   // Nudged in from the screen's edges, so a tap near one doesn't cut the label off.
   const labelCentre = Math.min(Math.max(origin.x, XP_WIDTH / 2), window.width - XP_WIDTH / 2);
   const [progress] = useState(() => new Animated.Value(0));
-  const [pieces] = useState(randomPieces);
 
   useEffect(() => {
     const animation = Animated.timing(progress, {
       toValue: 1,
-      duration: DURATION_MS,
+      duration: CONFETTI_MS,
       // The web has no native driver; there it runs in JavaScript.
       useNativeDriver: Platform.OS !== 'web',
     });
@@ -158,47 +117,7 @@ function BurstView({
 
   return (
     <View style={[styles.origin, { left: origin.x, top: origin.y }]}>
-      {withConfetti ? (
-        <View testID="confetti">
-          {pieces.map((piece, i) => (
-            <Animated.View
-              key={i}
-              style={[
-                styles.piece,
-                {
-                  width: piece.size * 2,
-                  height: piece.size,
-                  backgroundColor: piece.color,
-                  opacity: progress.interpolate({
-                    inputRange: [0, 0.6, 1],
-                    outputRange: [1, 1, 0],
-                  }),
-                  transform: [
-                    {
-                      translateX: progress.interpolate({
-                        inputRange: STEPS,
-                        outputRange: piece.xs,
-                      }),
-                    },
-                    {
-                      translateY: progress.interpolate({
-                        inputRange: STEPS,
-                        outputRange: piece.ys,
-                      }),
-                    },
-                    {
-                      rotate: progress.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: ['0deg', `${piece.turns * 360}deg`],
-                      }),
-                    },
-                  ],
-                },
-              ]}
-            />
-          ))}
-        </View>
-      ) : null}
+      {withConfetti ? <Confetti progress={progress} /> : null}
       <Animated.View
         style={[
           styles.xp,
@@ -222,7 +141,6 @@ function BurstView({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   origin: { position: 'absolute', width: 0, height: 0 },
-  piece: { position: 'absolute', borderRadius: 1 },
   // Centred over the tap, a little above the finger.
   xp: { position: 'absolute', width: XP_WIDTH, top: -40, alignItems: 'center' },
 });

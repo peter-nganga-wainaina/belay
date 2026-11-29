@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 
 import { createSignedInFake } from '@/auth/testing/signedInFake';
+import { continuePastStreakScreen } from '@/celebrations/testing/continuePastStreakScreen';
 import { fakeServices } from '@/services/testing/fakeServices';
 
 const APP_DIR = './src/app';
@@ -40,6 +41,7 @@ test('finishing every habit today adds a day to the streak', async () => {
   await openTodayWithHabit('Read');
 
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Read' }));
+  await continuePastStreakScreen();
 
   expect(await screen.findByRole('button', { name: '1 day streak' })).toBeOnTheScreen();
 });
@@ -50,6 +52,7 @@ test('the flame strip ends with today, lit once every habit is done', async () =
   expect(within(strip).getByLabelText('Today: not done yet')).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Read' }));
+  await continuePastStreakScreen();
 
   expect(await within(strip).findByLabelText('Today: all habits done')).toBeOnTheScreen();
 });
@@ -66,6 +69,7 @@ test('the pill opens a sheet explaining rest days', async () => {
 test('the sheet shows the XP earned so far', async () => {
   await openTodayWithHabit('Read');
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Read' }));
+  await continuePastStreakScreen();
   await screen.findByRole('button', { name: '1 day streak' });
 
   await fireEvent.press(screen.getByRole('button', { name: '1 day streak' }));
@@ -79,6 +83,7 @@ test('the XP is up to date each time the sheet opens', async () => {
   await screen.findByText('0 XP earned so far');
   await act(() => router.back());
   await fireEvent.press(await screen.findByRole('checkbox', { name: 'Read' }));
+  await continuePastStreakScreen();
   await screen.findByRole('button', { name: '1 day streak' });
 
   await fireEvent.press(screen.getByRole('button', { name: '1 day streak' }));

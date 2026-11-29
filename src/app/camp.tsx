@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { campEvent } from '@/calendar/calendarEvents';
 import { useAddToCalendar } from '@/calendar/useAddToCalendar';
 import { useCelebrate } from '@/celebrations/Celebration';
+import { finishesTheGoal } from '@/celebrations/milestones';
 import { AppText } from '@/components/AppText';
 import { FormError } from '@/components/FormScreen';
 import { PressButton } from '@/components/PressButton';
@@ -61,15 +62,20 @@ export default function CampSheet() {
           label="I did it"
           variant="flame"
           disabled={isBusy}
-          onPress={() =>
+          onPress={() => {
+            const isSummit = finishesTheGoal(goal, step.id);
             complete.mutate(step.id, {
-              // The sheet sits above the celebration, so it plays once the sheet has gone.
               onSuccess: () => {
+                if (isSummit) {
+                  router.replace({ pathname: '/summit', params: { goalId: goal.id } });
+                  return;
+                }
+                // The sheet sits above the celebration, so it plays once the sheet has gone.
                 close();
                 celebrate();
               },
-            })
-          }
+            });
+          }}
         />
       ) : null}
       {index > current && previous ? (

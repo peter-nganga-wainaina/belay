@@ -3,6 +3,7 @@
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 
 import { createSignedInFake } from '@/auth/testing/signedInFake';
+import { continuePastStreakScreen } from '@/celebrations/testing/continuePastStreakScreen';
 import { fakeServices } from '@/services/testing/fakeServices';
 import { localDate } from '@/time/localDate';
 
@@ -86,6 +87,7 @@ test('"Done" on a habit marks it done today and moves on', async () => {
   await expectUpNext('Stretch');
 
   await fireEvent.press(within(card()).getByRole('button', { name: 'Done' }));
+  await continuePastStreakScreen();
 
   await expectUpNext('Call the bank');
   expect(screen.getByRole('checkbox', { name: 'Stretch' })).toBeChecked();

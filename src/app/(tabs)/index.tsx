@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { campEvent, type CalendarEvent, habitEvent, taskEvent } from '@/calendar/calendarEvents';
 import { useAddToCalendar } from '@/calendar/useAddToCalendar';
 import { type ScreenPoint, useCelebrate } from '@/celebrations/Celebration';
+import { finishesTheDay, finishesTheGoal } from '@/celebrations/milestones';
 import { AppText } from '@/components/AppText';
 import { CheckRow } from '@/components/CheckRow';
 import { FlameStrip } from '@/components/FlameStrip';
@@ -23,7 +24,7 @@ import { useProfile } from '@/profile/useProfile';
 import { dueLabel, tasksForToday } from '@/tasks/todayTasks';
 import { useStreak } from '@/streaks/useStreak';
 import { useSetTaskDone, useTodayTasks } from '@/tasks/useTasks';
-import { localDate, longDate } from '@/time/localDate';
+import { type LocalDate, localDate, longDate } from '@/time/localDate';
 import { pickUpNext, type UpNextItem, upNextQueue } from '@/today/upNext';
 import { useTheme } from '@/theme/useTheme';
 
@@ -44,6 +45,8 @@ export default function TodayScreen() {
   const celebrate = useCelebrate();
   // How many times "Not now" was pressed. Not saved: skipping carries no penalty.
   const [skips, setSkips] = useState(0);
+  // The day the streak screen last showed, so unticking and ticking again doesn't repeat it.
+  const [dayCelebrated, setDayCelebrated] = useState<LocalDate | null>(null);
   const queries = [profile, tasks, habits, goals];
 
   if (queries.some((query) => query.isError)) {
@@ -82,13 +85,43 @@ export default function TodayScreen() {
     }),
     skips,
   );
-  const finish = (item: UpNextItem, at?: ScreenPoint) => {
-    celebrate(at);
-    if (item.kind === 'habit' || item.kind === 'weeklyHabit') {
-      setHabitDone.mutate({ habitId: item.id, day: today, isDone: true });
+  /** Ticks or unticks a habit today; the last daily one opens the streak screen. */
+  const setHabit = (habitId: string, isDone: boolean, at?: ScreenPoint) => {
+    if (!isDone) {
+      setHabitDone.mutate({ habitId, day: today, isDone });
+      return;
     }
-    if (item.kind === 'step') completeStep.mutate(item.id);
-    if (item.kind === 'task') setTaskDone.mutate({ taskId: item.id, isDone: true });
+    celebrate(at);
+    const isDaysLast = finishesTheDay(everyDay.habits, habitId) && dayCelebrated !== today;
+    setHabitDone.mutate(
+      { habitId, day: today, isDone },
+      {
+        onSuccess: () => {
+          if (!isDaysLast) return;
+          setDayCelebrated(today);
+          router.push('/day-done');
+        },
+      },
+    );
+  };
+  /** Finishes a camp; the last one on its goal opens the summit screen. */
+  const finishStep = (stepId: string, at?: ScreenPoint) => {
+    celebrate(at);
+    const goal = goals.data.find((candidate) => candidate.steps.some((step) => step.id === stepId));
+    const isSummit = goal !== undefined && finishesTheGoal(goal, stepId);
+    completeStep.mutate(stepId, {
+      onSuccess: () => {
+        if (isSummit) router.push({ pathname: '/summit', params: { goalId: goal.id } });
+      },
+    });
+  };
+  const finish = (item: UpNextItem, at?: ScreenPoint) => {
+    if (item.kind === 'habit' || item.kind === 'weeklyHabit') setHabit(item.id, true, at);
+    if (item.kind === 'step') finishStep(item.id, at);
+    if (item.kind === 'task') {
+      celebrate(at);
+      setTaskDone.mutate({ taskId: item.id, isDone: true });
+    }
   };
   const clock = { now, timeZone };
   const habitById = new Map(habits.data.habits.map((habit) => [habit.id, habit]));
@@ -175,10 +208,7 @@ export default function TodayScreen() {
               meta={habitMeta(habit)}
               isDone={habit.isDone}
               isPrivate={!habit.shared}
-              onToggle={(at) => {
-                if (!habit.isDone) celebrate(at);
-                setHabitDone.mutate({ habitId: habit.id, day: today, isDone: !habit.isDone });
-              }}
+              onToggle={(at) => setHabit(habit.id, !habit.isDone, at)}
               onOpen={() => router.push({ pathname: '/edit-habit', params: { id: habit.id } })}
               onCalendar={openCalendar(habitEvent(habit, clock))}
             />
@@ -197,10 +227,7 @@ export default function TodayScreen() {
               meta={weeklyMeta(habit)}
               isDone={habit.isDone}
               isPrivate={!habit.shared}
-              onToggle={(at) => {
-                if (!habit.isDone) celebrate(at);
-                setHabitDone.mutate({ habitId: habit.id, day: today, isDone: !habit.isDone });
-              }}
+              onToggle={(at) => setHabit(habit.id, !habit.isDone, at)}
               onOpen={() => router.push({ pathname: '/edit-habit', params: { id: habit.id } })}
               onCalendar={openCalendar(habitEvent(habit, clock))}
             />
@@ -218,10 +245,7 @@ export default function TodayScreen() {
               meta={step.goalTitle}
               isDone={false}
               isPrivate={!step.shared}
-              onToggle={(at) => {
-                celebrate(at);
-                completeStep.mutate(step.stepId);
-              }}
+              onToggle={(at) => finishStep(step.stepId, at)}
               onCalendar={openCalendar(campEvent(step, { title: step.goalTitle }, clock))}
             />
           ))}

@@ -102,6 +102,14 @@ function RootStack() {
             name="streak"
             options={{ presentation: 'formSheet', sheetGrabberVisible: true }}
           />
+          <Stack.Screen
+            name="day-done"
+            options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+          />
+          <Stack.Screen
+            name="summit"
+            options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn} redirectTo="/">
           <Stack.Screen name="(auth)" />

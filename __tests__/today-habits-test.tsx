@@ -3,6 +3,7 @@
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 
 import { createSignedInFake } from '@/auth/testing/signedInFake';
+import { continuePastStreakScreen } from '@/celebrations/testing/continuePastStreakScreen';
 import { fakeServices } from '@/services/testing/fakeServices';
 import { localDate } from '@/time/localDate';
 
@@ -125,6 +126,7 @@ test('marking it not done again empties the ring', async () => {
   await openToday();
   await addHabit('Read');
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Read' }));
+  await continuePastStreakScreen();
   await screen.findByText('1 of 1 done');
 
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Read' }));
@@ -137,6 +139,7 @@ test("marking done is saved for the owner's today", async () => {
   await addHabit('Read');
 
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Read' }));
+  await continuePastStreakScreen();
   await screen.findByText('1 of 1 done');
 
   const today = localDate(new Date(), 'UTC');

@@ -160,6 +160,8 @@ describe('next goal steps on Today', () => {
     await goToTab('Today');
 
     await fireEvent.press(await screen.findByRole('checkbox', { name: 'Buy running shoes' }));
+    // The last camp opens the summit screen; Continue comes back to Today.
+    await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
     await screen.findByText(/Nothing on your list yet/);
 
     await goToTab('Goals');

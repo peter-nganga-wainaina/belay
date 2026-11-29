@@ -111,11 +111,13 @@ test('reopening a finished to-do does not celebrate', async () => {
 });
 
 test('finishing a goal step on Today celebrates', async () => {
-  await mockServices.goals.create({
+  // Two camps, so this one isn't the summit, which has its own celebration.
+  const goal = await mockServices.goals.create({
     title: 'Plan the trip',
     shared: true,
     firstStep: 'Pick dates',
   });
+  await mockServices.goals.addStep(goal.id, 'Book flights');
   await openToday();
 
   await tick('Pick dates');
