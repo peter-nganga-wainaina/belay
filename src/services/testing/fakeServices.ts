@@ -6,6 +6,8 @@ import { type HabitsRepository } from '@/habits/Habit';
 import { FakeLiveUpdates } from '@/live/FakeLiveUpdates';
 import { FakeLocalReminders } from '@/notifications/FakeLocalReminders';
 import { FakeNotificationSettingsRepository } from '@/notifications/FakeNotificationSettingsRepository';
+import { FakePushTokenStore } from '@/notifications/FakePushTokenStore';
+import { type PushTokenRepository } from '@/notifications/PushTokens';
 import { FakePartnershipStore } from '@/partnership/FakePartnershipRepository';
 import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type Profile } from '@/profile/Profile';
@@ -19,6 +21,9 @@ import { FakeTogetherStore } from '@/together/FakeTogetherRepository';
 import { type TogetherCard, type TogetherRepository } from '@/together/Together';
 
 import { type AppServices } from '../ServicesContext';
+
+/** The push token every fake phone has. */
+export const FAKE_PHONE = { token: 'ExponentPushToken[fake-phone]', platform: 'ios' } as const;
 
 /**
  * Fake services around a FakeAuthService. Tasks, habits and goals belong to whoever is signed in,
@@ -141,6 +146,16 @@ export function fakeServices(
   };
   const live = new FakeLiveUpdates();
   const reminders = new FakeLocalReminders();
+  const pushTokenStore = new FakePushTokenStore();
+  const signedInPushTokens = async (): Promise<PushTokenRepository> => {
+    const session = await auth.getSession();
+    if (!session) throw new Error('Not signed in');
+    return pushTokenStore.repositoryFor(session.user.id);
+  };
+  const pushTokens: PushTokenRepository = {
+    register: async (phone) => (await signedInPushTokens()).register(phone),
+    unregister: async (token) => (await signedInPushTokens()).unregister(token),
+  };
   const services: AppServices = {
     auth,
     goals,
@@ -149,6 +164,8 @@ export function fakeServices(
     notificationSettings: new FakeNotificationSettingsRepository(),
     partnership,
     profile: profileRepository,
+    pushToken: { current: async () => FAKE_PHONE },
+    pushTokens,
     reminders,
     streaks,
     tasks,
@@ -163,5 +180,6 @@ export function fakeServices(
     togetherStore,
     live,
     reminders,
+    pushTokenStore,
   };
 }

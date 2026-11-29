@@ -2,13 +2,15 @@ import { Tabs } from 'expo-router';
 
 import { TabBar } from '@/components/TabBar';
 import { useLiveUpdates } from '@/live/useLiveUpdates';
+import { usePushRegistration } from '@/notifications/usePushRegistration';
 import { useReminderScheduling } from '@/notifications/useReminderScheduling';
 
-// The tabs are mounted for as long as the user is signed in, sheets included, so they listen and
-// keep reminders in step here.
+// The tabs are mounted for as long as the user is signed in, sheets included, so they listen, keep
+// reminders in step and register the phone for pushes here.
 export default function TabLayout() {
   useLiveUpdates();
   useReminderScheduling();
+  usePushRegistration();
   return (
     <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" options={{ title: 'Today' }} />

@@ -14,7 +14,9 @@ import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { TextField } from '@/components/TextField';
 import { MAX_NAME_LENGTH, MAX_REST_DAYS_PER_WEEK, type Profile } from '@/profile/Profile';
+import { forgetThisPhone } from '@/notifications/thisPhone';
 import { useProfile, useUpdateProfile } from '@/profile/useProfile';
+import { useServices } from '@/services/ServicesContext';
 import { knownTimeZones, searchTimeZones, timeZoneLabel } from '@/time/timeZones';
 import { useTheme } from '@/theme/useTheme';
 
@@ -170,10 +172,16 @@ function TimeZoneSettings({ timeZone, onChoose }: TimeZoneProps) {
 
 function SignOut() {
   const { auth } = useAuth();
+  const { reminders, pushToken, pushTokens } = useServices();
   const [error, setError] = useState<string | null>(null);
 
   async function signOut() {
     setError(null);
+    // Signing out goes ahead even if this fails (offline, say): the next user to sign in on this
+    // phone takes its token anyway.
+    await forgetThisPhone({ notifications: reminders, pushToken, pushTokens }).catch(
+      (caught: unknown) => console.error('Could not forget this phone before signing out', caught),
+    );
     try {
       await auth.signOut();
     } catch (caught) {

@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-type LocalStack = { apiUrl: string; publishableKey: string; mailpitUrl: string };
+type LocalStack = { apiUrl: string; publishableKey: string; secretKey: string; mailpitUrl: string };
 
 let stack: LocalStack | undefined;
 
@@ -13,6 +13,7 @@ export function localStack(): LocalStack {
     stack = {
       apiUrl: status.API_URL,
       publishableKey: status.PUBLISHABLE_KEY,
+      secretKey: status.SECRET_KEY,
       mailpitUrl: status.MAILPIT_URL,
     };
   }
@@ -23,6 +24,17 @@ export function localStack(): LocalStack {
 export function newClient(): SupabaseClient {
   const { apiUrl, publishableKey } = localStack();
   return createClient(apiUrl, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
+/**
+ * A client with the local stack's secret key, which bypasses Row Level Security, for checking
+ * what the server side (the push sender) sees. Only ever the local CLI's demo key.
+ */
+export function newAdminClient(): SupabaseClient {
+  const { apiUrl, secretKey } = localStack();
+  return createClient(apiUrl, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 }

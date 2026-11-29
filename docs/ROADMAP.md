@@ -128,7 +128,7 @@ for the rules, the browser for settings screens, a phone for the rest.
 | 4.1b | Settings: a Notifications section for those three; the habit form asks to confirm a reminder inside quiet hours                                           | Browser                              | ✅     |
 | 4.2a | The reminder plan, as plain logic: each habit at its `remind_at`, and the evening check-in only while habits are open, in the owner's time zone           | Unit tests                           | ✅     |
 | 4.2b | Scheduling on the phone: ask permission, schedule the plan behind a thin wrapper, redo it when habits, ticks or settings change                           | Phone (Expo Go)                      | 🔨     |
-| 4.3a | Push tokens: the phone registers its Expo push token after sign-in (own rows only, RLS), and removes it on sign-out                                       | pgTAP, unit tests, phone             | ⬜     |
+| 4.3a | Push tokens: the phone registers its Expo push token after sign-in (own rows only, RLS), and removes it on sign-out                                       | pgTAP, unit tests, phone             | 🔨     |
 | 4.3b | Edge Function: new activity (nudge, cheer, partner progress) sends a push to the partner's phones through the Expo Push API, respecting their quiet hours | Deno tests with a fake Expo endpoint | ⬜     |
 | 4.3c | Tapping a push opens the right screen; tokens Expo reports as gone are removed                                                                            | Unit tests, phone                    | ⬜     |
 | 4.4  | Two phones end to end: a nudge reaches the partner's phone (needs the push credentials below)                                                             | Two phones                           | ⬜     |
@@ -142,8 +142,8 @@ Agreed (owner, 2026-11-28):
    set it; if they confirm, the reminder fires as set.
 4. **Cheers:** no limit on their pushes for now.
 
-Phone checks still to do: 4.2b is built and unit-tested, but reminders firing on a phone hasn't been
-tried yet (Expo Go can show local notifications on both platforms).
+Phone checks still to do: 4.2b and 4.3a are built and tested with fakes and the local database,
+but reminders firing and a phone registering its push token haven't been tried on a phone yet.
 
 Checked in the `expo-notifications` 58 package: remote pushes don't work in Expo Go on Android
 (removed in SDK 53), so 4.3 and 4.4 need a development build on Android. Local reminders work

@@ -6,6 +6,7 @@ import { type HabitsRepository } from '@/habits/Habit';
 import { type LiveUpdates } from '@/live/LiveUpdates';
 import { type LocalReminders } from '@/notifications/LocalReminders';
 import { type NotificationSettingsRepository } from '@/notifications/NotificationSettings';
+import { type PushTokenRepository, type PushTokenSource } from '@/notifications/PushTokens';
 import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type ProfileRepository } from '@/profile/Profile';
 import { type StreakService } from '@/streaks/Streak';
@@ -21,6 +22,9 @@ export type AppServices = {
   notificationSettings: NotificationSettingsRepository;
   partnership: PartnershipRepository;
   profile: ProfileRepository;
+  /** This phone's push token, and the user's registered phones. */
+  pushToken: PushTokenSource;
+  pushTokens: PushTokenRepository;
   /** The reminders waiting on this phone. */
   reminders: LocalReminders;
   streaks: StreakService;
