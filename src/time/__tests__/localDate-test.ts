@@ -1,4 +1,4 @@
-import { addDays, localDate, longDate, startOfLocalDay, weekStart } from '../localDate';
+import { addDays, instantAt, localDate, longDate, startOfLocalDay, weekStart } from '../localDate';
 
 describe('localDate', () => {
   const instant = new Date('2026-03-10T22:30:00Z');
@@ -63,5 +63,32 @@ describe('weekStart', () => {
     ['a day in a week that starts in the month before', '2026-04-01', '2026-03-30'],
   ])('for %s is that week’s Monday', (_name, day, monday) => {
     expect(weekStart(day)).toBe(monday);
+  });
+});
+
+describe('instantAt', () => {
+  test('is that wall-clock time on that day in the given time zone', () => {
+    expect(instantAt('2026-07-01', '07:30', 'Asia/Tokyo')).toEqual(
+      new Date('2026-06-30T22:30:00Z'),
+    );
+    expect(instantAt('2026-07-01', '20:00', 'America/New_York')).toEqual(
+      new Date('2026-07-02T00:00:00Z'),
+    );
+  });
+
+  test('follows daylight saving: the same time keeps its local hour across the change', () => {
+    expect(instantAt('2026-03-28', '09:00', 'Europe/London')).toEqual(
+      new Date('2026-03-28T09:00:00Z'),
+    );
+    expect(instantAt('2026-03-29', '09:00', 'Europe/London')).toEqual(
+      new Date('2026-03-29T08:00:00Z'),
+    );
+  });
+
+  test('a time skipped by the clocks going forward lands just after the gap', () => {
+    // 01:30 doesn't exist in London that day: clocks jump from 01:00 to 02:00.
+    expect(instantAt('2026-03-29', '01:30', 'Europe/London')).toEqual(
+      new Date('2026-03-29T01:30:00Z'),
+    );
   });
 });

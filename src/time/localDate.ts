@@ -46,11 +46,20 @@ function utcOffsetMs(instant: Date, timeZone: string): number {
 
 /** The instant the local day containing `now` began in `timeZone`. */
 export function startOfLocalDay(now: Date, timeZone: string): Date {
-  const midnightAsUtc = parseLocalDate(localDate(now, timeZone));
-  // The offset at midnight can differ from the offset now (daylight saving), so take the
-  // offset at the first estimate, then correct once with the offset at the result.
-  const estimate = midnightAsUtc - utcOffsetMs(new Date(midnightAsUtc), timeZone);
-  return new Date(midnightAsUtc - utcOffsetMs(new Date(estimate), timeZone));
+  return instantAt(localDate(now, timeZone), '00:00', timeZone);
+}
+
+/**
+ * The instant the clock in `timeZone` reads `time` ('HH:MM') on `day`. A time the clocks skip
+ * (daylight saving starting) lands the length of the gap later.
+ */
+export function instantAt(day: LocalDate, time: string, timeZone: string): Date {
+  const [hours, minutes] = time.split(':').map(Number);
+  const wallAsUtc = parseLocalDate(day) + (hours * 60 + minutes) * 60 * 1000;
+  // The offset at that wall time can differ from the offset at a first guess (daylight saving),
+  // so take the offset at the first estimate, then correct once with the offset at the result.
+  const estimate = wallAsUtc - utcOffsetMs(new Date(wallAsUtc), timeZone);
+  return new Date(wallAsUtc - utcOffsetMs(new Date(estimate), timeZone));
 }
 
 /** Milliseconds since the epoch of the UTC midnight that starts `date`. */
