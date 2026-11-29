@@ -10,6 +10,7 @@ import {
   showNotificationsWhileOpen,
   UnavailableLocalReminders,
 } from '@/notifications/ExpoLocalReminders';
+import { ExpoNotificationTaps, NoNotificationTaps } from '@/notifications/ExpoNotificationTaps';
 import { ExpoPushTokenSource } from '@/notifications/ExpoPushTokenSource';
 import { SupabasePushTokenRepository } from '@/notifications/SupabasePushTokenRepository';
 import { SupabaseNotificationSettingsRepository } from '@/notifications/SupabaseNotificationSettingsRepository';
@@ -31,6 +32,7 @@ export function realServices(): AppServices {
     habits: new SupabaseHabitsRepository(supabase),
     live: new SupabaseLiveUpdates(supabase),
     notificationSettings: new SupabaseNotificationSettingsRepository(supabase),
+    notificationTaps: isPhone ? new ExpoNotificationTaps() : new NoNotificationTaps(),
     partnership: new SupabasePartnershipRepository(supabase),
     profile: new SupabaseProfileRepository(supabase),
     pushToken: new ExpoPushTokenSource(),

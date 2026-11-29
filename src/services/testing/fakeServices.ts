@@ -6,6 +6,7 @@ import { type HabitsRepository } from '@/habits/Habit';
 import { FakeLiveUpdates } from '@/live/FakeLiveUpdates';
 import { FakeLocalReminders } from '@/notifications/FakeLocalReminders';
 import { FakeNotificationSettingsRepository } from '@/notifications/FakeNotificationSettingsRepository';
+import { FakeNotificationTaps } from '@/notifications/FakeNotificationTaps';
 import { FakePushTokenStore } from '@/notifications/FakePushTokenStore';
 import { type PushTokenRepository } from '@/notifications/PushTokens';
 import { FakePartnershipStore } from '@/partnership/FakePartnershipRepository';
@@ -146,6 +147,7 @@ export function fakeServices(
   };
   const live = new FakeLiveUpdates();
   const reminders = new FakeLocalReminders();
+  const notificationTaps = new FakeNotificationTaps();
   const pushTokenStore = new FakePushTokenStore();
   const signedInPushTokens = async (): Promise<PushTokenRepository> => {
     const session = await auth.getSession();
@@ -162,6 +164,7 @@ export function fakeServices(
     habits,
     live,
     notificationSettings: new FakeNotificationSettingsRepository(),
+    notificationTaps,
     partnership,
     profile: profileRepository,
     pushToken: { current: async () => FAKE_PHONE },
@@ -181,5 +184,6 @@ export function fakeServices(
     live,
     reminders,
     pushTokenStore,
+    notificationTaps,
   };
 }
