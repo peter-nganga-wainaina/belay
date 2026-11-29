@@ -1,8 +1,15 @@
+import { Platform } from 'react-native';
+
 import { SupabaseAuthService } from '@/auth/SupabaseAuthService';
 import { SupabaseGoalsRepository } from '@/goals/SupabaseGoalsRepository';
 import { SupabaseHabitsRepository } from '@/habits/SupabaseHabitsRepository';
 import { supabase } from '@/lib/supabase';
 import { SupabaseLiveUpdates } from '@/live/SupabaseLiveUpdates';
+import {
+  ExpoLocalReminders,
+  showNotificationsWhileOpen,
+  UnavailableLocalReminders,
+} from '@/notifications/ExpoLocalReminders';
 import { SupabaseNotificationSettingsRepository } from '@/notifications/SupabaseNotificationSettingsRepository';
 import { SupabasePartnershipRepository } from '@/partnership/SupabasePartnershipRepository';
 import { SupabaseProfileRepository } from '@/profile/SupabaseProfileRepository';
@@ -14,6 +21,8 @@ import { type AppServices } from './ServicesContext';
 
 /** The real services, backed by Supabase. Screen tests replace this module with fakes. */
 export function realServices(): AppServices {
+  const isPhone = Platform.OS !== 'web';
+  if (isPhone) showNotificationsWhileOpen();
   return {
     auth: new SupabaseAuthService(supabase),
     goals: new SupabaseGoalsRepository(supabase),
@@ -22,6 +31,7 @@ export function realServices(): AppServices {
     notificationSettings: new SupabaseNotificationSettingsRepository(supabase),
     partnership: new SupabasePartnershipRepository(supabase),
     profile: new SupabaseProfileRepository(supabase),
+    reminders: isPhone ? new ExpoLocalReminders() : new UnavailableLocalReminders(),
     streaks: new SupabaseStreakService(supabase),
     tasks: new SupabaseTasksRepository(supabase),
     together: new SupabaseTogetherRepository(supabase),

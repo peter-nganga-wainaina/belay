@@ -3,6 +3,7 @@
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { createSignedInFake } from '@/auth/testing/signedInFake';
+import { FakeLocalReminders } from '@/notifications/FakeLocalReminders';
 import { fakeServices } from '@/services/testing/fakeServices';
 
 const APP_DIR = './src/app';
@@ -75,4 +76,22 @@ test('quiet hours that start when they end cannot be saved', async () => {
     screen.getByText('Quiet hours need to start and end at different times.'),
   ).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Save times' })).toBeDisabled();
+});
+
+test("when the phone has Belay's notifications turned off, Settings says how to turn them on", async () => {
+  mockServices.reminders = new FakeLocalReminders('denied');
+
+  await openSettings();
+
+  expect(
+    await screen.findByText(
+      "Notifications are off for Belay on this phone. Turn them on in your phone's settings to get reminders.",
+    ),
+  ).toBeOnTheScreen();
+});
+
+test('with notifications allowed, there is no such note', async () => {
+  await openSettings();
+
+  expect(screen.queryByText(/Notifications are off/)).not.toBeOnTheScreen();
 });

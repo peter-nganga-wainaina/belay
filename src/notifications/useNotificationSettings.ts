@@ -26,6 +26,16 @@ export function useUpdateNotificationSettings() {
   });
 }
 
+/** Whether this phone lets Belay notify. Checked each time it's shown, as it changes outside the app. */
+export function useNotificationPermission() {
+  const { reminders } = useServices();
+  return useQuery({
+    queryKey: ['notificationPermission'],
+    queryFn: () => reminders.permission(),
+    staleTime: 0,
+  });
+}
+
 /** Quiet hours a habit reminder could fall in: none while reminders are off or still loading. */
 export function useReminderQuietHours(): QuietHours | undefined {
   const settings = useNotificationSettings().data;

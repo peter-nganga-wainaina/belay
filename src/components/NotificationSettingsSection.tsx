@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { type NotificationSettings } from '@/notifications/NotificationSettings';
 import {
+  useNotificationPermission,
   useNotificationSettings,
   useUpdateNotificationSettings,
 } from '@/notifications/useNotificationSettings';
@@ -20,10 +21,17 @@ import { ToggleRow } from './ToggleRow';
 export function NotificationSettingsSection() {
   const palette = useTheme();
   const settings = useNotificationSettings();
+  const permission = useNotificationPermission().data;
 
   return (
     <View style={styles.section}>
       <SectionHeader title="Notifications" />
+      {permission === 'denied' ? (
+        <AppText size={14}>
+          Notifications are off for Belay on this phone. Turn them on in your phone&apos;s settings
+          to get reminders.
+        </AppText>
+      ) : null}
       {settings.isError ? (
         <>
           <FormError message="Couldn't load your notification settings. Check your connection and try again." />

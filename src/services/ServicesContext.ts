@@ -4,6 +4,7 @@ import { type AuthService } from '@/auth/AuthService';
 import { type GoalsRepository } from '@/goals/Goal';
 import { type HabitsRepository } from '@/habits/Habit';
 import { type LiveUpdates } from '@/live/LiveUpdates';
+import { type LocalReminders } from '@/notifications/LocalReminders';
 import { type NotificationSettingsRepository } from '@/notifications/NotificationSettings';
 import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type ProfileRepository } from '@/profile/Profile';
@@ -20,6 +21,8 @@ export type AppServices = {
   notificationSettings: NotificationSettingsRepository;
   partnership: PartnershipRepository;
   profile: ProfileRepository;
+  /** The reminders waiting on this phone. */
+  reminders: LocalReminders;
   streaks: StreakService;
   tasks: TasksRepository;
   together: TogetherRepository;

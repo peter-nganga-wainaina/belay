@@ -30,7 +30,8 @@
       "expo-splash-screen",
       "expo-asset",
       "expo-secure-store",
-      "expo-localization"
+      "expo-localization",
+      "expo-notifications"
     ],
     "scheme": "belay",
     "experiments": {

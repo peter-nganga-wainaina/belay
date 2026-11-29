@@ -4,6 +4,7 @@ import { type GoalsRepository } from '@/goals/Goal';
 import { FakeHabitStore } from '@/habits/FakeHabitsRepository';
 import { type HabitsRepository } from '@/habits/Habit';
 import { FakeLiveUpdates } from '@/live/FakeLiveUpdates';
+import { FakeLocalReminders } from '@/notifications/FakeLocalReminders';
 import { FakeNotificationSettingsRepository } from '@/notifications/FakeNotificationSettingsRepository';
 import { FakePartnershipStore } from '@/partnership/FakePartnershipRepository';
 import { type PartnershipRepository } from '@/partnership/Partnership';
@@ -139,6 +140,7 @@ export function fakeServices(
     send: async (action) => (await signedInTogether()).send(action),
   };
   const live = new FakeLiveUpdates();
+  const reminders = new FakeLocalReminders();
   const services: AppServices = {
     auth,
     goals,
@@ -147,9 +149,19 @@ export function fakeServices(
     notificationSettings: new FakeNotificationSettingsRepository(),
     partnership,
     profile: profileRepository,
+    reminders,
     streaks,
     tasks,
     together,
   };
-  return { services, taskStore, habitStore, goalStore, partnershipStore, togetherStore, live };
+  return {
+    services,
+    taskStore,
+    habitStore,
+    goalStore,
+    partnershipStore,
+    togetherStore,
+    live,
+    reminders,
+  };
 }
