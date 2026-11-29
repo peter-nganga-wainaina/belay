@@ -153,14 +153,41 @@ Checked in the `expo-notifications` 58 package: remote pushes don't work in Expo
 (removed in SDK 53), so 4.3 and 4.4 need a development build on Android. Local reminders work
 in Expo Go on both.
 
-## Milestones 5–6
+## Milestone 5: Device integration and polish 🔨
 
-Not yet sliced. See `SPEC.md` for what each delivers.
+Read first: `expo-calendar` (its legacy API opens the phone's own "New event" form and works in
+Expo Go; the new API doesn't yet), iOS alternate icons, Android activity aliases, and
+`expo-background-task`. Set up (owner): a development build for the icon slices; Expo Go can't
+change app icons.
 
-| Milestone                        | Read before starting                                                                                  | Set up                                                                                   |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| 5. Device integration and polish | `expo-calendar`; iOS alternate icons and Android activity aliases; background tasks on both platforms | A development build (Expo Go can't change icons)                                         |
-| 6. Ship                          | EAS Build, Submit and Update; TestFlight internal testing                                             | Apple Developer Program; EAS secrets for the hosted URL and key; where the APK is hosted |
+| #    | Slice                                                                                                                                                                                                                  | Checked by                     | Status |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------ |
+| 5.1a | Calendar events as plain logic: a habit repeats daily at its reminder time for its length (30 min for any length), a to-do on its due date (today if none), a camp at the next half hour, all in the owner's time zone | Unit tests                     | ⬜     |
+| 5.1b | Calendar on the phone: the Calendar button on Up next and on each row, "Block time in calendar" on the camp sheet, and "Add to calendar" in the add sheet open the phone's prefilled "New event" form                  | Tests with a fake; phone       | ⬜     |
+| 5.2a | Celebrations: a haptic and "+10 XP" on each completion; the streak sheet shows XP earned so far                                                                                                                        | Unit tests, browser            | ⬜     |
+| 5.2b | Full-screen streak screen when every daily habit is done for the day; a summit celebration when a goal is finished                                                                                                     | Tests, browser                 | ⬜     |
+| 5.3  | Empty states on every screen                                                                                                                                                                                           | Tests, browser                 | ⬜     |
+| 5.4  | Dark mode checked screen by screen against the prototype                                                                                                                                                               | Browser                        | ⬜     |
+| 5.5a | The app icon's state as plain logic: bright when today's daily habits are done (or there are none), faded with a dot while any are open                                                                                | Unit tests                     | ⬜     |
+| 5.5b | Dynamic icon: a config plugin adding iOS alternate icons and Android activity aliases; the icon switches when the app opens and when habits are ticked                                                                 | Development build, both phones | ⬜     |
+| 5.5c | An evening background task updates the icon when the app hasn't been opened                                                                                                                                            | Development build, both phones | ⬜     |
+
+Open questions for the owner, needed before 5.5b:
+
+1. **Switching the icon on iOS shows a system alert** ("You have changed the icon for Belay")
+   each time. Some apps avoid it with an undocumented call. That's fine for TestFlight builds but
+   could be refused if the app were ever sent to the App Store. Use it, or live with the alert?
+2. **Switching the icon on Android** (activity aliases) can briefly close the app, and on some
+   launchers it removes a home-screen shortcut. Accept that, or switch only from the evening
+   background task, when the app is usually closed?
+
+## Milestone 6: Ship ⬜
+
+Not yet sliced. See `SPEC.md`.
+
+| Read before starting                                      | Set up                                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| EAS Build, Submit and Update; TestFlight internal testing | Apple Developer Program; EAS secrets for the hosted URL and key; where the APK is hosted |
 
 Before the first EAS build (Milestone 6): add `expo-updates` and replace the placeholder
 bundle id `app.belay`.
