@@ -18,6 +18,7 @@ import { SupabasePushTokenRepository } from '@/notifications/SupabasePushTokenRe
 import { SupabaseNotificationSettingsRepository } from '@/notifications/SupabaseNotificationSettingsRepository';
 import { SupabasePartnershipRepository } from '@/partnership/SupabasePartnershipRepository';
 import { SupabaseProfileRepository } from '@/profile/SupabaseProfileRepository';
+import { realAppUpdates } from '@/release/realAppUpdates';
 import { SupabaseStreakService } from '@/streaks/SupabaseStreakService';
 import { SupabaseTasksRepository } from '@/tasks/SupabaseTasksRepository';
 import { SupabaseTogetherRepository } from '@/together/SupabaseTogetherRepository';
@@ -30,6 +31,7 @@ export function realServices(): AppServices {
   const isPhone = Platform.OS !== 'web';
   if (isPhone) showNotificationsWhileOpen();
   return {
+    appUpdates: realAppUpdates(),
     auth: new SupabaseAuthService(supabase),
     calendar: isPhone ? new ExpoPhoneCalendar() : new UnavailablePhoneCalendar(),
     goals: new SupabaseGoalsRepository(supabase),

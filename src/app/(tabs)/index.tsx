@@ -6,6 +6,7 @@ import { campEvent, type CalendarEvent, habitEvent, taskEvent } from '@/calendar
 import { useAddToCalendar } from '@/calendar/useAddToCalendar';
 import { type ScreenPoint, useCelebrate } from '@/celebrations/Celebration';
 import { finishesTheDay, finishesTheGoal } from '@/celebrations/milestones';
+import { AppUpdateBanner } from '@/components/AppUpdateBanner';
 import { CheckRow } from '@/components/CheckRow';
 import { EmptyState } from '@/components/EmptyState';
 import { FlameStrip } from '@/components/FlameStrip';
@@ -21,6 +22,7 @@ import { useCompleteGoalStep, useGoals } from '@/goals/useGoals';
 import { habitMeta, habitsForDay, weeklyHabitsForDay, weeklyMeta } from '@/habits/todayHabits';
 import { useHabitsForDay, useSetHabitDone } from '@/habits/useHabits';
 import { useProfile } from '@/profile/useProfile';
+import { useApkUpdate } from '@/release/useApkUpdate';
 import { dueLabel, tasksForToday } from '@/tasks/todayTasks';
 import { useStreak } from '@/streaks/useStreak';
 import { useSetTaskDone, useTodayTasks } from '@/tasks/useTasks';
@@ -43,6 +45,7 @@ export default function TodayScreen() {
   const completeStep = useCompleteGoalStep();
   const calendar = useAddToCalendar();
   const celebrate = useCelebrate();
+  const appUpdate = useApkUpdate();
   // How many times "Not now" was pressed. Not saved: skipping carries no penalty.
   const [skips, setSkips] = useState(0);
   // The day the streak screen last showed, so unticking and ticking again doesn't repeat it.
@@ -164,6 +167,13 @@ export default function TodayScreen() {
         <FormError message="That change didn't save. Check your connection and try again." />
       ) : null}
       {calendar.didFail ? <FormError message="Couldn't open your calendar. Try again." /> : null}
+      {appUpdate.update ? (
+        <AppUpdateBanner
+          update={appUpdate.update}
+          onUpdate={appUpdate.install}
+          onLater={appUpdate.later}
+        />
+      ) : null}
 
       {isEmpty ? (
         <EmptyState

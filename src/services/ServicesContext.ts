@@ -12,6 +12,7 @@ import { type NotificationTaps } from '@/notifications/NotificationTaps';
 import { type PushTokenRepository, type PushTokenSource } from '@/notifications/PushTokens';
 import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type ProfileRepository } from '@/profile/Profile';
+import { type AppUpdates } from '@/release/AppUpdates';
 import { type StreakService } from '@/streaks/Streak';
 import { type TasksRepository } from '@/tasks/Task';
 import { type TogetherRepository } from '@/together/Together';
@@ -19,6 +20,8 @@ import { type XpRepository } from '@/xp/Xp';
 
 /** Everything the app talks to outside itself. Tests provide fakes for all of it. */
 export type AppServices = {
+  /** Newer Android builds, offered from Today. */
+  appUpdates: AppUpdates;
   auth: AuthService;
   calendar: PhoneCalendar;
   goals: GoalsRepository;

@@ -15,6 +15,7 @@ import { FakePartnershipStore } from '@/partnership/FakePartnershipRepository';
 import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type Profile } from '@/profile/Profile';
 import { FakeProfileRepository } from '@/profile/FakeProfileRepository';
+import { FakeAppUpdates } from '@/release/FakeAppUpdates';
 import { type StreakService } from '@/streaks/Streak';
 import { FakeRestDayStore } from '@/streaks/FakeStreakService';
 import { FakeTaskStore } from '@/tasks/FakeTasksRepository';
@@ -163,7 +164,9 @@ export function fakeServices(
     register: async (phone) => (await signedInPushTokens()).register(phone),
     unregister: async (token) => (await signedInPushTokens()).unregister(token),
   };
+  const appUpdates = new FakeAppUpdates();
   const services: AppServices = {
+    appUpdates,
     auth,
     calendar,
     goals,
@@ -196,5 +199,6 @@ export function fakeServices(
     notificationTaps,
     calendar,
     haptics,
+    appUpdates,
   };
 }
