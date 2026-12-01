@@ -37,7 +37,7 @@ values
   (pg_temp.uid('alex'), 'alex-' || pg_temp.uid('alex') || '@test.belay',
    '{"name": "Alex", "time_zone": "Pacific/Auckland"}'),
   (pg_temp.uid('sam'), 'sam-' || pg_temp.uid('sam') || '@test.belay',
-   '{"name": "Sam", "time_zone": "America/Los_Angeles"}');
+   '{"name": "Sam", "time_zone": "America/Chicago"}');
 
 select is(
   (select name from public.profiles where id = pg_temp.uid('alex')),

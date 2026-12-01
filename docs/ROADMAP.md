@@ -23,7 +23,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | Security                      | Row Level Security on every table, with database tests proving other users can't reach your rows. The secret key never goes in the repo or the app.                                 |
 | Implementation order          | Follow the spec's milestones in order.                                                                                                                                              |
 | Release                       | One release at the end, when everything planned is in. iPhone via TestFlight (Apple Developer Program), Android via APK.                                                            |
-| Updates after release         | Over-the-air updates (EAS Update) on every green push to `main`; Android self-update for native changes. The repo is private, so the APK can't come from its GitHub Releases as-is. |
+| Updates after release         | Over-the-air updates (EAS Update) on every green push to `main`; Android self-update for native changes from the APK on this repo's GitHub Releases, once the repo is public.       |
 
 ## Milestone 1: Setup ✅
 
@@ -182,13 +182,40 @@ Open questions for the owner, needed before 5.5b:
    launchers it removes a home-screen shortcut. Accept that, or switch only from the evening
    background task, when the app is usually closed?
 
-## Milestone 6: Ship ⬜
+## Milestone 6: Ship 🔨
 
-Not yet sliced. See `SPEC.md`.
+Read first: EAS Build (`--local`), EAS Update with the `fingerprint` runtime version, EAS
+credentials, GitHub Releases, TestFlight internal testing.
 
-| Read before starting                                      | Set up                                                                                   |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| EAS Build, Submit and Update; TestFlight internal testing | Apple Developer Program; EAS secrets for the hosted URL and key; where the APK is hosted |
+How a change reaches the phones once this is done:
 
-Before the first EAS build (Milestone 6): add `expo-updates` and replace the placeholder
-bundle id `app.belay`.
+```
+push to main ──▶ CI green ──▶ EAS Update ──▶ both phones get the new JavaScript on next launch
+tag v1.2.0   ──▶ GitHub runner builds a signed APK ──▶ GitHub Release ──▶ Android app offers "Update"
+```
+
+The `fingerprint` runtime version keeps an over-the-air update off a phone whose native code
+doesn't match it, so a change that needs native code waits for the next APK (or TestFlight build).
+
+| #   | Slice                                                                                                                                                                   | Checked by                    | Status |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------ |
+| 6.1 | App id `com.belayapp.mobile` on both platforms; `expo-updates` with the `fingerprint` runtime version; the hosted URL and key set in EAS for builds, not in the repo    | `expo config`, CI             | ⬜     |
+| 6.2 | Release workflow: a `v*` tag makes the GitHub runner build a signed APK (`eas build --local`, keystore held by Expo) and attach it to a GitHub Release                  | One real tagged run           | ⬜     |
+| 6.3 | Over-the-air: after CI passes on `main`, publish an EAS Update to the production channel                                                                                | One real run                  | ⬜     |
+| 6.4 | Android self-update: on launch, compare the installed version with the latest GitHub Release and offer "Update", which downloads the APK; the comparison is plain logic | Unit tests, Android phone     | ⬜     |
+| 6.5 | Make the repo public (after closed PR #1 is deleted by GitHub Support)                                                                                                  | Release link opens signed out | ⬜     |
+| 6.6 | Android pushes: Firebase (FCM) credentials in EAS, then 4.4 on two phones                                                                                               | Two phones                    | ⬜     |
+| 6.7 | iOS: a TestFlight build and submit                                                                                                                                      | iPhone                        | ⬜     |
+| 6.8 | Release 1.1.0 to both phones and work through the phone checks left from Milestones 4 and 5                                                                             | Both phones                   | ⬜     |
+
+Set up (owner), each when its slice comes up:
+
+1. **6.2:** an Expo access token saved as the GitHub secret `EXPO_TOKEN` (`gh secret set EXPO_TOKEN`
+   in your own terminal), and running `npx eas credentials -p android` once so Expo makes the keystore.
+2. **6.5:** a GitHub Support request to delete closed PR #1, then the OK to make the repo public.
+3. **6.6:** a Firebase project with an Android app for `com.belayapp.mobile`.
+4. **6.7:** the Apple Developer Program.
+
+Privacy pass for going public (2026-11-30): all 81 commits' contents and messages were searched for
+personal details and secrets. One test fixture used a time zone on the private list; it's replaced
+at `HEAD` but remains in history. Commit authors use GitHub's no-reply address.
