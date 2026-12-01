@@ -199,7 +199,7 @@ doesn't match it, so a change that needs native code waits for the next APK (or 
 
 | #   | Slice                                                                                                                                                                   | Checked by                    | Status |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------ |
-| 6.1 | App id `com.belayapp.mobile` on both platforms; `expo-updates` with the `fingerprint` runtime version; the hosted URL and key set in EAS for builds, not in the repo    | `expo config`, CI             | ⬜     |
+| 6.1 | App id `com.belayapp.mobile` on both platforms; `expo-updates` with the `fingerprint` runtime version; the hosted URL and key set in EAS for builds, not in the repo    | `expo config`, CI             | ✅     |
 | 6.2 | Release workflow: a `v*` tag makes the GitHub runner build a signed APK (`eas build --local`, keystore held by Expo) and attach it to a GitHub Release                  | One real tagged run           | ⬜     |
 | 6.3 | Over-the-air: after CI passes on `main`, publish an EAS Update to the production channel                                                                                | One real run                  | ⬜     |
 | 6.4 | Android self-update: on launch, compare the installed version with the latest GitHub Release and offer "Update", which downloads the APK; the comparison is plain logic | Unit tests, Android phone     | ⬜     |
@@ -211,7 +211,8 @@ doesn't match it, so a change that needs native code waits for the next APK (or 
 Set up (owner), each when its slice comes up:
 
 1. **6.2:** an Expo access token saved as the GitHub secret `EXPO_TOKEN` (`gh secret set EXPO_TOKEN`
-   in your own terminal), and running `npx eas credentials -p android` once so Expo makes the keystore.
+   in your own terminal), and running `npm run eas -- credentials -p android` once so Expo makes the
+   keystore for `com.belayapp.mobile`.
 2. **6.5:** a GitHub Support request to delete closed PR #1, then the OK to make the repo public.
 3. **6.6:** a Firebase project with an Android app for `com.belayapp.mobile`.
 4. **6.7:** the Apple Developer Program.
