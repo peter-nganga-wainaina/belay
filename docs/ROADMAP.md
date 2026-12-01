@@ -36,7 +36,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 1.5 | Tab navigation, screens and add sheet          | ✅     |
 | 1.6 | EAS build config, Expo project link and README | ✅     |
 
-## Milestone 2: Solo, end to end 🔨
+## Milestone 2: Solo, end to end ✅
 
 | #     | Slice                                                                             | Status |
 | ----- | --------------------------------------------------------------------------------- | ------ |
@@ -70,7 +70,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2.9b  | Hosted project linked and the database sent to it                                 | ✅     |
 | 2.9c  | Hosted sign-in settings: sign-up and reset emails, allowed app links              | ✅     |
 | 2.9d  | The app pointed at the hosted project (local development stays local)             | ✅     |
-| 2.9e  | Nightly encrypted backup to S3, and one test restore                              | 🔨     |
+| 2.9e  | Nightly encrypted backup to S3, and one test restore                              | ✅     |
 
 Large slices were split further when we reached them. Tables for partners,
 activity and push tokens wait for Milestones 3 and 4.
