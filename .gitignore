@@ -45,3 +45,7 @@ yarn-error.*
 
 # Supabase Studio autosaves SQL editor queries here
 supabase/snippets/
+
+# Firebase config for Android pushes. Kept out of the public repo; builds get it from the EAS
+# file variable GOOGLE_SERVICES_JSON.
+google-services.json

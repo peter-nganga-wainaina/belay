@@ -210,11 +210,13 @@ doesn't match it, so a change that needs native code waits for the next APK (or 
 
 Set up (owner), each when its slice comes up:
 
-1. **6.2:** an Expo access token saved as the GitHub secret `EXPO_TOKEN` (`gh secret set EXPO_TOKEN`
+1. **6.2:** done (2026-12-01). An Expo access token saved as the GitHub secret `EXPO_TOKEN` (`gh secret set EXPO_TOKEN`
    in your own terminal), and running `npm run eas -- credentials -p android` once so Expo makes the
    keystore for `com.belayapp.mobile`.
 2. **6.5:** a GitHub Support request to delete closed PR #1, then the OK to make the repo public.
-3. **6.6:** a Firebase project with an Android app for `com.belayapp.mobile`.
+3. **6.6:** a Firebase project with an Android app for `com.belayapp.mobile`. Done (2026-12-01): the
+   push key is in Expo's credentials and `google-services.json` is the EAS file variable
+   `GOOGLE_SERVICES_JSON`; what's left is 4.4 on two phones.
 4. **6.7:** the Apple Developer Program.
 
 Privacy pass for going public (2026-11-30): all 81 commits' contents and messages were searched for
