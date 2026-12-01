@@ -201,11 +201,11 @@ doesn't match it, so a change that needs native code waits for the next APK (or 
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------ |
 | 6.1 | App id `com.belayapp.mobile` on both platforms; `expo-updates` with the `fingerprint` runtime version; the hosted URL and key set in EAS for builds, not in the repo    | `expo config`, CI             | ✅     |
 | 6.2 | Release workflow: a `v*` tag makes the GitHub runner build a signed APK (`eas build --local`, keystore held by Expo) and attach it to a GitHub Release                  | One real tagged run           | ⬜     |
-| 6.3 | Over-the-air: after CI passes on `main`, publish an EAS Update to the production channel                                                                                | One real run                  | ⬜     |
-| 6.4 | Android self-update: on launch, compare the installed version with the latest GitHub Release and offer "Update", which downloads the APK; the comparison is plain logic | Unit tests, Android phone     | ⬜     |
+| 6.3 | Over-the-air: after CI passes on `main`, publish an EAS Update to the production channel                                                                                | One real run                  | ✅     |
+| 6.4 | Android self-update: on launch, compare the installed version with the latest GitHub Release and offer "Update", which downloads the APK; the comparison is plain logic | Unit tests, Android phone     | 🔨     |
 | 6.5 | Make the repo public; closed PR #1 stays (checked: only the technical design doc, nothing personal)                                                                     | Release link opens signed out | ⬜     |
 | 6.6 | Android pushes: Firebase (FCM) credentials in EAS, then 4.4 on two phones                                                                                               | Two phones                    | ⬜     |
-| 6.7 | iOS: a TestFlight build and submit                                                                                                                                      | iPhone                        | ⬜     |
+| 6.7 | iOS: for now a free build installed from Xcode (reinstalled every 7 days, no pushes); TestFlight once the owner joins the Apple Developer Program                       | iPhone                        | ⬜     |
 | 6.8 | Release 1.1.0 to both phones and work through the phone checks left from Milestones 4 and 5                                                                             | Both phones                   | ⬜     |
 
 Set up (owner), each when its slice comes up:
@@ -215,9 +215,19 @@ Set up (owner), each when its slice comes up:
    keystore for `com.belayapp.mobile`.
 2. **6.5:** the OK to make the repo public.
 3. **6.6:** a Firebase project with an Android app for `com.belayapp.mobile`. Done (2026-12-01): the
-   push key is in Expo's credentials and `google-services.json` is the EAS file variable
-   `GOOGLE_SERVICES_JSON`; what's left is 4.4 on two phones.
-4. **6.7:** the Apple Developer Program.
+   push key is in Expo's credentials and `google-services.json` is the GitHub secret
+   `GOOGLE_SERVICES_JSON_BASE64`; what's left is 4.4 on two phones.
+4. **6.7:** for now, Xcode on the Mac and the iPhone in developer mode; later, the Apple Developer
+   Program for TestFlight.
+
+How to release: change `"version"` in `app.json`, push, then tag it (`git tag v1.2.0 && git push
+origin v1.2.0`). A tag with a suffix (`v1.2.0-rc.1`) makes a pre-release that phones are never
+offered. Android phones see "Belay 1.2.0 is ready" on Today and download it from the release.
+
+Idea, not decided (owner, 2026-12-01): on Android, the icon turns to a frowning face at about
+6pm when the day's habits aren't done, and stays as it is when they are. It needs native code,
+so it would ship in an APK (offered through 6.4), not over the air. It replaces the open
+questions under 5.5b once agreed.
 
 Privacy pass for going public (2026-11-30): all 81 commits' contents and messages were searched for
 personal details and secrets. One test fixture used a time zone on the private list; it's replaced
