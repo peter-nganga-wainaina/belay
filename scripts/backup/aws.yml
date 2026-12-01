@@ -6,10 +6,12 @@ Description: >-
   A second role lets main redeploy this stack when the template changes, limited to the bucket.
 
 Parameters:
-  GitHubRepository:
+  GitHubSubjectPrefix:
     Type: String
-    AllowedPattern: '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+'
-    Description: The repository as owner/name, exactly as on GitHub.
+    AllowedPattern: 'repo:[A-Za-z0-9_.@-]+/[A-Za-z0-9_.@-]+'
+    Description: >-
+      How GitHub names the repository in its sign-in tokens: repo:owner/name, or, for a repository
+      using immutable subjects, repo:owner@id/name@id. deploy.sh reads it from GitHub.
   RetentionDays:
     Type: Number
     Default: 30
@@ -102,7 +104,7 @@ Resources:
               StringEquals:
                 'token.actions.githubusercontent.com:aud': sts.amazonaws.com
                 # Only runs on main: not pull requests, other branches or forks.
-                'token.actions.githubusercontent.com:sub': !Sub 'repo:${GitHubRepository}:ref:refs/heads/main'
+                'token.actions.githubusercontent.com:sub': !Sub '${GitHubSubjectPrefix}:ref:refs/heads/main'
       Policies:
         - PolicyName: add-backups-only
           PolicyDocument:
@@ -131,7 +133,7 @@ Resources:
             Condition:
               StringEquals:
                 'token.actions.githubusercontent.com:aud': sts.amazonaws.com
-                'token.actions.githubusercontent.com:sub': !Sub 'repo:${GitHubRepository}:ref:refs/heads/main'
+                'token.actions.githubusercontent.com:sub': !Sub '${GitHubSubjectPrefix}:ref:refs/heads/main'
       Policies:
         - PolicyName: redeploy-this-stack
           PolicyDocument:

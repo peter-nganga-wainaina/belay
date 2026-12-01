@@ -9,17 +9,21 @@ set -euo pipefail
 STACK=belay-backup
 here=$(cd "$(dirname "$0")" && pwd)
 repository=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+# The name AWS must trust: GitHub uses repo:owner@id/name@id when the repository has immutable
+# subjects turned on, and repo:owner/name otherwise.
+subject=$(gh api "repos/$repository/actions/oidc/customization/sub" --jq '.sub_claim_prefix // empty')
+subject=${subject:-repo:$repository}
 region=$(aws configure get region || true)
 region=${AWS_REGION:-${region:?Set AWS_REGION or a default region with aws configure}}
 
-echo "Deploying $STACK to $region for $repository"
+echo "Deploying $STACK to $region for $subject"
 aws cloudformation deploy \
   --region "$region" \
   --stack-name "$STACK" \
   --template-file "$here/aws.yml" \
   --capabilities CAPABILITY_IAM \
   --no-fail-on-empty-changeset \
-  --parameter-overrides "GitHubRepository=$repository" \
+  --parameter-overrides "GitHubSubjectPrefix=$subject" \
   "$@"
 
 output() {
