@@ -1,0 +1,58 @@
+name: Release Android
+
+# Pushing a tag like v1.1.0 builds a signed APK on this runner and attaches it to a GitHub
+# Release as belay.apk, so the newest one is always at releases/latest/download/belay.apk. A tag
+# with a suffix (v1.1.0-rc.1) makes a pre-release, which phones are never offered. The tag must
+# match "version" in app.json. Signing uses the keystore Expo holds, fetched with EXPO_TOKEN.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # to create the release
+
+concurrency:
+  group: release-${{ github.ref_name }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - name: Check the tag matches the app's version
+        id: tag
+        run: node --no-warnings scripts/release/check-tag.mjs "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+      - name: Build the APK
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: >-
+          npm run eas -- build --local --non-interactive
+          --platform android --profile production --output belay.apk
+      # Fail here rather than ship an app that can't get pushes or talks to the local database.
+      - name: Check the APK has Firebase and the hosted backend
+        run: |
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
+          fail() { echo "::error::$1"; exit 1; }
+          "$aapt2" dump resources belay.apk | grep -q google_app_id \
+            || fail 'No Firebase config: is GOOGLE_SERVICES_JSON set in EAS?'
+          unzip -p belay.apk assets/index.android.bundle > bundle
+          grep -aq 'supabase\.co' bundle || fail 'The hosted Supabase URL is missing from the app'
+          if grep -aq '127\.0\.0\.1:54321' bundle; then fail 'The app points at the local database'; fi
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ steps.tag.outputs.prerelease }}
+        run: |
+          flags=(--title "Belay $GITHUB_REF_NAME" --generate-notes)
+          if [[ $PRERELEASE == true ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" belay.apk "${flags[@]}"
