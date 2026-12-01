@@ -16,6 +16,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test -- --ci
+      # The backup stack's template (deployed by infra.yml), checked before it reaches AWS.
+      - run: pipx run --spec cfn-lint==1.61.0 cfn-lint scripts/backup/aws.yml
 
   backend:
     runs-on: ubuntu-latest

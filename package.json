@@ -21,7 +21,8 @@
     "db:lint": "supabase db lint --fail-on warning",
     "test:db": "supabase test db",
     "test:integration": "jest --config jest.integration.config.js --runInBand",
-    "eas": "npx --yes eas-cli@27.11.0"
+    "eas": "npx --yes eas-cli@27.11.0",
+    "backup:deploy": "scripts/backup/deploy.sh"
   },
   "dependencies": {
     "@expo-google-fonts/lexend": "^0.4.1",

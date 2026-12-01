@@ -70,15 +70,25 @@ One-time setup, done by the owner:
 
 1. Make an age key: `age-keygen -o belay-backup.key`. Keep the file in a password manager,
    never in the repo or on GitHub; without it no backup can be read. Put the public key it
-   prints (`age1…`) in `scripts/backup/recipients.txt`.
-2. In AWS, create a CloudFormation stack from `scripts/backup/aws.yml`, with
-   `GitHubRepository` set to the repository's owner/name. Set a billing alert too.
-3. In GitHub (Settings → Secrets and variables → Actions): the secret `SUPABASE_DB_URL` is the
+   prints (`age1…`) in `scripts/backup/recipients.txt`. (Done.)
+2. Sign the AWS CLI in to your account (`aws configure sso` or `aws configure`) with a default
+   region, ideally `eu-central-1` beside the database. Set a billing alert in the console too.
+3. Run `npm run backup:deploy`. It deploys `scripts/backup/aws.yml` as the stack
+   `belay-backup` with your credentials, then sets the GitHub variables `BACKUP_BUCKET`,
+   `BACKUP_ROLE_ARN`, `BACKUP_DEPLOY_ROLE_ARN` and `BACKUP_REGION` from its outputs. If the
+   account already trusts GitHub (IAM → Identity providers lists
+   token.actions.githubusercontent.com), add
+   `-- --parameter-overrides CreateGitHubIdentityProvider=false`.
+4. In GitHub (Settings → Secrets and variables → Actions), add the secret `SUPABASE_DB_URL`: the
    Session pooler connection string from the Supabase dashboard (Connect), with the database
-   password in it. The variables `BACKUP_BUCKET`, `BACKUP_ROLE_ARN` and `BACKUP_REGION` come
-   from the stack's outputs.
-4. Run the workflow once by hand (Actions → Nightly backup → Run workflow) and check a file
+   password in it.
+5. Run the backup once by hand (Actions → Nightly backup → Run workflow) and check a file
    appears in the bucket.
+
+After that, a change to `aws.yml` pushed to `main` is deployed by `.github/workflows/infra.yml`.
+Its role can change the bucket but no IAM resource, so a push can't grant itself more access: a
+change to a role or the identity provider fails there and is deployed with
+`npm run backup:deploy` instead. CI lints the template on every push.
 
 To restore: download a copy from the bucket, make a new, empty Supabase project, and run
 

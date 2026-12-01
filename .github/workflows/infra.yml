@@ -1,0 +1,37 @@
+name: Deploy backup stack
+
+# Redeploys scripts/backup/aws.yml when it changes on main. The role it uses can change the
+# bucket but no IAM resource, so a change to a role fails here and is deployed by hand with
+# scripts/backup/deploy.sh (see docs/HOSTED.md).
+on:
+  push:
+    branches: [main]
+    paths: [scripts/backup/aws.yml, .github/workflows/infra.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # lets AWS check this run is the repository's main branch
+
+concurrency:
+  group: backup-stack
+
+jobs:
+  deploy:
+    # Skipped until the first deploy by hand has set the variable.
+    if: vars.BACKUP_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.BACKUP_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.BACKUP_REGION }}
+      # Parameters keep the values from the last deploy.
+      - run: >-
+          aws cloudformation deploy
+          --stack-name belay-backup
+          --template-file scripts/backup/aws.yml
+          --capabilities CAPABILITY_IAM
+          --no-fail-on-empty-changeset

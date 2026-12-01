@@ -3,6 +3,7 @@ Description: >-
   Belay nightly backups. A private, versioned bucket that forgets copies after RetentionDays,
   and a role that only the repository's main branch on GitHub Actions can take, which can add
   files and nothing else. There is no long-lived AWS key: GitHub proves who it is on each run.
+  A second role lets main redeploy this stack when the template changes, limited to the bucket.
 
 Parameters:
   GitHubRepository:
@@ -111,6 +112,52 @@ Resources:
                 Action: s3:PutObject
                 Resource: !Sub '${BackupBucket.Arn}/*'
 
+  # Used by .github/workflows/infra.yml. CloudFormation acts with the caller's own permissions, so
+  # an automatic deploy can change the bucket's settings but not any IAM resource: a change to a
+  # role or the identity provider fails there and has to be deployed by hand with the owner's
+  # credentials (scripts/backup/deploy.sh). That keeps a push to main from granting itself more.
+  StackDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Lets GitHub Actions on main redeploy the backup stack, touching only the bucket.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                'token.actions.githubusercontent.com:aud': sts.amazonaws.com
+                'token.actions.githubusercontent.com:sub': !Sub 'repo:${GitHubRepository}:ref:refs/heads/main'
+      Policies:
+        - PolicyName: redeploy-this-stack
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:DeleteChangeSet
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:GetTemplateSummary
+                Resource: !Ref AWS::StackId
+              # The bucket itself, not the backups in it.
+              - Effect: Allow
+                Action: 's3:*'
+                Resource: !GetAtt BackupBucket.Arn
+              - Effect: Deny
+                Action:
+                  - s3:DeleteBucket
+                  # The bucket stays private whatever the template says.
+                  - s3:PutBucketPublicAccessBlock
+                Resource: !GetAtt BackupBucket.Arn
+
 Outputs:
   BucketName:
     Description: Goes in the GitHub variable BACKUP_BUCKET.
@@ -121,3 +168,6 @@ Outputs:
   Region:
     Description: Goes in the GitHub variable BACKUP_REGION.
     Value: !Ref AWS::Region
+  DeployRoleArn:
+    Description: Goes in the GitHub variable BACKUP_DEPLOY_ROLE_ARN.
+    Value: !GetAtt StackDeployRole.Arn
