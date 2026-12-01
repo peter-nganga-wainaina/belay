@@ -1,0 +1,2 @@
+# Public key for the nightly backup (age). The private key is kept by the owner, off GitHub.
+age17dfdnnjf4cn7phj6u0ndkmd06zuleuelfv5x37zrg2my64m2e4lsywa37a
