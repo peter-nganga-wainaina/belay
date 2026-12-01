@@ -37,3 +37,39 @@ jobs:
       # After the tests, so there are rows to back up: proves a backup still restores in full.
       - run: sudo apt-get install --yes --no-install-recommends age
       - run: scripts/backup/test-restore.sh
+
+  # After every check passes on main, phones get the new JavaScript on their next launch. The
+  # bundle uses the hosted values from EAS only (the local .env is switched off), and is checked
+  # before it's published. Only phones whose native code matches (the fingerprint) take it.
+  update:
+    needs: [check, backend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: ota-update
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_NO_DOTENV: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Bundle with the hosted backend
+        run: >-
+          npm run eas -- env:exec production --non-interactive
+          'npx expo export --platform android --platform ios --output-dir dist'
+      - name: Check the bundles
+        run: >-
+          npm run eas -- env:exec production --non-interactive
+          'scripts/release/check-bundle.sh dist/_expo/static/js/*/*.hbc'
+      - name: Publish the update
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: >-
+          npm run eas -- update --non-interactive
+          --channel production --environment production
+          --skip-bundler --input-dir dist --message "$MESSAGE"

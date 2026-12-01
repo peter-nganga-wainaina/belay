@@ -40,14 +40,14 @@ jobs:
           --platform android --profile production --output belay.apk
       # Fail here rather than ship an app that can't get pushes or talks to the local database.
       - name: Check the APK has Firebase and the hosted backend
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
-          fail() { echo "::error::$1"; exit 1; }
           "$aapt2" dump resources belay.apk | grep -q google_app_id \
-            || fail 'No Firebase config: is GOOGLE_SERVICES_JSON set in EAS?'
+            || { echo '::error::No Firebase config: is GOOGLE_SERVICES_JSON set in EAS?'; exit 1; }
           unzip -p belay.apk assets/index.android.bundle > bundle
-          grep -aq 'supabase\.co' bundle || fail 'The hosted Supabase URL is missing from the app'
-          if grep -aq '127\.0\.0\.1:54321' bundle; then fail 'The app points at the local database'; fi
+          npm run eas -- env:exec production 'scripts/release/check-bundle.sh bundle' --non-interactive
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
