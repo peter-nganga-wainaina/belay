@@ -45,7 +45,8 @@ Apple ID can't sign it.
 ./scripts/ios/install-iphone.sh
 ```
 
-It asks which phone to use and, the first time, which team to sign with: pick the Personal Team.
+It installs on the iPhone plugged in by cable. The first time, it asks which team to sign with:
+pick the Personal Team.
 The first build takes several minutes.
 
 The first time only, the app won't open until you trust it: on the iPhone, Settings → General →
