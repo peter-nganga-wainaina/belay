@@ -205,7 +205,7 @@ doesn't match it, so a change that needs native code waits for the next APK (or 
 | 6.4 | Android self-update: on launch, compare the installed version with the latest GitHub Release and offer "Update", which downloads the APK; the comparison is plain logic | Unit tests, Android phone     | 🔨     |
 | 6.5 | Make the repo public; closed PR #1 stays (checked: only the technical design doc, nothing personal)                                                                     | Release link opens signed out | ✅     |
 | 6.6 | Android pushes: Firebase (FCM) credentials in EAS, then 4.4 on two phones                                                                                               | Two phones                    | ⬜     |
-| 6.7 | iOS: for now a free build installed from Xcode (reinstalled every 7 days, no pushes); TestFlight once the owner joins the Apple Developer Program                       | iPhone                        | ⬜     |
+| 6.7 | iOS: for now a free build installed from Xcode (reinstalled every 7 days, no pushes); TestFlight once the owner joins the Apple Developer Program                       | iPhone                        | 🔨     |
 | 6.8 | Release 1.1.0 to both phones and work through the phone checks left from Milestones 4 and 5                                                                             | Both phones                   | ⬜     |
 
 Set up (owner), each when its slice comes up:
@@ -217,7 +217,8 @@ Set up (owner), each when its slice comes up:
 3. **6.6:** a Firebase project with an Android app for `com.belayapp.mobile`. Done (2026-12-01): the
    push key is in Expo's credentials and `google-services.json` is the GitHub secret
    `GOOGLE_SERVICES_JSON_BASE64`; what's left is 4.4 on two phones.
-4. **6.7:** for now, Xcode on the Mac and the iPhone in developer mode; later, the Apple Developer
+4. **6.7:** for now, Xcode on the Mac and the iPhone in developer mode, then
+   `./scripts/ios/install-iphone.sh` (steps in `docs/IPHONE.md`); later, the Apple Developer
    Program for TestFlight.
 
 How to release: change `"version"` in `app.json`, push, then tag it (`git tag v1.2.0 && git push

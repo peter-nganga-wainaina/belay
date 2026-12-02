@@ -7,10 +7,29 @@ const base = appJson.expo as ExpoConfig;
 const resolve = () =>
   appConfig({ config: base, projectRoot: '.', staticConfigPath: null, packageJsonPath: null });
 
-const original = process.env.GOOGLE_SERVICES_JSON;
+// Runs the iOS entitlements step of the config's plugins on the entitlements a push-enabled
+// build starts with (expo-notifications adds aps-environment), as prebuild would.
+async function iosEntitlements(config: ExpoConfig) {
+  const mod = (config as { mods?: { ios?: { entitlements?: Function } } }).mods?.ios?.entitlements;
+  const start = { 'aps-environment': 'development' };
+  if (!mod) return start;
+  const result = await mod({
+    ...config,
+    modResults: { ...start },
+    modRequest: { platform: 'ios', modName: 'entitlements', projectRoot: '.' },
+  });
+  return result.modResults;
+}
+
+const originals = {
+  GOOGLE_SERVICES_JSON: process.env.GOOGLE_SERVICES_JSON,
+  APPLE_FREE_TEAM: process.env.APPLE_FREE_TEAM,
+};
 afterEach(() => {
-  if (original === undefined) delete process.env.GOOGLE_SERVICES_JSON;
-  else process.env.GOOGLE_SERVICES_JSON = original;
+  for (const [name, value] of Object.entries(originals)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
 });
 
 test('a build with the Firebase file variable puts that file in the Android app', () => {
@@ -27,4 +46,19 @@ test('without the variable there is no Firebase file, and the rest of app.json i
   expect(config.android?.googleServicesFile).toBeUndefined();
   expect(config.android?.package).toBe(base.android?.package);
   expect(config.updates).toEqual(base.updates);
+});
+
+test('a free Apple team build leaves out the push permission it cannot sign', async () => {
+  process.env.APPLE_FREE_TEAM = '1';
+
+  expect(await iosEntitlements(resolve())).not.toHaveProperty('aps-environment');
+});
+
+test('a normal iPhone build keeps the push permission and every plugin from app.json', async () => {
+  delete process.env.APPLE_FREE_TEAM;
+
+  const config = resolve();
+
+  expect(await iosEntitlements(config)).toHaveProperty('aps-environment', 'development');
+  expect(config.plugins).toEqual(base.plugins);
 });
