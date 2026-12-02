@@ -30,5 +30,19 @@ if grep -q aps-environment ios/Belay/Belay.entitlements; then
   fail 'the build still asks for push notifications, which a free Apple ID cannot sign'
 fi
 
-# Asks which phone to use and, the first time, which Apple team to sign with.
-npx expo run:ios --device --configuration Release
+# Install on the iPhone plugged in by cable, rather than asking (the list mixes in simulators).
+# The first time, expo asks which Apple team to sign with.
+devices=$(mktemp)
+trap 'rm -f "$env_file" "$devices"' EXIT
+xcrun devicectl list devices --json-output "$devices" >/dev/null
+iphone=$(node -e '
+  const { result } = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  const phones = result.devices.filter((d) =>
+    d.hardwareProperties?.reality === "physical" &&
+    d.hardwareProperties?.deviceType === "iPhone" &&
+    d.connectionProperties?.transportType === "wired");
+  if (phones.length === 1) console.log(phones[0].hardwareProperties.udid);
+' "$devices")
+[[ -n $iphone ]] || fail 'plug in exactly one iPhone by cable, unlock it and tap Trust'
+
+npx expo run:ios --device "$iphone" --configuration Release
