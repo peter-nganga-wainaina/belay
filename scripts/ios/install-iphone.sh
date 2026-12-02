@@ -31,8 +31,8 @@ if grep -q aps-environment ios/Belay/Belay.entitlements; then
 fi
 
 # Install on the iPhone plugged in by cable, rather than asking (the list mixes in simulators).
-# The first time, expo asks which Apple team to sign with. A cached build once left the Hermes
-# framework unsigned, which the phone refuses to install, so every build starts clean.
+# The first time, expo asks which Apple team to sign with. Every build starts clean, so nothing
+# stale from an earlier build ends up in the app.
 devices=$(mktemp)
 trap 'rm -f "$env_file" "$devices"' EXIT
 xcrun devicectl list devices --json-output "$devices" >/dev/null

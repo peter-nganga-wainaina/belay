@@ -54,10 +54,10 @@ The first time only, the app won't open until you trust it: on the iPhone, Setti
 
 ## If something goes wrong
 
-| Message                                | Fix                                                                                                |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| "Xcode is not selected"                | Step 2 above                                                                                       |
-| Signing asks for a different bundle ID | Another account already uses `com.belayapp.mobile`; ask before changing it, as Android uses it too |
-| "Untrusted Developer" on the phone     | Trust it under VPN & Device Management                                                             |
-| The app stops opening                  | The 7 days are up: run the script again                                                            |
-| `ApplicationVerificationFailed`        | A part of the app wasn't signed; the script now always builds clean, so run it again               |
+| Message                                | Fix                                                                                                                                                                                                                                                                               |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Xcode is not selected"                | Step 2 above                                                                                                                                                                                                                                                                      |
+| Signing asks for a different bundle ID | Another account already uses `com.belayapp.mobile`; ask before changing it, as Android uses it too                                                                                                                                                                                |
+| "Untrusted Developer" on the phone     | Trust it under VPN & Device Management                                                                                                                                                                                                                                            |
+| The app stops opening                  | The 7 days are up: run the script again                                                                                                                                                                                                                                           |
+| `ApplicationVerificationFailed`        | macOS refused Xcode the signing key for one part (`errSecInternalComponent` in `.expo/xcodebuild.log`). Run `security set-key-partition-list -S apple-tool:,apple:,codesign: -s ~/Library/Keychains/login.keychain-db` once (it asks for the Mac password), then the script again |
