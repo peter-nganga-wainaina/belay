@@ -22,6 +22,8 @@ set -a
 set +a
 : "${EXPO_PUBLIC_SUPABASE_URL:?EAS gave no EXPO_PUBLIC_SUPABASE_URL for production}"
 export EXPO_NO_DOTENV=1 APPLE_FREE_TEAM=1
+# CocoaPods stops when the terminal does not say it uses UTF-8.
+export LANG="${LANG:-en_US.UTF-8}"
 
 npx expo prebuild --platform ios --clean --no-install # expo run:ios installs the pods
 if grep -q aps-environment ios/Belay/Belay.entitlements; then
