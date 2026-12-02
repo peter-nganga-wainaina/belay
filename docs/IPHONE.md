@@ -47,7 +47,7 @@ Apple ID can't sign it.
 
 It installs on the iPhone plugged in by cable. The first time, it asks which team to sign with:
 pick the Personal Team.
-The first build takes several minutes.
+Each build starts from scratch and takes 10 to 15 minutes.
 
 The first time only, the app won't open until you trust it: on the iPhone, Settings → General →
 **VPN & Device Management** → your Apple ID → Trust.
@@ -60,3 +60,4 @@ The first time only, the app won't open until you trust it: on the iPhone, Setti
 | Signing asks for a different bundle ID | Another account already uses `com.belayapp.mobile`; ask before changing it, as Android uses it too |
 | "Untrusted Developer" on the phone     | Trust it under VPN & Device Management                                                             |
 | The app stops opening                  | The 7 days are up: run the script again                                                            |
+| `ApplicationVerificationFailed`        | A part of the app wasn't signed; the script now always builds clean, so run it again               |
