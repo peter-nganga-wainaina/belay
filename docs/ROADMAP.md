@@ -203,7 +203,7 @@ doesn't match it, so a change that needs native code waits for the next APK (or 
 | 6.2 | Release workflow: a `v*` tag makes the GitHub runner build a signed APK (`eas build --local`, keystore held by Expo) and attach it to a GitHub Release                  | One real tagged run           | ✅     |
 | 6.3 | Over-the-air: after CI passes on `main`, publish an EAS Update to the production channel                                                                                | One real run                  | ✅     |
 | 6.4 | Android self-update: on launch, compare the installed version with the latest GitHub Release and offer "Update", which downloads the APK; the comparison is plain logic | Unit tests, Android phone     | 🔨     |
-| 6.5 | Make the repo public; closed PR #1 stays (checked: only the technical design doc, nothing personal)                                                                     | Release link opens signed out | ⬜     |
+| 6.5 | Make the repo public; closed PR #1 stays (checked: only the technical design doc, nothing personal)                                                                     | Release link opens signed out | ✅     |
 | 6.6 | Android pushes: Firebase (FCM) credentials in EAS, then 4.4 on two phones                                                                                               | Two phones                    | ⬜     |
 | 6.7 | iOS: for now a free build installed from Xcode (reinstalled every 7 days, no pushes); TestFlight once the owner joins the Apple Developer Program                       | iPhone                        | ⬜     |
 | 6.8 | Release 1.1.0 to both phones and work through the phone checks left from Milestones 4 and 5                                                                             | Both phones                   | ⬜     |
@@ -213,7 +213,7 @@ Set up (owner), each when its slice comes up:
 1. **6.2:** done (2026-12-01). An Expo access token saved as the GitHub secret `EXPO_TOKEN` (`gh secret set EXPO_TOKEN`
    in your own terminal), and running `npm run eas -- credentials -p android` once so Expo makes the
    keystore for `com.belayapp.mobile`.
-2. **6.5:** the OK to make the repo public.
+2. **6.5:** done (2026-12-02): the repo is public.
 3. **6.6:** a Firebase project with an Android app for `com.belayapp.mobile`. Done (2026-12-01): the
    push key is in Expo's credentials and `google-services.json` is the GitHub secret
    `GOOGLE_SERVICES_JSON_BASE64`; what's left is 4.4 on two phones.
