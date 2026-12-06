@@ -255,7 +255,7 @@ Agreed (owner, 2026-12-06):
 | 7.2b | The widget's layout in light and dark, and preview pictures drawn from it (`npm run widget:preview`)           | ✅     |
 | 7.2c | The widget in the app: config plugin, background refresh, Settings › Home-screen widget, redrawn after changes | ✅     |
 | 7.3a | The partner's day as data: shared habits, logs and to-dos in their time zone, repository, fake and view logic  | ✅     |
-| 7.3b | Together: the partner's day section, read-only, updating live                                                  | ⬜     |
+| 7.3b | Together: the partner's day section, read-only, updating live                                                  | ✅     |
 | 7.4  | Version 1.2.0, then a tag to build the APK (the widget is native, so it can't arrive over the air)             | ⬜     |
 
 Phone checks for 7.2: the widget can only be seen on a real Android phone (or emulator) with a
