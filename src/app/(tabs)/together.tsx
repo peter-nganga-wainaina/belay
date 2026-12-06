@@ -7,14 +7,20 @@ import { EmptyState } from '@/components/EmptyState';
 import { FormError } from '@/components/FormScreen';
 import { Icon } from '@/components/Icon';
 import { PressButton } from '@/components/PressButton';
+import { ReadOnlyRow } from '@/components/ReadOnlyRow';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { StepSegments } from '@/components/StepSegments';
 import { type Goal } from '@/goals/Goal';
 import { goalSummary } from '@/goals/goalViews';
+import { habitMeta, weeklyMeta } from '@/habits/todayHabits';
 import { useGoals, usePartnerGoals } from '@/goals/useGoals';
+import { useProfile } from '@/profile/useProfile';
+import { dueLabel } from '@/tasks/todayTasks';
 import { useTheme } from '@/theme/useTheme';
 import { activitySentence, timeAgo } from '@/together/activityText';
+import { type PartnerDay } from '@/together/PartnerDay';
+import { partnerDayView } from '@/together/partnerDayView';
 import {
   type ActivityEntry,
   type PartnerAction,
@@ -27,6 +33,7 @@ import {
   useSetHeart,
   useTogetherSummary,
 } from '@/together/useTogether';
+import { usePartnerDay } from '@/together/usePartnerDay';
 
 export default function TogetherScreen() {
   const palette = useTheme();
@@ -72,6 +79,7 @@ export default function TogetherScreen() {
         <PersonCard card={partner} isMe={false} />
       </View>
       <PartnerActions partnerName={partner.name} />
+      <PartnersDay partnerName={partner.name} />
       <SharedGoals myName={me.name} partnerName={partner.name} />
       <ActivityFeed myName={me.name} partnerName={partner.name} />
     </Screen>
@@ -175,6 +183,108 @@ function sendErrorMessage(error: Error, partnerName: string): string {
     return `You nudged ${partnerName} less than an hour ago. Give them a little time.`;
   }
   return "Couldn't send it. Check your connection and try again.";
+}
+
+/** The partner's shared habits and to-dos for their own day, to look at, not change. */
+function PartnersDay({ partnerName }: { partnerName: string }) {
+  const palette = useTheme();
+  const partnerDay = usePartnerDay();
+  const myTimeZone = useProfile().data?.timeZone;
+  const title = `${partnerName}’s day`;
+  if (partnerDay.isError) {
+    return (
+      <View style={styles.section}>
+        <SectionHeader title={title} />
+        <FormError
+          message={`Couldn't load ${partnerName}’s day. Check your connection and try again.`}
+        />
+        <PressButton label="Try again" variant="ghost" onPress={() => partnerDay.refetch()} />
+      </View>
+    );
+  }
+  if (!partnerDay.data || !myTimeZone) {
+    return partnerDay.isPending ? (
+      <ActivityIndicator accessibilityLabel="Loading" color={palette.accent} />
+    ) : null;
+  }
+  return (
+    <PartnersDayLists
+      day={partnerDay.data}
+      // When it was loaded: each refresh, live or on return, moves the day on with it.
+      now={new Date(partnerDay.dataUpdatedAt)}
+      myTimeZone={myTimeZone}
+      title={title}
+    />
+  );
+}
+
+type ListsProps = { day: PartnerDay; now: Date; myTimeZone: string; title: string };
+
+function PartnersDayLists({ day, now, myTimeZone, title }: ListsProps) {
+  const palette = useTheme();
+  const view = partnerDayView(day, now, myTimeZone);
+  const name = day.name;
+  return (
+    <View style={[styles.dayCard, { borderColor: palette.line }]}>
+      <SectionHeader
+        title={title}
+        note={view.isOtherDay ? `${view.clock} for ${name}` : undefined}
+      />
+      <AppText muted size={13}>
+        Only what {name} shares. You can look, not change.
+      </AppText>
+      {view.isEmpty ? (
+        <AppText muted>
+          {name} hasn&apos;t shared any habits or to-dos yet. Ones they share show up here.
+        </AppText>
+      ) : null}
+      {view.everyDay.habits.length > 0 ? (
+        <View>
+          <AppText weight="bold" size={14} muted style={styles.listTitle}>
+            Every day · {view.everyDay.doneCount} of {view.everyDay.habits.length} done
+          </AppText>
+          {view.everyDay.habits.map((habit) => (
+            <ReadOnlyRow
+              key={habit.id}
+              title={habit.title}
+              meta={habitMeta(habit)}
+              isDone={habit.isDone}
+            />
+          ))}
+        </View>
+      ) : null}
+      {view.thisWeek.length > 0 ? (
+        <View>
+          <AppText weight="bold" size={14} muted style={styles.listTitle}>
+            This week
+          </AppText>
+          {view.thisWeek.map((habit) => (
+            <ReadOnlyRow
+              key={habit.id}
+              title={habit.title}
+              meta={weeklyMeta(habit)}
+              isDone={habit.isDone}
+            />
+          ))}
+        </View>
+      ) : null}
+      {view.todo.open.length + view.todo.done.length > 0 ? (
+        <View>
+          <AppText weight="bold" size={14} muted style={styles.listTitle}>
+            To do · {view.todo.open.length} left
+          </AppText>
+          {[...view.todo.open, ...view.todo.done].map((task) => (
+            <ReadOnlyRow
+              key={task.id}
+              title={task.title}
+              meta={dueLabel(task.dueDate, view.today)}
+              isDone={task.doneAt !== null}
+            />
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 function SharedGoals({ myName, partnerName }: { myName: string; partnerName: string }) {
@@ -303,6 +413,8 @@ const styles = StyleSheet.create({
   bar: { alignSelf: 'stretch', height: 8, borderRadius: 4, overflow: 'hidden' },
   barFill: { height: 8, borderRadius: 4 },
   section: { gap: 12 },
+  dayCard: { borderWidth: 2, borderRadius: 22, padding: 14, gap: 8 },
+  listTitle: { marginTop: 6 },
   goalRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   entry: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   grow: { flex: 1, gap: 4 },
