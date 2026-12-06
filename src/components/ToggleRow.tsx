@@ -9,9 +9,15 @@ import { AppText } from './AppText';
 const webOnThumb = (color: string) =>
   Platform.OS === 'web' ? ({ activeThumbColor: color } as object) : {};
 
-type Props = { label: string; value: boolean; onChange: (value: boolean) => void };
+type Props = {
+  label: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  /** Shown but can't be switched, such as the last list left on. */
+  disabled?: boolean;
+};
 
-export function ToggleRow({ label, value, onChange }: Props) {
+export function ToggleRow({ label, value, onChange, disabled }: Props) {
   const palette = useTheme();
   return (
     <View style={styles.row}>
@@ -21,6 +27,8 @@ export function ToggleRow({ label, value, onChange }: Props) {
       <Switch
         accessibilityLabel={label}
         value={value}
+        disabled={disabled}
+        accessibilityState={{ disabled }}
         onValueChange={onChange}
         trackColor={{ true: palette.accent, false: palette.off }}
         // Without this the thumb takes each platform's default colour.

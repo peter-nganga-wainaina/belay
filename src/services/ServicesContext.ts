@@ -16,6 +16,8 @@ import { type AppUpdates } from '@/release/AppUpdates';
 import { type StreakService } from '@/streaks/Streak';
 import { type TasksRepository } from '@/tasks/Task';
 import { type TogetherRepository } from '@/together/Together';
+import { type HomeScreenWidget } from '@/widget/HomeScreenWidget';
+import { type WidgetPreferencesStore } from '@/widget/widgetPreferences';
 import { type XpRepository } from '@/xp/Xp';
 
 /** Everything the app talks to outside itself. Tests provide fakes for all of it. */
@@ -27,6 +29,8 @@ export type AppServices = {
   goals: GoalsRepository;
   habits: HabitsRepository;
   haptics: Haptics;
+  /** Belay's Android home-screen widget, redrawn after changes. */
+  homeScreenWidget: HomeScreenWidget;
   live: LiveUpdates;
   notificationSettings: NotificationSettingsRepository;
   notificationTaps: NotificationTaps;
@@ -40,6 +44,8 @@ export type AppServices = {
   streaks: StreakService;
   tasks: TasksRepository;
   together: TogetherRepository;
+  /** What this phone's widget lists. */
+  widgetPreferences: WidgetPreferencesStore;
   xp: XpRepository;
 };
 

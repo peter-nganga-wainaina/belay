@@ -18,13 +18,17 @@ import { useServices } from '@/services/ServicesContext';
 import { notificationsSummary, partnerSummary } from '@/settings/summaries';
 import { timeZoneLabel } from '@/time/timeZones';
 import { useTheme } from '@/theme/useTheme';
+import { widgetSummary } from '@/widget/widgetPreferences';
+import { useWidgetPreferences } from '@/widget/useWidgetPreferences';
 
 /** The Settings list: who you are, then a row for each page of settings, then signing out. */
 export default function SettingsScreen() {
   const profile = useProfile().data;
   const notifications = useNotificationSettings().data;
   const partnership = usePartnership().data;
+  const widget = useWidgetPreferences().data;
   const version = Constants.expoConfig?.version;
+  const hasHomeScreenWidget = useServices().homeScreenWidget.isAvailable;
 
   return (
     <Screen title="Settings">
@@ -47,8 +51,17 @@ export default function SettingsScreen() {
           title="Partner"
           summary={partnership ? partnerSummary(partnership) : undefined}
           onPress={() => router.push('/settings/partner')}
-          isLast
+          isLast={!hasHomeScreenWidget}
         />
+        {hasHomeScreenWidget ? (
+          <SettingsRow
+            icon="widget"
+            title="Home-screen widget"
+            summary={widget ? widgetSummary(widget) : undefined}
+            onPress={() => router.push('/settings/widget')}
+            isLast
+          />
+        ) : null}
       </SettingsGroup>
       <SignOut />
       {version ? (
