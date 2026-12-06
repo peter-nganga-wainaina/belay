@@ -15,7 +15,7 @@ beforeEach(async () => {
 });
 
 test("tapping a partner's push opens Together", async () => {
-  await renderRouter(APP_DIR, { initialUrl: '/settings' });
+  await renderRouter(APP_DIR, { initialUrl: '/settings/notifications' });
   await screen.findByLabelText('Habit reminders');
 
   mockFake.notificationTaps.tap({ url: '/together' });
@@ -33,12 +33,12 @@ test('tapping a reminder opens Today', async () => {
 });
 
 test('a notification Belay did not send opens nothing', async () => {
-  await renderRouter(APP_DIR, { initialUrl: '/settings' });
+  await renderRouter(APP_DIR, { initialUrl: '/settings/notifications' });
   await screen.findByLabelText('Habit reminders');
 
   mockFake.notificationTaps.tap({ url: 'https://example.com' });
   // The screen never changes, given time for a navigation to land.
   await expect(
-    waitFor(() => expect(screen).not.toHavePathname('/settings'), { timeout: 300 }),
+    waitFor(() => expect(screen).not.toHavePathname('/settings/notifications'), { timeout: 300 }),
   ).rejects.toThrow();
 });

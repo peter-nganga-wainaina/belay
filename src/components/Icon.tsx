@@ -80,6 +80,19 @@ const glyphs = {
       strokeLinejoin="round"
     />
   ),
+  person: (
+    <G strokeWidth={2} strokeLinecap="round">
+      <Circle cx={12} cy={8} r={4} />
+      <Path d="M4 21c1-4 4-6 8-6s7 2 8 6" />
+    </G>
+  ),
+  widget: (
+    <G strokeWidth={2}>
+      <Rect x={3} y={3} width={8} height={8} rx={2} />
+      <Rect x={13} y={3} width={8} height={8} rx={2} />
+      <Rect x={3} y={13} width={18} height={8} rx={2} />
+    </G>
+  ),
 };
 
 export type IconName = keyof typeof glyphs;

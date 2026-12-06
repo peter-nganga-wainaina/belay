@@ -13,11 +13,10 @@ import { useTheme } from '@/theme/useTheme';
 import { AppText } from './AppText';
 import { FormError } from './FormScreen';
 import { PressButton } from './PressButton';
-import { SectionHeader } from './SectionHeader';
 import { Stepper } from './Stepper';
 import { ToggleRow } from './ToggleRow';
 
-/** Settings' Notifications section: reminders on or off, the check-in time and quiet hours. */
+/** The Notifications page of Settings: reminders on or off, the check-in time and quiet hours. */
 export function NotificationSettingsSection() {
   const palette = useTheme();
   const settings = useNotificationSettings();
@@ -25,7 +24,6 @@ export function NotificationSettingsSection() {
 
   return (
     <View style={styles.section}>
-      <SectionHeader title="Notifications" />
       {permission === 'denied' ? (
         <AppText size={14}>
           Notifications are off for Belay on this phone. Turn them on in your phone&apos;s settings

@@ -250,7 +250,7 @@ Agreed (owner, 2026-12-06):
 
 | #    | Slice                                                                                                          | Status |
 | ---- | -------------------------------------------------------------------------------------------------------------- | ------ |
-| 7.1  | Settings as a list of pages: Profile, Notifications, Partner, each with a back link; Sign out on the list      | ⬜     |
+| 7.1  | Settings as a list of pages: Profile, Notifications, Partner, each with a back link; Sign out on the list      | ✅     |
 | 7.2a | The widget's list as plain logic: preferences, what's left today in the user's day, loading it                 | ⬜     |
 | 7.2b | The widget's layout in light and dark, and preview pictures drawn from it (`npm run widget:preview`)           | ⬜     |
 | 7.2c | The widget in the app: config plugin, background refresh, Settings › Home-screen widget, redrawn after changes | ⬜     |

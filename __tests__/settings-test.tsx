@@ -18,7 +18,7 @@ beforeEach(async () => {
 });
 
 async function openSettings() {
-  await renderRouter(APP_DIR, { initialUrl: '/settings' });
+  await renderRouter(APP_DIR, { initialUrl: '/settings/profile' });
   await screen.findByLabelText('Your name');
 }
 
