@@ -234,7 +234,7 @@ Privacy pass for going public (2026-11-30): all 81 commits' contents and message
 personal details and secrets. One test fixture used a time zone on the private list; it's replaced
 at `HEAD` but remains in history. Commit authors use GitHub's no-reply address.
 
-## Milestone 7: Belay 1.2 🔨
+## Milestone 7: Belay 1.2 ✅
 
 A home-screen widget on Android, a tidier Settings, and the partner's day on Together.
 
@@ -256,9 +256,9 @@ Agreed (owner, 2026-12-06):
 | 7.2c | The widget in the app: config plugin, background refresh, Settings › Home-screen widget, redrawn after changes | ✅     |
 | 7.3a | The partner's day as data: shared habits, logs and to-dos in their time zone, repository, fake and view logic  | ✅     |
 | 7.3b | Together: the partner's day section, read-only, updating live                                                  | ✅     |
-| 7.4  | Version 1.2.0, then a tag to build the APK (the widget is native, so it can't arrive over the air)             | 🔨     |
+| 7.4  | Version 1.2.0, then a tag to build the APK (the widget is native, so it can't arrive over the air)             | ✅     |
 
-7.4 status: the version is 1.2.0 on the branch. The `v1.2.0` tag waits for the owner (after merging to main); a `v1.2.0-rc.1` tag can build a test APK first.
+7.4 status: `v1.2.0` is released. Settings and the partner's day were checked by hand on an iPhone; the widget still needs its first check on an Android phone.
 
 Phone checks for 7.2: the widget can only be seen on a real Android phone (or emulator) with a
 build that has it. Check adding it, resizing it, dark mode, a tick in the app redrawing it, and
