@@ -24,7 +24,7 @@ beforeEach(async () => {
 });
 
 async function openSettings() {
-  await renderRouter(APP_DIR, { initialUrl: '/settings' });
+  await renderRouter(APP_DIR, { initialUrl: '/settings/partner' });
   await screen.findByRole('button', { name: 'Make an invite code' });
 }
 

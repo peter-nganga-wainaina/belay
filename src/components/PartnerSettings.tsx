@@ -12,10 +12,9 @@ import { useTheme } from '@/theme/useTheme';
 import { AppText } from './AppText';
 import { FormError } from './FormScreen';
 import { PressButton } from './PressButton';
-import { SectionHeader } from './SectionHeader';
 import { TextField } from './TextField';
 
-/** The Partner section of Settings: make or enter an invite code, or leave the partnership. */
+/** The Partner page of Settings: make or enter an invite code, or leave the partnership. */
 export function PartnerSettings() {
   const palette = useTheme();
   const partnership = usePartnership();
@@ -23,7 +22,6 @@ export function PartnerSettings() {
 
   return (
     <View style={styles.section}>
-      <SectionHeader title="Partner" />
       {partnership.isError ? (
         <>
           <FormError message="Couldn't load your partner. Check your connection and try again." />

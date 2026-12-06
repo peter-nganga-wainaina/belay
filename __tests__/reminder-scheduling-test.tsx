@@ -70,7 +70,7 @@ test("ticking today's only habit takes away today's reminder and check-in", asyn
 });
 
 test('turning reminders off in Settings clears everything waiting', async () => {
-  await renderRouter(APP_DIR, { initialUrl: '/settings' });
+  await renderRouter(APP_DIR, { initialUrl: '/settings/notifications' });
   await waitFor(() => expect(phone.waiting.length).toBeGreaterThan(0));
 
   await fireEvent(await screen.findByLabelText('Habit reminders'), 'valueChange', false);
