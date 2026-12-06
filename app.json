@@ -31,7 +31,33 @@
       "expo-asset",
       "expo-secure-store",
       "expo-localization",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/lexend/400Regular/Lexend_400Regular.ttf",
+            "./node_modules/@expo-google-fonts/lexend/500Medium/Lexend_500Medium.ttf",
+            "./node_modules/@expo-google-fonts/lexend/600SemiBold/Lexend_600SemiBold.ttf",
+            "./node_modules/@expo-google-fonts/lexend/700Bold/Lexend_700Bold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Today",
+              "label": "Belay",
+              "description": "What's left to do today",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "maxResizeHeight": "520dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
     ],
     "scheme": "belay",
     "experiments": {

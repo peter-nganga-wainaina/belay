@@ -22,6 +22,9 @@ import { realAppUpdates } from '@/release/realAppUpdates';
 import { SupabaseStreakService } from '@/streaks/SupabaseStreakService';
 import { SupabaseTasksRepository } from '@/tasks/SupabaseTasksRepository';
 import { SupabaseTogetherRepository } from '@/together/SupabaseTogetherRepository';
+import { AndroidHomeScreenWidget } from '@/widget/AndroidHomeScreenWidget';
+import { NoHomeScreenWidget } from '@/widget/HomeScreenWidget';
+import { SecureStoreWidgetPreferences } from '@/widget/SecureStoreWidgetPreferences';
 import { SupabaseXpRepository } from '@/xp/SupabaseXpRepository';
 
 import { type AppServices } from './ServicesContext';
@@ -30,24 +33,44 @@ import { type AppServices } from './ServicesContext';
 export function realServices(): AppServices {
   const isPhone = Platform.OS !== 'web';
   if (isPhone) showNotificationsWhileOpen();
+  const auth = new SupabaseAuthService(supabase);
+  const goals = new SupabaseGoalsRepository(supabase);
+  const habits = new SupabaseHabitsRepository(supabase);
+  const profile = new SupabaseProfileRepository(supabase);
+  const streaks = new SupabaseStreakService(supabase);
+  const tasks = new SupabaseTasksRepository(supabase);
+  const widgetPreferences = new SecureStoreWidgetPreferences();
   return {
     appUpdates: realAppUpdates(),
-    auth: new SupabaseAuthService(supabase),
+    auth,
     calendar: isPhone ? new ExpoPhoneCalendar() : new UnavailablePhoneCalendar(),
-    goals: new SupabaseGoalsRepository(supabase),
-    habits: new SupabaseHabitsRepository(supabase),
+    goals,
+    habits,
     haptics: new ExpoHaptics(),
+    homeScreenWidget:
+      Platform.OS === 'android'
+        ? new AndroidHomeScreenWidget({
+            auth,
+            profile,
+            tasks,
+            habits,
+            goals,
+            streaks,
+            widgetPreferences,
+          })
+        : new NoHomeScreenWidget(),
     live: new SupabaseLiveUpdates(supabase),
     notificationSettings: new SupabaseNotificationSettingsRepository(supabase),
     notificationTaps: isPhone ? new ExpoNotificationTaps() : new NoNotificationTaps(),
     partnership: new SupabasePartnershipRepository(supabase),
-    profile: new SupabaseProfileRepository(supabase),
+    profile,
     pushToken: new ExpoPushTokenSource(),
     pushTokens: new SupabasePushTokenRepository(supabase),
     reminders: isPhone ? new ExpoLocalReminders() : new UnavailableLocalReminders(),
-    streaks: new SupabaseStreakService(supabase),
-    tasks: new SupabaseTasksRepository(supabase),
+    streaks,
+    tasks,
     together: new SupabaseTogetherRepository(supabase),
+    widgetPreferences,
     xp: new SupabaseXpRepository(supabase),
   };
 }

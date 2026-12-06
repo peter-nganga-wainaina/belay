@@ -23,6 +23,8 @@ import { type TasksRepository } from '@/tasks/Task';
 import { localDate } from '@/time/localDate';
 import { FakeTogetherStore } from '@/together/FakeTogetherRepository';
 import { type TogetherCard, type TogetherRepository } from '@/together/Together';
+import { FakeHomeScreenWidget } from '@/widget/FakeHomeScreenWidget';
+import { FakeWidgetPreferences } from '@/widget/FakeWidgetPreferences';
 import { FakeXpRepository } from '@/xp/FakeXpRepository';
 
 import { type AppServices } from '../ServicesContext';
@@ -165,6 +167,8 @@ export function fakeServices(
     unregister: async (token) => (await signedInPushTokens()).unregister(token),
   };
   const appUpdates = new FakeAppUpdates();
+  const homeScreenWidget = new FakeHomeScreenWidget();
+  const widgetPreferences = new FakeWidgetPreferences();
   const services: AppServices = {
     appUpdates,
     auth,
@@ -172,6 +176,7 @@ export function fakeServices(
     goals,
     habits,
     haptics,
+    homeScreenWidget,
     live,
     notificationSettings: new FakeNotificationSettingsRepository(),
     notificationTaps,
@@ -183,6 +188,7 @@ export function fakeServices(
     streaks,
     tasks,
     together,
+    widgetPreferences,
     // Reads the signed-in user's things through the wrappers above, so it follows sign-ins.
     xp: new FakeXpRepository({ habits, tasks, goals }),
   };
@@ -200,5 +206,7 @@ export function fakeServices(
     calendar,
     haptics,
     appUpdates,
+    homeScreenWidget,
+    widgetPreferences,
   };
 }

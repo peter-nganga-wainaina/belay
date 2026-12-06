@@ -18,6 +18,7 @@ import { createQueryClient, refetchWhenAppReturns } from '@/lib/queryClient';
 import { realServices } from '@/services/realServices';
 import { ServicesContext } from '@/services/ServicesContext';
 import { useTheme } from '@/theme/useTheme';
+import { useHomeScreenWidgetSync } from '@/widget/useHomeScreenWidgetSync';
 
 // Keep the splash screen up until Lexend and the saved session are ready, so text never flashes
 // in a fallback font and signed-in users never glimpse the sign-in screen.
@@ -44,6 +45,7 @@ function RootStack() {
   const palette = useTheme();
   const { state } = useAuth();
   const queryClient = useQueryClient();
+  useHomeScreenWidgetSync();
   const [fontsLoaded, fontError] = useFonts({
     Lexend_400Regular,
     Lexend_500Medium,

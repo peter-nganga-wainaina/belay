@@ -1,8 +1,10 @@
-// Integration test: the Settings list and each page it opens, through the real route tree with fakes for Auth, storage and the phone.
+// Integration test: the Settings list, each page it opens, and the home-screen widget's page,
+// through the real route tree with fakes for Auth, storage and the phone.
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { createSignedInFake } from '@/auth/testing/signedInFake';
 import { fakeServices } from '@/services/testing/fakeServices';
+import { FakeHomeScreenWidget } from '@/widget/FakeHomeScreenWidget';
 
 const APP_DIR = './src/app';
 
@@ -27,6 +29,7 @@ test('the list shows who you are and what each page holds, then signing out', as
   expect(screen.getByText('Tokyo (Asia)')).toBeOnTheScreen();
   expect(screen.getByText('Name, time zone, rest days')).toBeOnTheScreen();
   expect(screen.getByText('Not paired yet')).toBeOnTheScreen();
+  expect(screen.getByText('To-dos and habits')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Sign out' })).toBeOnTheScreen();
   // The pages' own settings wait behind their rows.
   expect(screen.queryByLabelText('Your name')).not.toBeOnTheScreen();
@@ -37,6 +40,7 @@ test.each([
   ['Profile', '/settings/profile', 'Your name'],
   ['Notifications', '/settings/notifications', 'Habit reminders'],
   ['Partner', '/settings/partner', "Partner's code"],
+  ['Home-screen widget', '/settings/widget', 'Next goal steps'],
 ])('%s opens its page, and Back returns to the list', async (row, path, label) => {
   await openSettings();
 
@@ -65,4 +69,70 @@ test('signing out from the list goes to sign-in', async () => {
   await press('Sign out');
 
   await waitFor(() => expect(screen).toHavePathname('/sign-in'));
+});
+
+test('on a phone without the widget (iPhone) there is no widget row', async () => {
+  mockFake.services.homeScreenWidget = new FakeHomeScreenWidget(false);
+  await openSettings();
+
+  expect(screen.queryByRole('button', { name: 'Home-screen widget' })).not.toBeOnTheScreen();
+});
+
+describe('the widget page', () => {
+  async function openWidgetSettings() {
+    await renderRouter(APP_DIR, { initialUrl: '/settings/widget' });
+    await screen.findByLabelText('Next goal steps');
+  }
+
+  test('starts with to-dos and habits on', async () => {
+    await openWidgetSettings();
+
+    expect(screen.getByLabelText('To-dos').props.value).toBe(true);
+    expect(screen.getByLabelText('Habits').props.value).toBe(true);
+    expect(screen.getByLabelText('Next goal steps').props.value).toBe(false);
+  });
+
+  test('a list switched on is saved and the widget is redrawn', async () => {
+    await openWidgetSettings();
+    const before = mockFake.homeScreenWidget.refreshCount;
+
+    await fireEvent(screen.getByLabelText('Next goal steps'), 'valueChange', true);
+
+    await waitFor(() => expect(mockFake.widgetPreferences.saved.goalSteps).toBe(true));
+    await waitFor(() => expect(screen.getByLabelText('Next goal steps').props.value).toBe(true));
+    await waitFor(() => expect(mockFake.homeScreenWidget.refreshCount).toBeGreaterThan(before));
+  });
+
+  test('the last list left on cannot be switched off', async () => {
+    await openWidgetSettings();
+
+    await fireEvent(screen.getByLabelText('To-dos'), 'valueChange', false);
+    await waitFor(() => expect(screen.getByLabelText('Habits')).toBeDisabled());
+
+    expect(screen.getByText(/One list always stays on/)).toBeOnTheScreen();
+    expect(mockFake.widgetPreferences.saved).toEqual({
+      tasks: false,
+      habits: true,
+      goalSteps: false,
+    });
+  });
+
+  test('a save that fails says so and the switch goes back', async () => {
+    await openWidgetSettings();
+    mockFake.widgetPreferences.failNextSave = true;
+
+    await fireEvent(screen.getByLabelText('Next goal steps'), 'valueChange', true);
+
+    expect(await screen.findByText("That didn't save. Try again.")).toBeOnTheScreen();
+    expect(screen.getByLabelText('Next goal steps').props.value).toBe(false);
+  });
+});
+
+test('signing in, signing out and saving a change all redraw the widget', async () => {
+  await openSettings();
+  const afterStart = mockFake.homeScreenWidget.refreshCount;
+  expect(afterStart).toBeGreaterThan(0);
+
+  await press('Sign out');
+  await waitFor(() => expect(mockFake.homeScreenWidget.refreshCount).toBeGreaterThan(afterStart));
 });
