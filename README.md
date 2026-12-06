@@ -21,14 +21,15 @@ involving touch, haptics, notifications or animation on a phone.
 
 ## Check it
 
-| Command              | What it does                     |
-| -------------------- | -------------------------------- |
-| `npm test`           | Jest: unit and integration tests |
-| `npm run test:watch` | Reruns tests as you save         |
-| `npm run typecheck`  | TypeScript, strict               |
-| `npm run lint`       | ESLint (Expo config + Prettier)  |
-| `npm run format`     | Prettier, writes fixes           |
-| `npm run check`      | Everything CI runs, in one go    |
+| Command                  | What it does                                                   |
+| ------------------------ | -------------------------------------------------------------- |
+| `npm test`               | Jest: unit and integration tests                               |
+| `npm run test:watch`     | Reruns tests as you save                                       |
+| `npm run typecheck`      | TypeScript, strict                                             |
+| `npm run lint`           | ESLint (Expo config + Prettier)                                |
+| `npm run format`         | Prettier, writes fixes                                         |
+| `npm run check`          | Everything CI runs, in one go                                  |
+| `npm run widget:preview` | Redraws the Android widget's picker image from its real layout |
 
 CI (`.github/workflows/ci.yml`) runs `npm run check`'s steps on every push.
 
