@@ -15,6 +15,7 @@ import { type ProfileRepository } from '@/profile/Profile';
 import { type AppUpdates } from '@/release/AppUpdates';
 import { type StreakService } from '@/streaks/Streak';
 import { type TasksRepository } from '@/tasks/Task';
+import { type PartnerDayRepository } from '@/together/PartnerDay';
 import { type TogetherRepository } from '@/together/Together';
 import { type HomeScreenWidget } from '@/widget/HomeScreenWidget';
 import { type WidgetPreferencesStore } from '@/widget/widgetPreferences';
@@ -34,6 +35,8 @@ export type AppServices = {
   live: LiveUpdates;
   notificationSettings: NotificationSettingsRepository;
   notificationTaps: NotificationTaps;
+  /** The partner's shared habits and to-dos for their day. */
+  partnerDay: PartnerDayRepository;
   partnership: PartnershipRepository;
   profile: ProfileRepository;
   /** This phone's push token, and the user's registered phones. */

@@ -11,7 +11,7 @@ import {
   type NewHabit,
 } from './Habit';
 
-type HabitRow = {
+export type HabitRow = {
   id: string;
   title: string;
   minutes: number | null;
@@ -21,7 +21,7 @@ type HabitRow = {
   created_at: string;
 };
 
-const COLUMNS = 'id, title, minutes, remind_at, shared, times_per_week, created_at';
+export const HABIT_COLUMNS = 'id, title, minutes, remind_at, shared, times_per_week, created_at';
 
 /** HabitsRepository backed by `habits` and `habit_logs`. Lists are the signed-in user's own. */
 export class SupabaseHabitsRepository implements HabitsRepository {
@@ -31,7 +31,7 @@ export class SupabaseHabitsRepository implements HabitsRepository {
     const { data, error } = await this.client
       .from('habits')
       .insert({ title, minutes, remind_at: remindAt, shared, times_per_week: timesPerWeek })
-      .select(COLUMNS)
+      .select(HABIT_COLUMNS)
       .single<HabitRow>();
     if (error) throw new Error(`Could not add the habit: ${error.message}`, { cause: error });
     return toHabit(data);
@@ -40,7 +40,7 @@ export class SupabaseHabitsRepository implements HabitsRepository {
   async listActive(): Promise<Habit[]> {
     const { data, error } = await this.client
       .from('habits')
-      .select(COLUMNS)
+      .select(HABIT_COLUMNS)
       .eq('owner_id', await signedInUserId(this.client))
       .is('archived_at', null)
       .returns<HabitRow[]>();
@@ -78,7 +78,7 @@ export class SupabaseHabitsRepository implements HabitsRepository {
       // Undefined fields are left out of the request, so they stay as they are.
       .update({ title, minutes, remind_at: remindAt, shared })
       .eq('id', habitId)
-      .select(COLUMNS)
+      .select(HABIT_COLUMNS)
       // Another user's habit matches no rows under RLS, which .single() reports as an error.
       .single<HabitRow>();
     if (error) throw new Error(`Could not change the habit: ${error.message}`, { cause: error });
@@ -92,7 +92,7 @@ export class SupabaseHabitsRepository implements HabitsRepository {
   }
 }
 
-function toHabit(row: HabitRow): Habit {
+export function toHabit(row: HabitRow): Habit {
   return {
     id: row.id,
     title: row.title,

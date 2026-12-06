@@ -21,6 +21,7 @@ import { SupabaseProfileRepository } from '@/profile/SupabaseProfileRepository';
 import { realAppUpdates } from '@/release/realAppUpdates';
 import { SupabaseStreakService } from '@/streaks/SupabaseStreakService';
 import { SupabaseTasksRepository } from '@/tasks/SupabaseTasksRepository';
+import { SupabasePartnerDayRepository } from '@/together/SupabasePartnerDayRepository';
 import { SupabaseTogetherRepository } from '@/together/SupabaseTogetherRepository';
 import { AndroidHomeScreenWidget } from '@/widget/AndroidHomeScreenWidget';
 import { NoHomeScreenWidget } from '@/widget/HomeScreenWidget';
@@ -62,6 +63,7 @@ export function realServices(): AppServices {
     live: new SupabaseLiveUpdates(supabase),
     notificationSettings: new SupabaseNotificationSettingsRepository(supabase),
     notificationTaps: isPhone ? new ExpoNotificationTaps() : new NoNotificationTaps(),
+    partnerDay: new SupabasePartnerDayRepository(supabase),
     partnership: new SupabasePartnershipRepository(supabase),
     profile,
     pushToken: new ExpoPushTokenSource(),

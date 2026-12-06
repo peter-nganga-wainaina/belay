@@ -4,7 +4,7 @@ import { signedInUserId } from '@/lib/signedInUserId';
 
 import { type NewTask, type Task, type TaskChanges, type TasksRepository } from './Task';
 
-type TaskRow = {
+export type TaskRow = {
   id: string;
   title: string;
   due_date: string | null;
@@ -13,7 +13,7 @@ type TaskRow = {
   created_at: string;
 };
 
-const COLUMNS = 'id, title, due_date, shared, done_at, created_at';
+export const TASK_COLUMNS = 'id, title, due_date, shared, done_at, created_at';
 
 /** TasksRepository backed by the `tasks` table. Lists are the signed-in user's own. */
 export class SupabaseTasksRepository implements TasksRepository {
@@ -23,7 +23,7 @@ export class SupabaseTasksRepository implements TasksRepository {
     const { data, error } = await this.client
       .from('tasks')
       .insert({ title, due_date: dueDate, shared })
-      .select(COLUMNS)
+      .select(TASK_COLUMNS)
       .single<TaskRow>();
     if (error) throw new Error(`Could not add the task: ${error.message}`, { cause: error });
     return toTask(data);
@@ -32,7 +32,7 @@ export class SupabaseTasksRepository implements TasksRepository {
   async listOpenOrDoneSince(doneSince: Date): Promise<Task[]> {
     const { data, error } = await this.client
       .from('tasks')
-      .select(COLUMNS)
+      .select(TASK_COLUMNS)
       .eq('owner_id', await signedInUserId(this.client))
       .or(`done_at.is.null,done_at.gte.${doneSince.toISOString()}`)
       .returns<TaskRow[]>();
@@ -46,7 +46,7 @@ export class SupabaseTasksRepository implements TasksRepository {
       .from('tasks')
       .update({ done_at: isDone ? new Date().toISOString() : null })
       .eq('id', taskId)
-      .select(COLUMNS)
+      .select(TASK_COLUMNS)
       // Row Level Security hides other users' tasks, so updating one matches no rows and
       // .single() turns that into an error instead of a silent no-op.
       .single<TaskRow>();
@@ -60,7 +60,7 @@ export class SupabaseTasksRepository implements TasksRepository {
       // Undefined fields are left out of the request, so they stay as they are.
       .update({ title, due_date: dueDate, shared })
       .eq('id', taskId)
-      .select(COLUMNS)
+      .select(TASK_COLUMNS)
       // As in setDone: another user's task matches no rows, which .single() reports.
       .single<TaskRow>();
     if (error) throw new Error(`Could not change the task: ${error.message}`, { cause: error });
@@ -80,7 +80,7 @@ export class SupabaseTasksRepository implements TasksRepository {
   }
 }
 
-function toTask(row: TaskRow): Task {
+export function toTask(row: TaskRow): Task {
   return {
     id: row.id,
     title: row.title,

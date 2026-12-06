@@ -21,6 +21,7 @@ import { FakeRestDayStore } from '@/streaks/FakeStreakService';
 import { FakeTaskStore } from '@/tasks/FakeTasksRepository';
 import { type TasksRepository } from '@/tasks/Task';
 import { localDate } from '@/time/localDate';
+import { FakePartnerDayRepository } from '@/together/FakePartnerDayRepository';
 import { FakeTogetherStore } from '@/together/FakeTogetherRepository';
 import { type TogetherCard, type TogetherRepository } from '@/together/Together';
 import { FakeHomeScreenWidget } from '@/widget/FakeHomeScreenWidget';
@@ -151,6 +152,20 @@ export function fakeServices(
     setHeart: async (id, hearted) => (await signedInTogether()).setHeart(id, hearted),
     send: async (action) => (await signedInTogether()).send(action),
   };
+  // The partner's profile isn't faked, so their day is in this time zone; tests may change it.
+  const partnerProfile = { timeZone: 'UTC' };
+  const partnerDay = new FakePartnerDayRepository(async () => {
+    const session = await auth.getSession();
+    if (!session) throw new Error('Not signed in');
+    const partnerId = partnershipStore.partnerOf(session.user.id);
+    if (!partnerId) return null;
+    return {
+      name: partnershipStore.nameOf(partnerId),
+      timeZone: partnerProfile.timeZone,
+      habits: habitStore.repositoryFor(partnerId, partnerProfile.timeZone),
+      tasks: taskStore.repositoryFor(partnerId),
+    };
+  });
   const live = new FakeLiveUpdates();
   const calendar = new FakePhoneCalendar();
   const haptics = new FakeHaptics();
@@ -180,6 +195,7 @@ export function fakeServices(
     live,
     notificationSettings: new FakeNotificationSettingsRepository(),
     notificationTaps,
+    partnerDay,
     partnership,
     profile: profileRepository,
     pushToken: { current: async () => FAKE_PHONE },
@@ -208,5 +224,6 @@ export function fakeServices(
     appUpdates,
     homeScreenWidget,
     widgetPreferences,
+    partnerProfile,
   };
 }
