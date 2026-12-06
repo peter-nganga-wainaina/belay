@@ -233,3 +233,31 @@ questions under 5.5b once agreed.
 Privacy pass for going public (2026-11-30): all 81 commits' contents and messages were searched for
 personal details and secrets. One test fixture used a time zone on the private list; it's replaced
 at `HEAD` but remains in history. Commit authors use GitHub's no-reply address.
+
+## Milestone 7: Belay 1.2 🔨
+
+A home-screen widget on Android, a tidier Settings, and the partner's day on Together.
+
+Agreed (owner, 2026-12-06):
+
+1. **Widget:** Android only for now, the user's own items only. Settings picks which of Today's
+   lists it shows: to-dos, habits, next goal steps (to-dos and habits by default; one always
+   stays on). It shows what's left today; tapping it opens Belay.
+2. **Settings:** a short list (Profile, Notifications, Partner, Home-screen widget), each row
+   opening its own page with the settings it has today; Sign out at the bottom.
+3. **Partner's day:** a section on Together listing the partner's shared habits and to-dos for
+   their own day, read-only. Items stay private unless shared, as now.
+
+| #    | Slice                                                                                                          | Status |
+| ---- | -------------------------------------------------------------------------------------------------------------- | ------ |
+| 7.1  | Settings as a list of pages: Profile, Notifications, Partner, each with a back link; Sign out on the list      | ⬜     |
+| 7.2a | The widget's list as plain logic: preferences, what's left today in the user's day, loading it                 | ⬜     |
+| 7.2b | The widget's layout in light and dark, and preview pictures drawn from it (`npm run widget:preview`)           | ⬜     |
+| 7.2c | The widget in the app: config plugin, background refresh, Settings › Home-screen widget, redrawn after changes | ⬜     |
+| 7.3a | The partner's day as data: shared habits, logs and to-dos in their time zone, repository, fake and view logic  | ⬜     |
+| 7.3b | Together: the partner's day section, read-only, updating live                                                  | ⬜     |
+| 7.4  | Version 1.2.0, then a tag to build the APK (the widget is native, so it can't arrive over the air)             | ⬜     |
+
+Phone checks for 7.2: the widget can only be seen on a real Android phone (or emulator) with a
+build that has it. Check adding it, resizing it, dark mode, a tick in the app redrawing it, and
+the list turning over after midnight.
