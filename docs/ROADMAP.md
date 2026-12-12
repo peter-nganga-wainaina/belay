@@ -263,3 +263,27 @@ Agreed (owner, 2026-12-06):
 Phone checks for 7.2: the widget can only be seen on a real Android phone (or emulator) with a
 build that has it. Check adding it, resizing it, dark mode, a tick in the app redrawing it, and
 the list turning over after midnight.
+
+## Milestone 8: Belay 1.2.1, reminders that get noticed 🔨
+
+An Android user reported getting no habit reminders, even one set two minutes ahead. The
+reminders did arrive, but only in the notification list: their category was made at Default
+importance, which never pops up on screen. And with no exact-alarm permission, Android 12+
+only fires them roughly, often well after the set time.
+
+Agreed (owner, 2026-12-12):
+
+1. Reminders pop up on Android. Android won't let an app raise a category's importance once
+   made, so reminders move to a new High-importance category and the old one is removed. This
+   is JavaScript only, so it reaches phones over the air.
+2. Reminders fire on the minute on Android: the exact-alarm permissions are declared. Belay is
+   installed from GitHub, not the Play Store, so `USE_EXACT_ALARM` is allowed. Needs an APK.
+3. Settings › Notifications gets a "Send a test reminder" button that sends one in a minute
+   through the same category, and says what to check on the phone if it doesn't come.
+
+| #   | Slice                                                                                        | Status |
+| --- | -------------------------------------------------------------------------------------------- | ------ |
+| 8.1 | Reminders pop up: a new High-importance Android category, the old one removed (over the air) | ⬜     |
+| 8.2 | Reminders on the minute: exact-alarm permissions declared, checked in the Android build      | ⬜     |
+| 8.3 | Settings › Notifications: "Send a test reminder", arriving in a minute                       | ⬜     |
+| 8.4 | Version 1.2.1, then a tag to build the APK                                                   | ⬜     |
