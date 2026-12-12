@@ -286,4 +286,4 @@ Agreed (owner, 2026-12-12):
 | 8.1 | Reminders pop up: a new High-importance Android category, the old one removed (over the air) | ✅     |
 | 8.2 | Reminders on the minute: exact-alarm permissions declared, checked in the Android build      | ✅     |
 | 8.3 | Settings › Notifications: "Send a test reminder", arriving in a minute                       | ✅     |
-| 8.4 | Version 1.2.1, then a tag to build the APK                                                   | ⬜     |
+| 8.4 | Version 1.2.1, then a tag to build the APK                                                   | 🔨     |
