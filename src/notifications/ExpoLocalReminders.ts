@@ -1,6 +1,7 @@
 import {
   AndroidImportance,
   cancelAllScheduledNotificationsAsync,
+  deleteNotificationChannelAsync,
   getPermissionsAsync,
   type NotificationPermissionsStatus,
   type PermissionStatus,
@@ -15,7 +16,11 @@ import { Platform } from 'react-native';
 import { type LocalReminders, type NotificationPermission } from './LocalReminders';
 import { type Reminder } from './reminderPlan';
 
-const ANDROID_CHANNEL = 'reminders';
+// High importance, so reminders pop up on screen. Android won't let an app raise the importance
+// of a category it has already made, so reminders moved here from the Default-importance
+// 'reminders' category, which is removed.
+export const ANDROID_CHANNEL = 'habit-reminders';
+const OLD_ANDROID_CHANNEL = 'reminders';
 
 function toPermission({ status }: NotificationPermissionsStatus) {
   const permissions: Record<PermissionStatus, NotificationPermission> = {
@@ -26,7 +31,7 @@ function toPermission({ status }: NotificationPermissionsStatus) {
   return permissions[status];
 }
 
-/** LocalReminders on a phone, through expo-notifications. Checked on a phone, not in unit tests. */
+/** LocalReminders on a phone, through expo-notifications. Delivery itself is checked on a phone. */
 export class ExpoLocalReminders implements LocalReminders {
   // Replacing is cancel-then-schedule; running two at once could leave a mix of both plans.
   private replacing: Promise<void> = Promise.resolve();
@@ -69,8 +74,9 @@ export class ExpoLocalReminders implements LocalReminders {
     if (Platform.OS !== 'android') return Promise.resolve();
     this.channelReady ??= setNotificationChannelAsync(ANDROID_CHANNEL, {
       name: 'Habit reminders',
-      importance: AndroidImportance.DEFAULT,
-    });
+      description: 'A reminder at each habit’s time, and the evening check-in',
+      importance: AndroidImportance.HIGH,
+    }).then(() => deleteNotificationChannelAsync(OLD_ANDROID_CHANNEL));
     return this.channelReady;
   }
 }
