@@ -49,14 +49,17 @@ jobs:
         run: >-
           npm run eas -- build --local --non-interactive
           --platform android --profile production --output belay.apk
-      # Fail here rather than ship an app that can't get pushes or talks to the local database.
-      - name: Check the APK has Firebase and the hosted backend
+      # Fail here rather than ship an app that can't get pushes, fires reminders late or talks to
+      # the local database.
+      - name: Check the APK has Firebase, exact alarms and the hosted backend
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
           "$aapt2" dump resources belay.apk | grep -q google_app_id \
             || { echo '::error::The APK has no Firebase config'; exit 1; }
+          "$aapt2" dump permissions belay.apk | grep -q android.permission.USE_EXACT_ALARM \
+            || { echo '::error::The APK has no exact-alarm permission'; exit 1; }
           unzip -p belay.apk assets/index.android.bundle > bundle
           npm run eas -- env:exec production 'scripts/release/check-bundle.sh bundle' --non-interactive
           others=$(unzip -Z1 belay.apk 'lib/*' | cut -d/ -f2 | sort -u | grep -vx arm64-v8a || true)

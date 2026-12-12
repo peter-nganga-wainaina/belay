@@ -61,8 +61,9 @@ export class ExpoLocalReminders implements LocalReminders {
           type: SchedulableTriggerInputTypes.DATE,
           date: reminder.at,
           channelId: ANDROID_CHANNEL,
-          // Android: exact when the phone allows exact alarms, otherwise within a few minutes.
-          // 'alarmClock' would be exact but puts an alarm icon in the status bar.
+          // Android: exact, since the app declares the exact-alarm permissions (app.json). If a
+          // phone ever refuses them, Android fires it roughly instead, which can be much later.
+          // 'alarmClock' would be exact too but puts an alarm icon in the status bar.
           delivery: 'bestEffort',
         },
       });
