@@ -36,6 +36,9 @@ export class ExpoLocalReminders implements LocalReminders {
   // Replacing is cancel-then-schedule; running two at once could leave a mix of both plans.
   private replacing: Promise<void> = Promise.resolve();
   private channelReady: Promise<unknown> | undefined;
+  // Tests sent from Settings. Replacing the plan cancels everything, so ones still to come are
+  // scheduled again with it.
+  private tests: Reminder[] = [];
 
   async permission(): Promise<NotificationPermission> {
     return toPermission(await getPermissionsAsync());
@@ -50,24 +53,23 @@ export class ExpoLocalReminders implements LocalReminders {
     return this.replacing;
   }
 
+  sendTest(reminder: Reminder): Promise<void> {
+    this.replacing = this.replacing
+      .catch(() => undefined)
+      .then(async () => {
+        await this.ensureChannel();
+        await schedule(reminder);
+        this.tests.push(reminder);
+      });
+    return this.replacing;
+  }
+
   private async replace(reminders: readonly Reminder[]) {
     await this.ensureChannel();
     await cancelAllScheduledNotificationsAsync();
-    for (const reminder of reminders) {
-      await scheduleNotificationAsync({
-        identifier: reminder.id,
-        content: { title: reminder.title, body: reminder.body, data: { url: '/' } },
-        trigger: {
-          type: SchedulableTriggerInputTypes.DATE,
-          date: reminder.at,
-          channelId: ANDROID_CHANNEL,
-          // Android: exact, since the app declares the exact-alarm permissions (app.json). If a
-          // phone ever refuses them, Android fires it roughly instead, which can be much later.
-          // 'alarmClock' would be exact too but puts an alarm icon in the status bar.
-          delivery: 'bestEffort',
-        },
-      });
-    }
+    const now = new Date();
+    this.tests = this.tests.filter((test) => test.at > now);
+    for (const reminder of [...reminders, ...this.tests]) await schedule(reminder);
   }
 
   /** Android groups notifications into channels the user can tune; reminders get their own. */
@@ -80,6 +82,22 @@ export class ExpoLocalReminders implements LocalReminders {
     }).then(() => deleteNotificationChannelAsync(OLD_ANDROID_CHANNEL));
     return this.channelReady;
   }
+}
+
+function schedule(reminder: Reminder) {
+  return scheduleNotificationAsync({
+    identifier: reminder.id,
+    content: { title: reminder.title, body: reminder.body, data: { url: '/' } },
+    trigger: {
+      type: SchedulableTriggerInputTypes.DATE,
+      date: reminder.at,
+      channelId: ANDROID_CHANNEL,
+      // Android: exact, since the app declares the exact-alarm permissions (app.json). If a
+      // phone ever refuses them, Android fires it roughly instead, which can be much later.
+      // 'alarmClock' would be exact too but puts an alarm icon in the status bar.
+      delivery: 'bestEffort',
+    },
+  });
 }
 
 /**
@@ -108,4 +126,6 @@ export class UnavailableLocalReminders implements LocalReminders {
   }
 
   async replaceAll(): Promise<void> {}
+
+  async sendTest(): Promise<void> {}
 }

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { type NotificationSettings } from '@/notifications/NotificationSettings';
 import {
   useNotificationPermission,
   useNotificationSettings,
+  useSendTestReminder,
   useUpdateNotificationSettings,
 } from '@/notifications/useNotificationSettings';
 import { stepTime, type TimeOfDay } from '@/time/timeOfDay';
@@ -40,6 +41,48 @@ export function NotificationSettingsSection() {
       ) : (
         <ActivityIndicator accessibilityLabel="Loading" color={palette.accent} />
       )}
+      {permission && permission !== 'unavailable' ? <TestReminder /> : null}
+    </View>
+  );
+}
+
+// Where to look when a test doesn't come. Android's battery savers and per-category switches are
+// the usual reasons; an iPhone has one switch.
+const IF_IT_DOESNT_COME =
+  Platform.OS === 'android'
+    ? 'If it doesn’t come, long-press Belay’s icon and open App info. Set Battery to Unrestricted, and check Notifications › Habit reminders is on.'
+    : 'If it doesn’t come, check Belay’s notifications are on in your phone’s Settings.';
+
+/** Sends one reminder a minute from now, so anyone can check this phone shows them. */
+function TestReminder() {
+  const send = useSendTestReminder();
+  return (
+    <View style={styles.test}>
+      <AppText weight="bold" size={15}>
+        Check this phone
+      </AppText>
+      <AppText muted size={14}>
+        Sends a reminder in a minute, the same way habit reminders come.
+      </AppText>
+      <PressButton
+        label="Send a test reminder"
+        variant="ghost"
+        disabled={send.isPending}
+        onPress={() => send.mutate()}
+      />
+      {send.isError ? <FormError message="Couldn't send the test. Try again." /> : null}
+      {send.data === 'sent' ? (
+        <AppText size={14} accessibilityLiveRegion="polite">
+          On its way: it should arrive in about a minute. Lock your phone or leave Belay to see it
+          as a reminder would come. {IF_IT_DOESNT_COME}
+        </AppText>
+      ) : null}
+      {send.data === 'blocked' ? (
+        <AppText size={14} accessibilityLiveRegion="polite">
+          Notifications are off for Belay on this phone, so the test can&apos;t come. Turn them on
+          in your phone&apos;s settings.
+        </AppText>
+      ) : null}
     </View>
   );
 }
@@ -156,6 +199,7 @@ function TimeStepper({ label, name, time, onChange }: TimeStepperProps) {
 }
 
 const styles = StyleSheet.create({
+  test: { gap: 8, marginTop: 12 },
   section: { gap: 10 },
   quietRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', gap: 12 },
   saveRow: { gap: 8 },

@@ -52,6 +52,28 @@ describe('on Android', () => {
   });
 });
 
+test('a test reminder goes in the same category, and survives the plan being replaced', async () => {
+  jest.useFakeTimers({
+    now: new Date('2026-12-12T08:59:30Z'),
+    doNotFake: ['nextTick', 'setImmediate'],
+  });
+  const test = { ...REMINDER, id: 'test:1', at: new Date('2026-12-12T09:00:00Z') };
+  const reminders = new ExpoLocalReminders();
+  await reminders.sendTest(test);
+  await reminders.replaceAll([REMINDER]);
+  const scheduledIds = () =>
+    mocked.scheduleNotificationAsync.mock.calls.map(([request]) => request.identifier);
+
+  expect(scheduledIds()).toEqual(['test:1', REMINDER.id, 'test:1']);
+
+  // Once its time has passed it isn't scheduled again.
+  mocked.scheduleNotificationAsync.mockClear();
+  jest.setSystemTime(new Date('2026-12-12T09:00:01Z'));
+  await reminders.replaceAll([REMINDER]);
+  expect(scheduledIds()).toEqual([REMINDER.id]);
+  jest.useRealTimers();
+});
+
 test('other phones have no categories to set up', async () => {
   await new ExpoLocalReminders().replaceAll([REMINDER]);
 
