@@ -4,6 +4,7 @@ import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
 
 import { type NotificationSettingsChanges, type QuietHours } from './NotificationSettings';
+import { sendTestReminder } from './testReminder';
 
 const notificationSettingsKey = (userId: string) => ['notificationSettings', userId] as const;
 
@@ -40,4 +41,14 @@ export function useNotificationPermission() {
 export function useReminderQuietHours(): QuietHours | undefined {
   const settings = useNotificationSettings().data;
   return settings?.remindersOn ? settings.quietHours : undefined;
+}
+
+/** Sends a test reminder; the permission is read again after, since sending may have asked. */
+export function useSendTestReminder() {
+  const { reminders } = useServices();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => sendTestReminder(reminders, new Date()),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['notificationPermission'] }),
+  });
 }

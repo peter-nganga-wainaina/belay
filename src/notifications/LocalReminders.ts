@@ -8,6 +8,8 @@ export interface LocalReminders {
   permission(): Promise<NotificationPermission>;
   /** Asks the user, the first time; afterwards the phone answers without asking. */
   requestPermission(): Promise<NotificationPermission>;
-  /** Cancels every waiting reminder and schedules these instead. */
+  /** Cancels every waiting reminder and schedules these instead. A test still to come stays. */
   replaceAll(reminders: readonly Reminder[]): Promise<void>;
+  /** Schedules a one-off test, shown exactly like a habit reminder. Needs permission first. */
+  sendTest(reminder: Reminder): Promise<void>;
 }

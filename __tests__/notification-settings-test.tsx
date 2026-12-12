@@ -95,3 +95,42 @@ test('with notifications allowed, there is no such note', async () => {
 
   expect(screen.queryByText(/Notifications are off/)).not.toBeOnTheScreen();
 });
+
+describe('the test reminder', () => {
+  test('sends one a minute from now and says what to check if it does not come', async () => {
+    const reminders = new FakeLocalReminders('granted');
+    mockServices.reminders = reminders;
+    await openSettings();
+
+    await press('Send a test reminder');
+
+    expect(await screen.findByText(/On its way/)).toBeOnTheScreen();
+    expect(reminders.tests).toHaveLength(1);
+    const [test] = reminders.tests;
+    expect(test.at.getTime() - Date.now()).toBeGreaterThan(50_000);
+    expect(test.at.getTime() - Date.now()).toBeLessThanOrEqual(60_000);
+  });
+
+  test('asks for permission the first time, and says when notifications are off', async () => {
+    const reminders = new FakeLocalReminders('undetermined', 'denied');
+    mockServices.reminders = reminders;
+    await openSettings();
+
+    await press('Send a test reminder');
+
+    expect(await screen.findByText(/so the test can.t come/)).toBeOnTheScreen();
+    expect(reminders.timesAsked).toBe(1);
+    expect(reminders.tests).toEqual([]);
+  });
+
+  test('a test that fails to send says so', async () => {
+    const reminders = new FakeLocalReminders('granted');
+    reminders.failNextTest = true;
+    mockServices.reminders = reminders;
+    await openSettings();
+
+    await press('Send a test reminder');
+
+    expect(await screen.findByText("Couldn't send the test. Try again.")).toBeOnTheScreen();
+  });
+});
