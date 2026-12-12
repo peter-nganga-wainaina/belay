@@ -62,3 +62,14 @@ test('a normal iPhone build keeps the push permission and every plugin from app.
   expect(await iosEntitlements(config)).toHaveProperty('aps-environment', 'development');
   expect(config.plugins).toEqual(base.plugins);
 });
+
+test('Android may fire reminders on the minute, so they ask for exact alarms', () => {
+  // USE_EXACT_ALARM is granted on install from Android 13; SCHEDULE_EXACT_ALARM covers 12.
+  // Without either, Android 12+ fires reminders only roughly, often well after their time.
+  expect(resolve().android?.permissions).toEqual(
+    expect.arrayContaining([
+      'android.permission.USE_EXACT_ALARM',
+      'android.permission.SCHEDULE_EXACT_ALARM',
+    ]),
+  );
+});
