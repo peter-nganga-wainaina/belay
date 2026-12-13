@@ -316,5 +316,5 @@ Agreed (owner, 2026-12-13):
 | 9.2b | Freezes in the app's data: streak rules and fakes, the XP wallet and buying, contract tests                   | ✅     |
 | 9.3  | Today: an ice-blue flame for covered days, and a one-off "Your streak is safe" note                           | ✅     |
 | 9.4  | XP beside the streak on Today; the streak screen's freezes and "Buy a freeze"                                 | ✅     |
-| 9.5  | Together: the partner's XP under their streak                                                                 | ⬜     |
+| 9.5  | Together: the partner's XP under their streak                                                                 | ✅     |
 | 9.6  | Version 1.3.0: the migration on the hosted project, then a tag to build the APK                               | ⬜     |

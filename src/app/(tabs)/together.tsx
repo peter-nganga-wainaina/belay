@@ -34,6 +34,7 @@ import {
   useTogetherSummary,
 } from '@/together/useTogether';
 import { usePartnerDay } from '@/together/usePartnerDay';
+import { formatXp } from '@/xp/Xp';
 
 export default function TogetherScreen() {
   const palette = useTheme();
@@ -92,10 +93,13 @@ function PersonCard({ card, isMe }: { card: TogetherCard; isMe: boolean }) {
   const palette = useTheme();
   const label = isMe ? `${card.name} (you)` : card.name;
   const share = card.habitsTotal === 0 ? 0 : card.habitsDone / card.habitsTotal;
+  // A server from before XP on cards sends none; the card then leaves it out.
+  const hasXp = typeof card.xp === 'number';
+  const xp = hasXp ? `, ${formatXp(card.xp)} XP` : '';
   return (
     <View
       accessible
-      accessibilityLabel={`${label}: ${days(card.streak)} streak, ${card.habitsDone} of ${card.habitsTotal} habits today`}
+      accessibilityLabel={`${label}: ${days(card.streak)} streak${xp}, ${card.habitsDone} of ${card.habitsTotal} habits today`}
       style={[styles.card, { borderColor: palette.line }]}
     >
       <Initial name={card.name} isMe={isMe} size={44} />
@@ -108,6 +112,14 @@ function PersonCard({ card, isMe }: { card: TogetherCard; isMe: boolean }) {
           {days(card.streak)}
         </AppText>
       </View>
+      {hasXp ? (
+        <View style={styles.streak}>
+          <Icon name="bolt" color={palette.accent} size={16} />
+          <AppText weight="semibold" size={14} style={{ color: palette.accent }}>
+            {formatXp(card.xp)} XP
+          </AppText>
+        </View>
+      ) : null}
       <View style={[styles.bar, { backgroundColor: palette.off }]}>
         <View
           style={[styles.barFill, { width: `${share * 100}%`, backgroundColor: palette.cocoa }]}
