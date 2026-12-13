@@ -29,3 +29,8 @@ export interface XpRepository {
   /** Buys one streak freeze for FREEZE_COST if the user has the XP and room to hold it. */
   buyFreeze(): Promise<FreezePurchase>;
 }
+
+/** 1240 → "1,240", without relying on the phone's Intl support. */
+export function formatXp(xp: number): string {
+  return String(Math.round(xp)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}

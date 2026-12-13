@@ -59,6 +59,7 @@ const glyphs = {
       />
     </G>
   ),
+  bolt: <Path stroke="none" fill="currentColor" d="M13.5 2 5 13.5h6L10 22l9-12h-6.2z" />,
   heart: (
     <Path
       stroke="none"

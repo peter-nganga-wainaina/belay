@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
+import { xpKey } from '@/xp/useXp';
 
 import { type Direction } from './camps';
 import { type Goal, type GoalChanges, type NewGoal } from './Goal';
@@ -66,7 +67,11 @@ export function useCompleteGoalStep() {
     onError: (_error, _stepId, context) => {
       queryClient.setQueryData(goalsKey(id), context?.previous);
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: goalsKey(id) }),
+        queryClient.invalidateQueries({ queryKey: xpKey(id) }),
+      ]),
   });
 }
 
