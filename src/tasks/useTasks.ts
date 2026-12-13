@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
+import { xpKey } from '@/xp/useXp';
 import { startOfLocalDay } from '@/time/localDate';
 
 import { type NewTask, type Task, type TaskChanges } from './Task';
@@ -52,7 +53,11 @@ export function useSetTaskDone() {
       // Put back what was there; the screen shows the failure.
       context?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: tasksKey(id) }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: tasksKey(id) }),
+        queryClient.invalidateQueries({ queryKey: xpKey(id) }),
+      ]),
   });
 }
 

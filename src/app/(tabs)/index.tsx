@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { campEvent, type CalendarEvent, habitEvent, taskEvent } from '@/calendar/calendarEvents';
 import { useAddToCalendar } from '@/calendar/useAddToCalendar';
@@ -17,6 +17,7 @@ import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { StreakPill } from '@/components/StreakPill';
 import { StreakSafeCard } from '@/components/StreakSafeCard';
+import { XpPill } from '@/components/XpPill';
 import { AllClearCard, UpNextCard } from '@/components/UpNextCard';
 import { nextGoalSteps } from '@/goals/goalViews';
 import { useCompleteGoalStep, useGoals } from '@/goals/useGoals';
@@ -31,6 +32,7 @@ import { useSetTaskDone, useTodayTasks } from '@/tasks/useTasks';
 import { type LocalDate, localDate, longDate } from '@/time/localDate';
 import { pickUpNext, type UpNextItem, upNextQueue } from '@/today/upNext';
 import { useTheme } from '@/theme/useTheme';
+import { useXpWallet } from '@/xp/useXp';
 
 export default function TodayScreen() {
   const palette = useTheme();
@@ -43,6 +45,7 @@ export default function TodayScreen() {
   // Not waited on: Today is usable without the streak, which fills in when it arrives.
   const streak = useStreak();
   const safeNote = useSafeStreakNote(streak.data);
+  const wallet = useXpWallet();
   const setTaskDone = useSetTaskDone();
   const setHabitDone = useSetHabitDone();
   const completeStep = useCompleteGoalStep();
@@ -161,8 +164,15 @@ export default function TodayScreen() {
       title="Today"
       subtitle={`Hi ${profile.data.name} · ${longDate(now, timeZone)}`}
       trailing={
-        streak.data ? (
-          <StreakPill streak={streak.data.streak} onPress={() => router.push('/streak')} />
+        streak.data || wallet.data ? (
+          <View style={styles.pills}>
+            {wallet.data ? (
+              <XpPill balance={wallet.data.balance} onPress={() => router.push('/streak')} />
+            ) : null}
+            {streak.data ? (
+              <StreakPill streak={streak.data.streak} onPress={() => router.push('/streak')} />
+            ) : null}
+          </View>
         ) : null
       }
     >
@@ -292,3 +302,7 @@ export default function TodayScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  pills: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+});

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
 import { streakKey } from '@/streaks/useStreak';
+import { xpKey } from '@/xp/useXp';
 import { type LocalDate, weekStart } from '@/time/localDate';
 
 import { type Habit, type HabitChanges, type HabitLog, type NewHabit } from './Habit';
@@ -69,6 +70,7 @@ export function useSetHabitDone() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: habitsKey(id) }),
         queryClient.invalidateQueries({ queryKey: streakKey(id) }),
+        queryClient.invalidateQueries({ queryKey: xpKey(id) }),
       ]),
   });
 }

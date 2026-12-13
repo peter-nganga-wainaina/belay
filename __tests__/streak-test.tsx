@@ -66,7 +66,7 @@ test('the pill opens a sheet explaining rest days', async () => {
   expect(screen.getByText(/1 rest day left this week/)).toBeOnTheScreen();
 });
 
-test('the sheet shows the XP earned so far', async () => {
+test('the sheet shows the XP balance and all that was earned', async () => {
   await openTodayWithHabit('Read');
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Read' }));
   await continuePastStreakScreen();
@@ -74,13 +74,14 @@ test('the sheet shows the XP earned so far', async () => {
 
   await fireEvent.press(screen.getByRole('button', { name: '1 day streak' }));
 
-  expect(await screen.findByText('10 XP earned so far')).toBeOnTheScreen();
+  expect(await screen.findByText('10 XP')).toBeOnTheScreen();
+  expect(screen.getByText('10 earned in all')).toBeOnTheScreen();
 });
 
 test('the XP is up to date each time the sheet opens', async () => {
   await openTodayWithHabit('Read');
   await fireEvent.press(screen.getByRole('button', { name: '0 day streak' }));
-  await screen.findByText('0 XP earned so far');
+  await screen.findByText('0 XP');
   await act(() => router.back());
   await fireEvent.press(await screen.findByRole('checkbox', { name: 'Read' }));
   await continuePastStreakScreen();
@@ -88,7 +89,93 @@ test('the XP is up to date each time the sheet opens', async () => {
 
   await fireEvent.press(screen.getByRole('button', { name: '1 day streak' }));
 
-  expect(await screen.findByText('10 XP earned so far')).toBeOnTheScreen();
+  expect(await screen.findByText('10 XP')).toBeOnTheScreen();
+});
+
+/** Finishes `count` to-dos, worth 10 XP each. */
+async function earn(xp: number) {
+  for (let i = 0; i < xp / 10; i++) {
+    const task = await mockServices.tasks.add({
+      title: `To-do ${i}`,
+      dueDate: null,
+      shared: false,
+    });
+    await mockServices.tasks.setDone(task.id, true);
+  }
+}
+
+describe('XP and freezes', () => {
+  test('Today shows the XP balance beside the streak, and it opens the streak screen', async () => {
+    await earn(1240);
+    await renderRouter(APP_DIR);
+
+    await fireEvent.press(
+      await screen.findByRole('button', { name: '1,240 XP. Open your streak and freezes' }),
+    );
+
+    expect(await screen.findByLabelText('Freezes')).toBeOnTheScreen();
+  });
+
+  test('ticking a habit adds to the XP on Today', async () => {
+    await openTodayWithHabit('Read');
+    await screen.findByRole('button', { name: /^0 XP/ });
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Read' }));
+    await continuePastStreakScreen();
+
+    expect(await screen.findByRole('button', { name: /^10 XP/ })).toBeOnTheScreen();
+  });
+
+  test('the streak screen shows rest days left and freezes held', async () => {
+    await renderRouter(APP_DIR);
+    await fireEvent.press(await screen.findByRole('button', { name: '0 day streak' }));
+
+    const card = await screen.findByLabelText('Freezes');
+    expect(within(card).getByText('1 of 1 left')).toBeOnTheScreen();
+    expect(within(card).getByLabelText('0 of 2 freezes held')).toBeOnTheScreen();
+  });
+
+  test('buying a freeze spends 200 XP and adds a freeze', async () => {
+    await earn(250);
+    await renderRouter(APP_DIR);
+    await fireEvent.press(await screen.findByRole('button', { name: '0 day streak' }));
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Buy a freeze · 200 XP' }));
+
+    expect(await screen.findByText('Freeze added. You hold 1 of 2.')).toBeOnTheScreen();
+    expect(screen.getByText('50 XP')).toBeOnTheScreen();
+    expect(screen.getByLabelText('1 of 2 freezes held')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Buy a freeze · 200 XP' })).toBeDisabled();
+  });
+
+  test('a user short of XP is told how to earn it', async () => {
+    await renderRouter(APP_DIR);
+    await fireEvent.press(await screen.findByRole('button', { name: '0 day streak' }));
+
+    expect(await screen.findByRole('button', { name: 'Buy a freeze · 200 XP' })).toBeDisabled();
+    expect(
+      screen.getByText('You need 200 XP. Each habit, to-do and camp earns 10.'),
+    ).toBeOnTheScreen();
+  });
+
+  test('a user holding two freezes is told to use one first', async () => {
+    await earn(600);
+    await renderRouter(APP_DIR);
+    await fireEvent.press(await screen.findByRole('button', { name: '0 day streak' }));
+    const buy = await screen.findByRole('button', { name: 'Buy a freeze · 200 XP' });
+
+    await fireEvent.press(buy);
+    await screen.findByText('Freeze added. You hold 1 of 2.');
+    await fireEvent.press(buy);
+
+    expect(
+      await screen.findByText(
+        'Freeze added. You hold the most you can (2). Use one before buying more.',
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('200 XP')).toBeOnTheScreen();
+    expect(buy).toBeDisabled();
+  });
 });
 
 describe('a covered day', () => {

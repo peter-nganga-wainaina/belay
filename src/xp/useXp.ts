@@ -1,16 +1,25 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSignedInUser } from '@/auth/useSignedInUser';
 import { useServices } from '@/services/ServicesContext';
 
-export function useXp() {
+/** Every XP query starts with this, so ticking things off can refresh them all at once. */
+export const xpKey = (userId: string) => ['xp', userId] as const;
+const walletKey = (userId: string) => [...xpKey(userId), 'wallet'] as const;
+
+/** The XP balance and freezes held. Ticks, to-dos and camps refresh it as they're done. */
+export function useXpWallet() {
   const { xp } = useServices();
   const { id } = useSignedInUser();
-  return useQuery({
-    queryKey: ['xp', id],
-    queryFn: () => xp.getMine(),
-    // Fetched afresh each time it's shown: nearly every change moves it, and only the streak
-    // sheet shows it, so this beats invalidating it from every habit, to-do and goal change.
-    staleTime: 0,
+  return useQuery({ queryKey: walletKey(id), queryFn: () => xp.getWallet(), staleTime: 0 });
+}
+
+export function useBuyFreeze() {
+  const { xp } = useServices();
+  const { id } = useSignedInUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => xp.buyFreeze(),
+    onSuccess: ({ wallet }) => queryClient.setQueryData(walletKey(id), wallet),
   });
 }
