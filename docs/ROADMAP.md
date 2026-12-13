@@ -291,3 +291,30 @@ Agreed (owner, 2026-12-12):
 8.4 status: `v1.2.1` is released (12-minute build, with the new exact-alarm check passing). The
 pop-up, timing and test button still need their first check on an Android phone, with the
 test button.
+
+## Milestone 9: Belay 1.3, freezes you can see and buy 🔨
+
+A smaller widget, streak freezes you can see and buy with XP, and XP shown beside the streak,
+for the user and the partner. Mockups agreed on the canvas "Belay 1.3 mockups".
+
+Agreed (owner, 2026-12-13):
+
+1. **Widget:** resizable down to 2×2 so it fits beside other widgets. Small (2×2): what's left,
+   the streak and the next item. Wider: a short list. 4×3 and taller: the full list, as now.
+2. **Freezes:** the free weekly rest days stay. A bought freeze costs 200 XP, at most 2 are held,
+   and one is used on a missed day only once the week's rest days are gone. A freeze only
+   covers days after it was bought. A covered day (rest day or freeze) shows an ice-blue flame,
+   and Today says once that the streak is safe.
+3. **XP:** a balance (earned minus spent on freezes) beside the streak on Today. The streak
+   screen shows freezes held and sells them.
+4. **Partner:** sees the partner's XP balance on Together, as with streaks. Not freezes.
+
+| #    | Slice                                                                                                         | Status |
+| ---- | ------------------------------------------------------------------------------------------------------------- | ------ |
+| 9.1  | Widget sizes: resizable from 2×2, 4×2 by default, a compact layout when narrow, preview pictures of each size | ⬜     |
+| 9.2a | Freezes in the database: buying (200 XP, hold 2), the XP balance, the streak using a freeze after rest days   | ⬜     |
+| 9.2b | Freezes in the app's data: streak rules and fakes, the XP wallet and buying, contract tests                   | ⬜     |
+| 9.3  | Today: an ice-blue flame for covered days, and a one-off "Your streak is safe" note                           | ⬜     |
+| 9.4  | XP beside the streak on Today; the streak screen's freezes and "Buy a freeze"                                 | ⬜     |
+| 9.5  | Together: the partner's XP under their streak                                                                 | ⬜     |
+| 9.6  | Version 1.3.0: the migration on the hosted project, then a tag to build the APK                               | ⬜     |
