@@ -5,7 +5,11 @@ import { type LocalDate } from '@/time/localDate';
 /** done, rest (a rest day covered it), missed, none (no habits yet), open (today, not done). */
 export type DayState = 'done' | 'rest' | 'missed' | 'none' | 'open';
 
-export type StreakDay = { day: LocalDate; state: DayState };
+/** What covered a rest-state day: a free weekly rest day or a streak freeze bought with XP. */
+export type CoveredBy = 'restDay' | 'freeze';
+
+/** Rest days say what covered them; the state stays 'rest' so older apps still read it. */
+export type StreakDay = { day: LocalDate; state: DayState; coveredBy?: CoveredBy };
 
 export type StreakSummary = {
   streak: number;
@@ -15,6 +19,6 @@ export type StreakSummary = {
 };
 
 export interface StreakService {
-  /** Uses rest days on missed days where the rules allow, then reports the streak. */
+  /** Covers missed days with rest days, then held freezes, where the rules allow; reports the streak. */
   refresh(): Promise<StreakSummary>;
 }

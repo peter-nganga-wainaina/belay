@@ -43,7 +43,7 @@ test('a missed day uses a rest day and keeps the streak going without adding to 
 
   expect(result.streak).toBe(2);
   expect(result.restDays).toEqual([yesterday]);
-  expect(result.days.at(-2)).toEqual({ day: yesterday, state: 'rest' });
+  expect(result.days.at(-2)).toEqual({ day: yesterday, state: 'rest', coveredBy: 'restDay' });
   expect(result.restDaysLeft).toBe(0);
 });
 
@@ -88,4 +88,70 @@ test('with no habits there is no streak', () => {
 
   expect(result.streak).toBe(0);
   expect(result.days.every((day) => day.state === 'none')).toBe(true);
+});
+
+describe('streak freezes', () => {
+  const twoDaysAgo = addDays(TODAY, -2);
+  const yesterday = addDays(TODAY, -1);
+  const freeze = (boughtOn: LocalDate, id = 'f1') => ({ id, boughtOn, usedOn: null });
+  const settleWith = (
+    missed: LocalDate[],
+    freezes: { id: string; boughtOn: LocalDate; usedOn: LocalDate | null }[],
+  ) =>
+    settleStreak({
+      today: TODAY,
+      allowance: 1,
+      restDays: [],
+      freezes,
+      dayStatus: history({ missed }),
+    });
+
+  test('a freeze covers a missed day only once the week has no rest days left', () => {
+    const result = settleWith([yesterday, twoDaysAgo], [freeze(MONDAY)]);
+
+    expect(result.restDays).toEqual([yesterday]);
+    expect(result.freezes).toEqual([{ id: 'f1', boughtOn: MONDAY, usedOn: twoDaysAgo }]);
+    expect(result.days.at(-3)).toEqual({ day: twoDaysAgo, state: 'rest', coveredBy: 'freeze' });
+    expect(result.streak).toBe(30 - 2);
+  });
+
+  test('a freeze held while rest days remain stays held', () => {
+    expect(settleWith([yesterday], [freeze(MONDAY)]).freezes[0]!.usedOn).toBeNull();
+  });
+
+  test('a freeze bought today does not cover yesterday', () => {
+    const result = settleWith([yesterday, twoDaysAgo], [freeze(TODAY)]);
+
+    expect(result.freezes[0]!.usedOn).toBeNull();
+    expect(result.streak).toBe(0);
+  });
+
+  test('the oldest freeze is used first', () => {
+    const result = settleWith(
+      [yesterday, twoDaysAgo],
+      [freeze(MONDAY, 'old'), freeze(MONDAY, 'new')],
+    );
+
+    expect(result.freezes.map((f) => f.usedOn)).toEqual([twoDaysAgo, null]);
+  });
+
+  test('a freeze already used is not spent again', () => {
+    const used = { id: 'f1', boughtOn: MONDAY, usedOn: twoDaysAgo };
+    const result = settleWith([yesterday, twoDaysAgo], [used, freeze(MONDAY, 'f2')]);
+
+    expect(result.freezes.map((f) => f.usedOn)).toEqual([twoDaysAgo, null]);
+  });
+
+  test('a frozen day logged later gets its freeze back', () => {
+    const used = { id: 'f1', boughtOn: MONDAY, usedOn: twoDaysAgo };
+
+    expect(settleWith([], [used]).freezes[0]!.usedOn).toBeNull();
+  });
+
+  test("the input freezes aren't changed", () => {
+    const freezes = [freeze(MONDAY)];
+    settleWith([yesterday, twoDaysAgo], freezes);
+
+    expect(freezes[0]!.usedOn).toBeNull();
+  });
 });

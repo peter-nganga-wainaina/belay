@@ -26,6 +26,7 @@ import { FakeTogetherStore } from '@/together/FakeTogetherRepository';
 import { type TogetherCard, type TogetherRepository } from '@/together/Together';
 import { FakeHomeScreenWidget } from '@/widget/FakeHomeScreenWidget';
 import { FakeWidgetPreferences } from '@/widget/FakeWidgetPreferences';
+import { FakeFreezeStore } from '@/xp/FakeFreezeStore';
 import { FakeXpRepository } from '@/xp/FakeXpRepository';
 
 import { type AppServices } from '../ServicesContext';
@@ -89,7 +90,8 @@ export function fakeServices(
     update: async (id, changes) => (await signedInGoals()).update(id, changes),
     remove: async (id) => (await signedInGoals()).remove(id),
   };
-  const restDayStore = new FakeRestDayStore();
+  const freezeStore = new FakeFreezeStore();
+  const restDayStore = new FakeRestDayStore(freezeStore);
   const streaks: StreakService = {
     refresh: async () => {
       const session = await auth.getSession();
@@ -130,12 +132,12 @@ export function fakeServices(
     const { streak } = await restDayStore
       .serviceFor(habitStore, { id: userId, ...profile })
       .refresh();
-    // No freezes are bought in the fakes, so the balance is all the XP earned.
-    const xp = await new FakeXpRepository({
+    const { balance: xp } = await new FakeXpRepository({
       habits: userHabits,
       tasks: taskStore.repositoryFor(userId),
       goals: goalStore.repositoryFor(userId),
-    }).getMine();
+      freezes: { store: freezeStore, userId: async () => userId },
+    }).getWallet();
     return {
       name: profile.name,
       streak,
@@ -213,13 +215,26 @@ export function fakeServices(
     together,
     widgetPreferences,
     // Reads the signed-in user's things through the wrappers above, so it follows sign-ins.
-    xp: new FakeXpRepository({ habits, tasks, goals }),
+    xp: new FakeXpRepository({
+      habits,
+      tasks,
+      goals,
+      freezes: {
+        store: freezeStore,
+        userId: async () => {
+          const session = await auth.getSession();
+          if (!session) throw new Error('Not signed in');
+          return session.user.id;
+        },
+      },
+    }),
   };
   return {
     services,
     taskStore,
     habitStore,
     goalStore,
+    freezeStore,
     partnershipStore,
     togetherStore,
     live,
