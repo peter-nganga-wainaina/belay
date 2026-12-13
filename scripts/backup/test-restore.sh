@@ -40,7 +40,7 @@ PSQL="docker exec -i $container psql" \
   "$here/restore.sh" "$work/backup.tar.age" "$work/key.txt" \
   postgresql://postgres:postgres@localhost:5432/postgres
 
-tables="auth.users public.profiles public.tasks public.habits public.habit_logs public.goals public.goal_steps public.rest_days"
+tables="auth.users public.profiles public.tasks public.habits public.habit_logs public.goals public.goal_steps public.rest_days public.claude_access"
 
 count_rows() {
   for table in $tables; do
@@ -59,6 +59,14 @@ echo "local:    $expected"
 echo "restored: $actual"
 if [[ "$expected" != "$actual" ]]; then
   echo "test-restore.sh: FAIL, the restored copy differs" >&2
+  exit 1
+fi
+# What Claude may do is checked by a function the API runs because of a role setting. Without the
+# setting a restored project would let Claude's tokens do anything.
+gate=$(psql postgresql://postgres:postgres@127.0.0.1:55322/postgres -At -c \
+  "select 'pgrst.db_pre_request=gate.check_claude_request' = any (rolconfig) from pg_roles where rolname = 'authenticator'")
+if [[ $gate != t ]]; then
+  echo "test-restore.sh: FAIL, the restored copy doesn't check Claude's requests" >&2
   exit 1
 fi
 echo "test-restore.sh: PASS, every table restored with the same row count"
