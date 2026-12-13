@@ -2,6 +2,8 @@ import { Platform } from 'react-native';
 
 import { SupabaseAuthService } from '@/auth/SupabaseAuthService';
 import { ExpoPhoneCalendar, UnavailablePhoneCalendar } from '@/calendar/ExpoPhoneCalendar';
+import { claudeSetup } from '@/claude/claudeSetup';
+import { SupabaseClaudeConnection } from '@/claude/SupabaseClaudeConnection';
 import { ExpoHaptics } from '@/celebrations/ExpoHaptics';
 import { SupabaseGoalsRepository } from '@/goals/SupabaseGoalsRepository';
 import { SupabaseHabitsRepository } from '@/habits/SupabaseHabitsRepository';
@@ -46,6 +48,8 @@ export function realServices(): AppServices {
     appUpdates: realAppUpdates(),
     auth,
     calendar: isPhone ? new ExpoPhoneCalendar() : new UnavailablePhoneCalendar(),
+    claudeConnection: new SupabaseClaudeConnection(supabase),
+    claudeSetup: claudeSetup(),
     goals,
     habits,
     haptics: new ExpoHaptics(),

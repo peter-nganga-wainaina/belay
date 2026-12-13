@@ -1,8 +1,9 @@
-// Registers Claude with the local sign-in server, once, and prints how to connect Claude Code to
-// the local Belay. The hosted project's registration is made by hand (docs/CLAUDE-CONNECTOR.md).
+// Registers Claude with the local sign-in server, once, saves its ID in .env.local for the app's
+// Settings, and prints how to connect Claude Code to the local Belay. The hosted project's registration is made by hand (docs/CLAUDE-CONNECTOR.md).
 //
 //   npm run connector:register
 import { execSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { createClient } from '@supabase/supabase-js';
 
@@ -33,8 +34,18 @@ if (!claude) {
   claude = created.data;
 }
 
+// The ID is new for each local database, so it stays out of the shared .env.
+const ENV_FILE = '.env.local';
+const others = (existsSync(ENV_FILE) ? readFileSync(ENV_FILE, 'utf8') : '')
+  .split('\n')
+  .filter((line) => line && !line.startsWith('EXPO_PUBLIC_CLAUDE_CLIENT_ID='));
+writeFileSync(
+  ENV_FILE,
+  [...others, `EXPO_PUBLIC_CLAUDE_CLIENT_ID=${claude.client_id}`, ''].join('\n'),
+);
+
 console.log(`Claude's client ID here: ${claude.client_id}\n`);
-console.log('Connect Claude Code with:\n');
+console.log('Restart npm run web to see Settings > Claude. Connect Claude Code with:\n');
 console.log(
   `claude mcp add --transport http --client-id ${claude.client_id} ` +
     `--callback-port ${CALLBACK_PORT} belay-local ${status.API_URL}/functions/v1/mcp`,

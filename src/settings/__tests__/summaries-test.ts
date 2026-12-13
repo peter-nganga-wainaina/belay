@@ -1,4 +1,4 @@
-import { notificationsSummary, partnerSummary } from '../summaries';
+import { claudeSummary, notificationsSummary, partnerSummary } from '../summaries';
 
 const quietHours = { start: '22:00', end: '07:00' };
 
@@ -25,4 +25,10 @@ test('the partner summary follows the partnership', () => {
   expect(
     partnerSummary({ status: 'partnered', partner: { id: 'b', name: 'Sam' }, since: new Date() }),
   ).toBe('Paired with Sam');
+});
+
+test('the Claude summary gives what it may do only while connected', () => {
+  expect(claudeSummary({ isConnected: false, access: 'full' })).toBe('Not connected');
+  expect(claudeSummary({ isConnected: true, access: 'readOnly' })).toBe('Connected · read-only');
+  expect(claudeSummary({ isConnected: true, access: 'full' })).toBe('Connected · full access');
 });

@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 
 import { type AuthService } from '@/auth/AuthService';
 import { type PhoneCalendar } from '@/calendar/PhoneCalendar';
+import { type ClaudeConnectionRepository, type ClaudeSetup } from '@/claude/ClaudeConnection';
 import { type Haptics } from '@/celebrations/Haptics';
 import { type GoalsRepository } from '@/goals/Goal';
 import { type HabitsRepository } from '@/habits/Habit';
@@ -28,6 +29,9 @@ export type AppServices = {
   appUpdates: AppUpdates;
   auth: AuthService;
   calendar: PhoneCalendar;
+  claudeConnection: ClaudeConnectionRepository;
+  /** Null where Claude isn't set up, which hides its settings. */
+  claudeSetup: ClaudeSetup | null;
   goals: GoalsRepository;
   habits: HabitsRepository;
   haptics: Haptics;

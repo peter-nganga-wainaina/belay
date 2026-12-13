@@ -337,7 +337,7 @@ Agreed (owner, 2026-12-13):
 3. The user chooses what Claude may do: **read-only** or **full access**. Full access includes
    ticking off things they've done.
 
-Proposed, not agreed yet:
+How it works (built on the branch for the owner to try; final once it goes live):
 
 1. **What full access means:** tick and untick, add, and edit the user's own items. Not delete,
    leave a partnership, send a nudge or cheer, buy a freeze, or change settings.
@@ -361,14 +361,12 @@ Proposed, not agreed yet:
 | 10.3a | The approval page: sign in, see what Claude is asking for, choose read-only or full access, allow or deny                                                  | ✅     |
 | 10.3b | Hosted: sign-in server on, Claude registered, server deployed; checked by hand in Claude on the web and a phone                                            | ⬜     |
 | 10.4a | The remaining reads: goals and steps, habits and streak, to-dos, the partner's shared items and activity                                                   | ✅     |
-| 10.4b | Settings: a Claude page to switch between read-only and full access or disconnect, and the note about sharing in Settings › Partner                        | ⬜     |
+| 10.4b | Settings: a Claude page to switch between read-only and full access or disconnect, and the note about sharing in Settings › Partner                        | ✅     |
 | 10.5  | Full access in Claude: tick and untick first, then add and edit to-dos, habits, goals and steps                                                            | ✅     |
 
 To check in 10.3b: that Claude accepts a client registered by hand, and how long access lasts
 after disconnecting (tokens last an hour, and Supabase's docs don't say they end sooner).
 
-Milestone 10 status: built on the branch `belay-in-claude`, not merged. 10.1, 10.2, 10.3a and
-10.4a are done and tested locally; nothing on the hosted project has changed. Next: 10.4b, 10.5,
-then 10.3b (turning it on for real), which needs a deploy workflow for the approval page and
-written steps. To try it locally: `npm run backend:start`, `npm run approval-page`, then
-`npm run connector:register` and the command it prints.
+Milestone 10 status: everything but 10.3b is built on the branch `belay-in-claude`, not merged, and
+tested locally. Nothing on the hosted project has changed. Steps to try it locally and to turn it
+on for real are in [CLAUDE-CONNECTOR.md](CLAUDE-CONNECTOR.md).

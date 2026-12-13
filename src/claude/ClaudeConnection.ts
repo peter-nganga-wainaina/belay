@@ -9,6 +9,9 @@ export type ClaudeConnection = {
   access: ClaudeAccess;
 };
 
+/** What someone types into Claude to connect it to Belay. */
+export type ClaudeSetup = { address: string; clientId: string };
+
 export interface ClaudeConnectionRepository {
   getMine(): Promise<ClaudeConnection>;
   /** Takes effect from Claude's next request. Kept for next time if Claude isn't connected. */

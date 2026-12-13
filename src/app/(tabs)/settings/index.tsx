@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { authErrorMessage } from '@/auth/authErrorMessage';
+import { useClaudeConnection } from '@/claude/useClaudeConnection';
 import { AppText } from '@/components/AppText';
 import { FormError } from '@/components/FormScreen';
 import { PressButton } from '@/components/PressButton';
@@ -15,7 +16,7 @@ import { forgetThisPhone } from '@/notifications/thisPhone';
 import { usePartnership } from '@/partnership/usePartnership';
 import { useProfile } from '@/profile/useProfile';
 import { useServices } from '@/services/ServicesContext';
-import { notificationsSummary, partnerSummary } from '@/settings/summaries';
+import { claudeSummary, notificationsSummary, partnerSummary } from '@/settings/summaries';
 import { timeZoneLabel } from '@/time/timeZones';
 import { useTheme } from '@/theme/useTheme';
 import { widgetSummary } from '@/widget/widgetPreferences';
@@ -28,7 +29,8 @@ export default function SettingsScreen() {
   const partnership = usePartnership().data;
   const widget = useWidgetPreferences().data;
   const version = Constants.expoConfig?.version;
-  const hasHomeScreenWidget = useServices().homeScreenWidget.isAvailable;
+  const { claudeSetup, homeScreenWidget } = useServices();
+  const hasHomeScreenWidget = homeScreenWidget.isAvailable;
 
   return (
     <Screen title="Settings">
@@ -51,8 +53,9 @@ export default function SettingsScreen() {
           title="Partner"
           summary={partnership ? partnerSummary(partnership) : undefined}
           onPress={() => router.push('/settings/partner')}
-          isLast={!hasHomeScreenWidget}
+          isLast={!claudeSetup && !hasHomeScreenWidget}
         />
+        {claudeSetup ? <ClaudeRow isLast={!hasHomeScreenWidget} /> : null}
         {hasHomeScreenWidget ? (
           <SettingsRow
             icon="widget"
@@ -70,6 +73,20 @@ export default function SettingsScreen() {
         </AppText>
       ) : null}
     </Screen>
+  );
+}
+
+/** Apart from the list, so nothing is asked about Claude where it isn't set up. */
+function ClaudeRow({ isLast }: { isLast: boolean }) {
+  const claude = useClaudeConnection().data;
+  return (
+    <SettingsRow
+      icon="chat"
+      title="Claude"
+      summary={claude ? claudeSummary(claude) : undefined}
+      onPress={() => router.push('/settings/claude')}
+      isLast={isLast}
+    />
   );
 }
 

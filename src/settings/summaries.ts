@@ -1,5 +1,6 @@
 // The one-line summaries under each row of the Settings list.
 
+import { type ClaudeConnection } from '@/claude/ClaudeConnection';
 import { type NotificationSettings } from '@/notifications/NotificationSettings';
 import { type Partnership } from '@/partnership/Partnership';
 
@@ -20,4 +21,10 @@ export function partnerSummary(partnership: Partnership): string {
     case 'partnered':
       return `Paired with ${partnership.partner.name}`;
   }
+}
+
+/** "Connected · full access", "Connected · read-only" or "Not connected". */
+export function claudeSummary({ isConnected, access }: ClaudeConnection): string {
+  if (!isConnected) return 'Not connected';
+  return access === 'full' ? 'Connected · full access' : 'Connected · read-only';
 }

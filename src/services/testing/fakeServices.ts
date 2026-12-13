@@ -1,6 +1,7 @@
 import { type FakeAuthService } from '@/auth/FakeAuthService';
 import { FakePhoneCalendar } from '@/calendar/FakePhoneCalendar';
 import { FakeHaptics } from '@/celebrations/FakeHaptics';
+import { FakeClaudeConnection } from '@/claude/FakeClaudeConnection';
 import { FakeGoalStore } from '@/goals/FakeGoalsRepository';
 import { type GoalsRepository } from '@/goals/Goal';
 import { FakeHabitStore } from '@/habits/FakeHabitsRepository';
@@ -195,7 +196,13 @@ export function fakeServices(
   const homeScreenWidget = new FakeHomeScreenWidget();
   const widgetPreferences = new FakeWidgetPreferences();
   const streakNotices = new FakeStreakNotices();
+  const claudeConnection = new FakeClaudeConnection();
   const services: AppServices = {
+    claudeConnection,
+    claudeSetup: {
+      address: 'https://belay.test/functions/v1/mcp',
+      clientId: 'claude-client-id',
+    },
     appUpdates,
     auth,
     calendar,
@@ -234,6 +241,7 @@ export function fakeServices(
   };
   return {
     services,
+    claudeConnection,
     taskStore,
     habitStore,
     goalStore,

@@ -130,6 +130,10 @@ function Partnered({ partnerName, change }: { partnerName: string } & Pick<State
   return (
     <>
       <AppText>You and {partnerName} keep each other going.</AppText>
+      <AppText muted size={14}>
+        If {partnerName} connects Claude to Belay, it can read what you share with them. What you
+        keep private stays private.
+      </AppText>
       {isLeaving ? (
         <>
           <AppText muted size={14}>
