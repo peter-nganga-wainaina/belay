@@ -63,6 +63,24 @@ test('paired, both cards show the streak and today’s habits, private ones coun
   expect(screen.queryByText('Swim')).not.toBeOnTheScreen();
 });
 
+test('both cards show XP: what was earned, less what was spent on freezes', async () => {
+  await pairWithSam();
+  const samsTasks = fake.taskStore.repositoryFor('sam');
+  for (let i = 0; i < 25; i++) {
+    const task = await samsTasks.add({ title: `To-do ${i}`, dueDate: null, shared: false });
+    await samsTasks.setDone(task.id, true);
+  }
+  fake.freezeStore.add('sam', 200);
+
+  await openTogether();
+
+  await screen.findByRole('header', { name: 'You & Sam' });
+  expect(within(screen.getByLabelText(/Alex \(you\)/)).getByText('0 XP')).toBeOnTheScreen();
+  const sams = screen.getByLabelText(/^Sam: 0 days streak, 50 XP,/);
+  expect(within(sams).getByText('50 XP')).toBeOnTheScreen();
+  expect(within(sams).queryByText(/freeze/i)).toBeNull();
+});
+
 test('shared goals from both users are listed, private ones are not', async () => {
   await pairWithSam();
   await mockServices.goals.create({ title: 'Run a 10k', shared: true, firstStep: 'Buy shoes' });
