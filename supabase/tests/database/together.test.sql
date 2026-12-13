@@ -37,7 +37,7 @@ select pg_temp.sign_in_as('alex');
 select is(
   public.together_summary(),
   jsonb_build_object(
-    'me', jsonb_build_object('name', 'Alex', 'streak', 0, 'habitsDone', 0, 'habitsTotal', 0),
+    'me', jsonb_build_object('name', 'Alex', 'streak', 0, 'xp', 0, 'habitsDone', 0, 'habitsTotal', 0),
     'partner', null
   ),
   'without a partner, the summary has only the user'
@@ -50,14 +50,14 @@ select public.join_partnership((select code from invite));
 
 select is(
   public.together_summary() -> 'me',
-  jsonb_build_object('name', 'Sam', 'streak', 1, 'habitsDone', 1, 'habitsTotal', 2),
-  'the user''s card: streak, and today''s daily habits with private ones counted'
+  jsonb_build_object('name', 'Sam', 'streak', 1, 'xp', 30, 'habitsDone', 1, 'habitsTotal', 2),
+  'the user''s card: streak, XP, and today''s daily habits with private ones counted'
 );
 
 select pg_temp.sign_in_as('alex');
 select is(
   public.together_summary() -> 'partner',
-  jsonb_build_object('name', 'Sam', 'streak', 1, 'habitsDone', 1, 'habitsTotal', 2),
+  jsonb_build_object('name', 'Sam', 'streak', 1, 'xp', 30, 'habitsDone', 1, 'habitsTotal', 2),
   'the partner''s card shows the same numbers the partner sees'
 );
 select is(

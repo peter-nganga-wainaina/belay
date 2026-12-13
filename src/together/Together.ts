@@ -5,6 +5,8 @@
 export type TogetherCard = {
   name: string;
   streak: number;
+  /** XP earned less XP spent on streak freezes. Freezes held are never shown to the partner. */
+  xp: number;
   habitsDone: number;
   habitsTotal: number;
 };

@@ -18,7 +18,7 @@ export type TogetherContractHarness = {
   newPartners: () => Promise<TogetherPair>;
 };
 
-const NEW_CARD = { streak: 0, habitsDone: 0, habitsTotal: 0 };
+const NEW_CARD = { streak: 0, xp: 0, habitsDone: 0, habitsTotal: 0 };
 
 export function describeTogetherContract(name: string, harness: TogetherContractHarness) {
   describe(`${name} follows the Together contract`, () => {
