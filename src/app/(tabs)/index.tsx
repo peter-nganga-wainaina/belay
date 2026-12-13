@@ -16,6 +16,7 @@ import { ProgressRing } from '@/components/ProgressRing';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { StreakPill } from '@/components/StreakPill';
+import { StreakSafeCard } from '@/components/StreakSafeCard';
 import { AllClearCard, UpNextCard } from '@/components/UpNextCard';
 import { nextGoalSteps } from '@/goals/goalViews';
 import { useCompleteGoalStep, useGoals } from '@/goals/useGoals';
@@ -24,6 +25,7 @@ import { useHabitsForDay, useSetHabitDone } from '@/habits/useHabits';
 import { useProfile } from '@/profile/useProfile';
 import { useApkUpdate } from '@/release/useApkUpdate';
 import { dueLabel, tasksForToday } from '@/tasks/todayTasks';
+import { useSafeStreakNote } from '@/streaks/useSafeStreakNote';
 import { useStreak } from '@/streaks/useStreak';
 import { useSetTaskDone, useTodayTasks } from '@/tasks/useTasks';
 import { type LocalDate, localDate, longDate } from '@/time/localDate';
@@ -40,6 +42,7 @@ export default function TodayScreen() {
   const goals = useGoals();
   // Not waited on: Today is usable without the streak, which fills in when it arrives.
   const streak = useStreak();
+  const safeNote = useSafeStreakNote(streak.data);
   const setTaskDone = useSetTaskDone();
   const setHabitDone = useSetHabitDone();
   const completeStep = useCompleteGoalStep();
@@ -173,6 +176,10 @@ export default function TodayScreen() {
           onUpdate={appUpdate.install}
           onLater={appUpdate.later}
         />
+      ) : null}
+
+      {safeNote.note ? (
+        <StreakSafeCard message={safeNote.note.message} onDismiss={safeNote.acknowledge} />
       ) : null}
 
       {isEmpty ? (
