@@ -49,3 +49,6 @@ supabase/snippets/
 # Firebase config for Android pushes. Kept out of the public repo; release builds get it from
 # the GitHub secret GOOGLE_SERVICES_JSON_BASE64.
 google-services.json
+
+# The Claude connector, built by npm run connector:build
+supabase/functions/mcp/index.js

@@ -16,12 +16,13 @@
     "test:watch": "jest --watch",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test -- --ci",
     "db:start": "supabase db start",
-    "backend:start": "supabase start -x storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor",
+    "backend:start": "npm run connector:build && supabase start -x storage-api,imgproxy,postgres-meta,studio,logflare,vector,supavisor",
     "db:reset": "supabase db reset",
     "db:lint": "supabase db lint --fail-on warning",
     "test:db": "supabase test db",
     "test:integration": "jest --config jest.integration.config.js --runInBand",
     "eas": "npx --yes eas-cli@27.11.0",
+    "connector:build": "node scripts/connector/build.mjs",
     "widget:preview": "node scripts/widget/preview.mjs",
     "backup:deploy": "scripts/backup/deploy.sh"
   },
@@ -55,10 +56,14 @@
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "@supabase/middleware": "1.0.0",
+    "@supabase/server": "1.10.0",
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "30.0.0",
     "@types/node": "24.19.2",
     "@types/react": "~19.3.0",
+    "esbuild": "0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "^10.1.8",
@@ -67,7 +72,8 @@
     "jest-expo": "~58.0.16",
     "prettier": "^3.10.1",
     "supabase": "3.4.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "zod": "4.3.6"
   },
   "jest": {
     "preset": "jest-expo",

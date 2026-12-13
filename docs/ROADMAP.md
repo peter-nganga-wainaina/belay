@@ -323,7 +323,7 @@ Agreed (owner, 2026-12-13):
 the hosted project. The 2 × 2 widget, freezes and XP still need their first check on an Android
 phone and an iPhone.
 
-## Milestone 10: Belay in Claude ⬜
+## Milestone 10: Belay in Claude 🔨
 
 A connector that lets a user ask Claude about their Belay: "What's left today?", "How is my
 partner's week going?". Claude connects to a small server on Supabase Edge Functions, signed in
@@ -356,7 +356,7 @@ Proposed, not agreed yet:
 
 | #     | Slice                                                                                                                                                      | Status |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 10.1  | Tracer, local only: the server with one tool, "what's left today", signed in as a test user                                                                | ⬜     |
+| 10.1  | Tracer, local only: the server with one tool, "what's left today", signed in as a test user                                                                | ✅     |
 | 10.2  | Access in the database, with tests: the stored choice, read-only blocks every change, full access allows only the agreed ones, unshared items never appear | ⬜     |
 | 10.3a | The approval page: sign in, see what Claude is asking for, choose read-only or full access, allow or deny                                                  | ⬜     |
 | 10.3b | Hosted: sign-in server on, Claude registered, server deployed; checked by hand in Claude on the web and a phone                                            | ⬜     |
