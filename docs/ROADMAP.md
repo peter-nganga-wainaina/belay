@@ -322,3 +322,47 @@ Agreed (owner, 2026-12-13):
 9.6 status: `v1.3.0` is released (17-minute build, all APK checks passing), and the migration is on
 the hosted project. The 2 × 2 widget, freezes and XP still need their first check on an Android
 phone and an iPhone.
+
+## Milestone 10: Belay in Claude ⬜
+
+A connector that lets a user ask Claude about their Belay: "What's left today?", "How is my
+partner's week going?". Claude connects to a small server on Supabase Edge Functions, signed in
+as the user, so the database's own access rules decide what it can read.
+
+Agreed (owner, 2026-12-13):
+
+1. It is a Claude connector, not an AI feature inside the app.
+2. Claude can read what the user can see in Belay: their own items, private ones included, and
+   what their partner has shared. A partner's unshared items stay out of reach.
+3. The user chooses what Claude may do: **read-only** or **full access**. Full access includes
+   ticking off things they've done.
+
+Proposed, not agreed yet:
+
+1. **What full access means:** tick and untick, add, and edit the user's own items. Not delete,
+   leave a partnership, send a nudge or cheer, buy a freeze, or change settings.
+2. **Only Claude can connect.** Claude is registered by hand as the one allowed client, and
+   open registration stays off.
+3. **The database enforces the choice.** Supabase's sign-in scopes don't limit database access,
+   so a connector token could otherwise do anything the user can. The choice is stored per user,
+   and rules that check the token's `client_id` apply it to tables and functions alike. Only the
+   user's own sign-in can change it, so Claude can't raise its own access.
+4. **Where it's chosen:** on the approval page, with read-only preselected, and later in
+   Settings. A change applies from Claude's next request.
+5. **The partner is told.** Settings › Partner says that a partner can use what is shared with
+   Claude. Unsharing stops new reads, but can't remove what is already in a Claude chat.
+6. **The approval page** is a small static page on GitHub Pages, since Edge Functions can't
+   serve web pages on the default Supabase address.
+
+| #     | Slice                                                                                                                                                      | Status |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 10.1  | Tracer, local only: the server with one tool, "what's left today", signed in as a test user                                                                | ⬜     |
+| 10.2  | Access in the database, with tests: the stored choice, read-only blocks every change, full access allows only the agreed ones, unshared items never appear | ⬜     |
+| 10.3a | The approval page: sign in, see what Claude is asking for, choose read-only or full access, allow or deny                                                  | ⬜     |
+| 10.3b | Hosted: sign-in server on, Claude registered, server deployed; checked by hand in Claude on the web and a phone                                            | ⬜     |
+| 10.4a | The remaining reads: goals and steps, habits and streak, to-dos, the partner's shared items and activity                                                   | ⬜     |
+| 10.4b | Settings: a Claude page to switch between read-only and full access or disconnect, and the note about sharing in Settings › Partner                        | ⬜     |
+| 10.5  | Full access in Claude: tick and untick first, then add and edit to-dos, habits, goals and steps                                                            | ⬜     |
+
+To check in 10.3b: that Claude accepts a client registered by hand, and how long access lasts
+after disconnecting (tokens last an hour, and Supabase's docs don't say they end sooner).
