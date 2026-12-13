@@ -14,6 +14,7 @@ import { type PartnershipRepository } from '@/partnership/Partnership';
 import { type ProfileRepository } from '@/profile/Profile';
 import { type AppUpdates } from '@/release/AppUpdates';
 import { type StreakService } from '@/streaks/Streak';
+import { type StreakNoticeStore } from '@/streaks/streakNotices';
 import { type TasksRepository } from '@/tasks/Task';
 import { type PartnerDayRepository } from '@/together/PartnerDay';
 import { type TogetherRepository } from '@/together/Together';
@@ -45,6 +46,8 @@ export type AppServices = {
   /** The reminders waiting on this phone. */
   reminders: LocalReminders;
   streaks: StreakService;
+  /** Which "streak is safe" note this phone has shown. */
+  streakNotices: StreakNoticeStore;
   tasks: TasksRepository;
   together: TogetherRepository;
   /** What this phone's widget lists. */

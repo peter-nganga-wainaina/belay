@@ -27,6 +27,7 @@ import { AndroidHomeScreenWidget } from '@/widget/AndroidHomeScreenWidget';
 import { NoHomeScreenWidget } from '@/widget/HomeScreenWidget';
 import { SecureStoreWidgetPreferences } from '@/widget/SecureStoreWidgetPreferences';
 import { SupabaseXpRepository } from '@/xp/SupabaseXpRepository';
+import { SecureStoreStreakNotices } from '@/streaks/SecureStoreStreakNotices';
 
 import { type AppServices } from './ServicesContext';
 
@@ -69,6 +70,7 @@ export function realServices(): AppServices {
     pushToken: new ExpoPushTokenSource(),
     pushTokens: new SupabasePushTokenRepository(supabase),
     reminders: isPhone ? new ExpoLocalReminders() : new UnavailableLocalReminders(),
+    streakNotices: new SecureStoreStreakNotices(),
     streaks,
     tasks,
     together: new SupabaseTogetherRepository(supabase),

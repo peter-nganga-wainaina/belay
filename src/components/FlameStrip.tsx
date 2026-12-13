@@ -19,12 +19,12 @@ type Props = {
 const ON_BRAND_OFF = 'rgba(255,255,255,0.22)';
 const ON_BRAND_LABEL = 'rgba(255,255,255,0.7)';
 
-/** Seven flames ending in Today: lit for days every habit was done, soft for rest days. */
+/** Seven flames ending in Today: lit for days every habit was done, ice for covered days. */
 export function FlameStrip({ days, tone = 'ground', children }: Props) {
   const palette = useTheme();
   const colours: Record<Flame, string> = {
     lit: palette.flame,
-    soft: palette.flame,
+    frozen: palette.ice,
     off: tone === 'brand' ? ON_BRAND_OFF : palette.off,
   };
   const labelColour = (isToday: boolean) =>
@@ -33,12 +33,7 @@ export function FlameStrip({ days, tone = 'ground', children }: Props) {
     <View style={styles.row}>
       <View accessible={false} accessibilityLabel="This week" style={styles.days}>
         {flameStrip(days).map((day) => (
-          <View
-            key={day.day}
-            accessible
-            accessibilityLabel={day.description}
-            style={[styles.day, day.flame === 'soft' && styles.soft]}
-          >
+          <View key={day.day} accessible accessibilityLabel={day.description} style={styles.day}>
             <Icon name="flame" color={colours[day.flame]} size={22} />
             <AppText
               size={12}
@@ -60,6 +55,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   days: { flex: 1, flexDirection: 'row' },
   day: { flex: 1, alignItems: 'center', gap: 2 },
-  soft: { opacity: 0.45 },
   label: { fontSize: 12 },
 });

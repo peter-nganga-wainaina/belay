@@ -10,6 +10,8 @@ const brand = {
   // Flame is reserved for streaks and the current camp.
   flame: '#ff8a1f',
   flameShadow: '#cf6409',
+  // Ice is for days a rest day or a freeze covered.
+  ice: '#3f97d6',
   onBrand: '#ffffff',
 } as const;
 
@@ -24,6 +26,10 @@ const surfaces = {
     offShadow: '#cdbfb8',
     // Maroon is too dark to read on the dark ground, so accents lift to a rose there.
     accent: '#7d1d3a',
+    // The "streak is safe" note: a pale ice card with deep blue words.
+    iceSoft: '#eaf4fc',
+    iceInk: '#1d4f78',
+    iceText: '#2b4a63',
     // The goal mountain's scenery.
     sky: '#fbe6da',
     sun: '#ffc98f',
@@ -42,6 +48,9 @@ const surfaces = {
     off: '#3a2d29',
     offShadow: '#271d1a',
     accent: '#d0587a',
+    iceSoft: '#13212d',
+    iceInk: '#a9d2f0',
+    iceText: '#c6dcec',
     sky: '#1c1218',
     sun: '#efe2d8',
     farRidge: '#2e1f1d',

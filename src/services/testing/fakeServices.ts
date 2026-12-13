@@ -17,6 +17,7 @@ import { type Profile } from '@/profile/Profile';
 import { FakeProfileRepository } from '@/profile/FakeProfileRepository';
 import { FakeAppUpdates } from '@/release/FakeAppUpdates';
 import { type StreakService } from '@/streaks/Streak';
+import { FakeStreakNotices } from '@/streaks/FakeStreakNotices';
 import { FakeRestDayStore } from '@/streaks/FakeStreakService';
 import { FakeTaskStore } from '@/tasks/FakeTasksRepository';
 import { type TasksRepository } from '@/tasks/Task';
@@ -193,6 +194,7 @@ export function fakeServices(
   const appUpdates = new FakeAppUpdates();
   const homeScreenWidget = new FakeHomeScreenWidget();
   const widgetPreferences = new FakeWidgetPreferences();
+  const streakNotices = new FakeStreakNotices();
   const services: AppServices = {
     appUpdates,
     auth,
@@ -210,6 +212,7 @@ export function fakeServices(
     pushToken: { current: async () => FAKE_PHONE },
     pushTokens,
     reminders,
+    streakNotices,
     streaks,
     tasks,
     together,
@@ -246,6 +249,7 @@ export function fakeServices(
     appUpdates,
     homeScreenWidget,
     widgetPreferences,
+    streakNotices,
     partnerProfile,
   };
 }
