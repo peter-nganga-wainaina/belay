@@ -28,5 +28,7 @@ createServer(async (request, response) => {
     response.writeHead(404).end('Not found');
   }
 }).listen(3000, '127.0.0.1', () => {
-  console.log('Approval page ready at http://127.0.0.1:3000/belay/oauth/consent');
+  console.log(
+    'Approval page running. Leave it open: Claude opens the page when you connect Belay.',
+  );
 });

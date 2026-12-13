@@ -91,10 +91,15 @@ describe('approving Claude', () => {
     expect(flow.screen).toEqual({ kind: 'leaving', url: 'https://claude.ai/callback?code=1' });
   });
 
-  it('says to start again from Claude when the request is missing or too old', async () => {
-    const message = 'This link has expired. Go back to Claude and connect Belay again.';
-    expect((await openPage({ requestId: null })).flow.screen).toEqual({ kind: 'problem', message });
+  it('says to start from Claude when opened without a request', async () => {
+    expect((await openPage({ requestId: null })).flow.screen).toEqual({
+      kind: 'problem',
+      message: 'Start from Claude instead: connect Belay there, and it opens this page for you.',
+    });
+  });
 
+  it('says to start again from Claude when the request is too old', async () => {
+    const message = 'This link has expired. Go back to Claude and connect Belay again.';
     const { flow } = await openPage({ requestId: 'an-old-request' });
     await flow.signIn(EMAIL, TEST_PASSWORD);
     expect(flow.screen).toEqual({ kind: 'problem', message });

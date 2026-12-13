@@ -40,6 +40,8 @@ type Services = {
   requests: ApprovalRequests;
 };
 
+const NO_REQUEST =
+  'Start from Claude instead: connect Belay there, and it opens this page for you.';
 const EXPIRED = 'This link has expired. Go back to Claude and connect Belay again.';
 
 export class ApprovalFlow {
@@ -53,7 +55,7 @@ export class ApprovalFlow {
     this.requestId = requestId ?? '';
     this.screen = requestId
       ? { kind: 'signIn', error: null }
-      : { kind: 'problem', message: EXPIRED };
+      : { kind: 'problem', message: NO_REQUEST };
   }
 
   async signIn(email: string, password: string): Promise<void> {
