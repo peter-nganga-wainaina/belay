@@ -6,7 +6,7 @@ import { type HabitsRepository } from '@/habits/Habit';
 import { type TasksRepository } from '@/tasks/Task';
 import { addDays, localDate } from '@/time/localDate';
 
-import { type XpRepository } from '../Xp';
+import { FREEZE_COST, type XpRepository } from '../Xp';
 
 export type XpContractHarness = {
   /** A brand-new signed-in user in UTC. */
@@ -20,6 +20,14 @@ export type XpContractHarness = {
 
 const today = () => localDate(new Date(), 'UTC');
 const READ = { title: 'Read', minutes: null, remindAt: '07:00', shared: true, timesPerWeek: null };
+
+/** Finishes enough to-dos to earn `xp`. */
+async function earn(tasks: TasksRepository, xp: number) {
+  for (let i = 0; i < xp / 10; i++) {
+    const task = await tasks.add({ title: `To-do ${i}`, dueDate: null, shared: false });
+    await tasks.setDone(task.id, true);
+  }
+}
 
 export function describeXpContract(name: string, harness: XpContractHarness) {
   describe(`${name} follows the XP contract`, () => {
@@ -72,6 +80,45 @@ export function describeXpContract(name: string, harness: XpContractHarness) {
       await tasks.setDone(task.id, false);
 
       expect(await xp.getMine()).toBe(0);
+    });
+
+    test('a new wallet is empty and holds no freezes', async () => {
+      const { xp } = await harness.newUser();
+
+      expect(await xp.getWallet()).toEqual({ earned: 0, spent: 0, balance: 0, freezesHeld: 0 });
+    });
+
+    test('a freeze is refused without the XP for it', async () => {
+      const { tasks, xp } = await harness.newUser();
+      await earn(tasks, FREEZE_COST - 10);
+
+      expect(await xp.buyFreeze()).toEqual({
+        status: 'short',
+        wallet: { earned: 190, spent: 0, balance: 190, freezesHeld: 0 },
+      });
+    });
+
+    test('buying a freeze spends XP without taking any from what was earned', async () => {
+      const { tasks, xp } = await harness.newUser();
+      await earn(tasks, FREEZE_COST + 10);
+
+      expect(await xp.buyFreeze()).toEqual({
+        status: 'bought',
+        wallet: { earned: 210, spent: 200, balance: 10, freezesHeld: 1 },
+      });
+      expect(await xp.getMine()).toBe(210);
+    });
+
+    test('a third freeze is refused while two are held', async () => {
+      const { tasks, xp } = await harness.newUser();
+      await earn(tasks, 3 * FREEZE_COST);
+      await xp.buyFreeze();
+      await xp.buyFreeze();
+
+      const third = await xp.buyFreeze();
+
+      expect(third.status).toBe('full');
+      expect(third.wallet).toEqual({ earned: 600, spent: 400, balance: 200, freezesHeld: 2 });
     });
   });
 }
