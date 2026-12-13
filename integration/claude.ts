@@ -5,6 +5,8 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { type SupabaseClient } from '@supabase/supabase-js';
 
+import { SupabaseApprovalRequests } from '@/claude/approval/SupabaseApprovalRequests';
+
 import { localStack, newAdminClient } from './localSupabase';
 
 const REDIRECT_URI = 'http://localhost:43117/callback';
@@ -29,12 +31,12 @@ export async function registerApp(name = 'Claude'): Promise<string> {
   return data.client_id;
 }
 
-/** Connects Claude to the signed-in user's Belay, approving it as the approval page does. */
-export async function connectClaude(user: SupabaseClient): Promise<Claude> {
-  const { apiUrl } = localStack();
-  const clientId = await registerApp();
+/** Claude asking to connect: the request the approval page opens with. */
+export async function askToConnect(
+  clientId: string,
+): Promise<{ requestId: string; verifier: string }> {
   const verifier = randomBytes(32).toString('base64url');
-  const authorize = new URL(`${apiUrl}/auth/v1/oauth/authorize`);
+  const authorize = new URL(`${localStack().apiUrl}/auth/v1/oauth/authorize`);
   authorize.search = new URLSearchParams({
     response_type: 'code',
     client_id: clientId,
@@ -45,16 +47,19 @@ export async function connectClaude(user: SupabaseClient): Promise<Claude> {
   }).toString();
   const asked = await fetch(authorize, { redirect: 'manual' });
   const approvalPage = new URL(asked.headers.get('location') ?? 'missing:');
-  const authorizationId = approvalPage.searchParams.get('authorization_id');
-  if (!authorizationId) throw new Error(`No approval was asked for: ${approvalPage}`);
+  const requestId = approvalPage.searchParams.get('authorization_id');
+  if (!requestId) throw new Error(`No approval was asked for: ${approvalPage}`);
+  return { requestId, verifier };
+}
 
-  const details = await user.auth.oauth.getAuthorizationDetails(authorizationId);
-  if (details.error) throw details.error;
-  const approved = await user.auth.oauth.approveAuthorization(authorizationId, {
-    skipBrowserRedirect: true,
-  });
-  if (approved.error) throw approved.error;
-  const code = new URL(approved.data.redirect_url).searchParams.get('code');
+/** Connects Claude to the signed-in user's Belay, approving it as the approval page does. */
+export async function connectClaude(user: SupabaseClient): Promise<Claude> {
+  const { apiUrl } = localStack();
+  const clientId = await registerApp();
+  const { requestId, verifier } = await askToConnect(clientId);
+  const requests = new SupabaseApprovalRequests(user);
+  await requests.load(requestId);
+  const code = new URL(await requests.approve(requestId)).searchParams.get('code');
   const response = await fetch(`${apiUrl}/auth/v1/oauth/token`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },

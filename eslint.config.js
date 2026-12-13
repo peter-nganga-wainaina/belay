@@ -6,6 +6,6 @@ module.exports = defineConfig([
   expoConfig,
   eslintPluginPrettierRecommended,
   {
-    ignores: ['dist/*', '.expo/*', 'prototype.html', 'supabase/functions/*'],
+    ignores: ['dist/*', '.expo/*', 'prototype.html', 'supabase/functions/*', 'dist-approval/*'],
   },
 ]);

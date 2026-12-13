@@ -23,6 +23,9 @@
     "test:integration": "jest --config jest.integration.config.js --runInBand",
     "eas": "npx --yes eas-cli@27.11.0",
     "connector:build": "node scripts/connector/build.mjs",
+    "connector:register": "node scripts/connector/register-local.mjs",
+    "approval-page:build": "node scripts/connector/build-page.mjs",
+    "approval-page": "node --env-file=.env scripts/connector/serve-page.mjs",
     "widget:preview": "node scripts/widget/preview.mjs",
     "backup:deploy": "scripts/backup/deploy.sh"
   },

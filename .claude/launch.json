@@ -12,6 +12,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "web:hosted"],
       "port": 8082
+    },
+    {
+      "name": "approval-page",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "approval-page"],
+      "port": 3000
     }
   ]
 }

@@ -358,7 +358,7 @@ Proposed, not agreed yet:
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | 10.1  | Tracer, local only: the server with one tool, "what's left today", signed in as a test user                                                                | ✅     |
 | 10.2  | Access in the database, with tests: the stored choice, read-only blocks every change, full access allows only the agreed ones, unshared items never appear | ✅     |
-| 10.3a | The approval page: sign in, see what Claude is asking for, choose read-only or full access, allow or deny                                                  | ⬜     |
+| 10.3a | The approval page: sign in, see what Claude is asking for, choose read-only or full access, allow or deny                                                  | ✅     |
 | 10.3b | Hosted: sign-in server on, Claude registered, server deployed; checked by hand in Claude on the web and a phone                                            | ⬜     |
 | 10.4a | The remaining reads: goals and steps, habits and streak, to-dos, the partner's shared items and activity                                                   | ⬜     |
 | 10.4b | Settings: a Claude page to switch between read-only and full access or disconnect, and the note about sharing in Settings › Partner                        | ⬜     |

@@ -52,3 +52,6 @@ google-services.json
 
 # The Claude connector, built by npm run connector:build
 supabase/functions/mcp/index.js
+
+# The page where a user approves Claude, built by npm run approval-page:build
+dist-approval/
