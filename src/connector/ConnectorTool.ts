@@ -8,14 +8,18 @@ import { type HabitsRepository } from '@/habits/Habit';
 import { type ProfileRepository } from '@/profile/Profile';
 import { type StreakService } from '@/streaks/Streak';
 import { type TasksRepository } from '@/tasks/Task';
+import { type PartnerDayRepository } from '@/together/PartnerDay';
+import { type TogetherRepository } from '@/together/Together';
 
 /** The user's things, as the signed-in user sees them. */
 export type ConnectorSources = {
   goals: GoalsRepository;
   habits: HabitsRepository;
+  partnerDay: PartnerDayRepository;
   profile: ProfileRepository;
   streaks: StreakService;
   tasks: TasksRepository;
+  together: TogetherRepository;
 };
 
 export type ConnectorTool<Input extends z.ZodObject = z.ZodObject, Output = unknown> = {

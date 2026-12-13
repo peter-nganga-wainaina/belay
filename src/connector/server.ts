@@ -12,6 +12,8 @@ import { SupabaseHabitsRepository } from '@/habits/SupabaseHabitsRepository';
 import { SupabaseProfileRepository } from '@/profile/SupabaseProfileRepository';
 import { SupabaseStreakService } from '@/streaks/SupabaseStreakService';
 import { SupabaseTasksRepository } from '@/tasks/SupabaseTasksRepository';
+import { SupabasePartnerDayRepository } from '@/together/SupabasePartnerDayRepository';
+import { SupabaseTogetherRepository } from '@/together/SupabaseTogetherRepository';
 
 import { type ConnectorSources } from './ConnectorTool';
 import { connectorTools } from './connectorTools';
@@ -63,9 +65,11 @@ function sourcesFrom(client: SupabaseClient): ConnectorSources {
   return {
     goals: new SupabaseGoalsRepository(client),
     habits: new SupabaseHabitsRepository(client),
+    partnerDay: new SupabasePartnerDayRepository(client),
     profile: new SupabaseProfileRepository(client),
     streaks: new SupabaseStreakService(client),
     tasks: new SupabaseTasksRepository(client),
+    together: new SupabaseTogetherRepository(client),
   };
 }
 
