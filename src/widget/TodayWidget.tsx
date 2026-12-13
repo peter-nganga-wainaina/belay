@@ -59,26 +59,53 @@ const flame = (color: string) =>
 const check = (color: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 
-// Heights in dp, for working out how many rows fit.
+// Sizes in dp, for working out what fits.
 const PADDING = 14;
 const HEADER_HEIGHT = 30;
 const SUMMARY_HEIGHT = 24;
 const ROW_HEIGHT = 34;
 const FOOTER_HEIGHT = 20;
+const COUNT_HEIGHT = 40;
+const COMPACT_ROW_HEIGHT = 28;
+/** Narrower than this (a 2-cell-wide widget on most phones), the widget uses its compact layout. */
+export const COMPACT_WIDTH = 180;
 
-/** How many items fit in a widget `height` dp tall, leaving room for the "+ N more" line. */
-export function rowsThatFit(height: number, itemCount: number): number {
-  const room = height - PADDING * 2 - HEADER_HEIGHT - SUMMARY_HEIGHT;
-  const allRows = Math.max(1, Math.floor(room / ROW_HEIGHT));
+/** `itemCount` rows `rowHeight` tall in `room` dp, leaving room for "+ N more" if some don't fit. */
+function fitRows(room: number, rowHeight: number, itemCount: number): number {
+  const allRows = Math.max(1, Math.floor(room / rowHeight));
   if (itemCount <= allRows) return itemCount;
-  return Math.max(1, Math.floor((room - FOOTER_HEIGHT) / ROW_HEIGHT));
+  return Math.max(1, Math.floor((room - FOOTER_HEIGHT) / rowHeight));
 }
 
-type Props = { content: WidgetContent; scheme: ColorScheme; height: number };
+/** Whether a list widget `height` dp tall has room for the "3 left · 2 done" line and a row. */
+export function hasSummary(height: number): boolean {
+  return height >= PADDING * 2 + HEADER_HEIGHT + SUMMARY_HEIGHT + ROW_HEIGHT;
+}
+
+/** How many items fit in a list widget `height` dp tall, leaving room for "+ N more". */
+export function rowsThatFit(height: number, itemCount: number): number {
+  const summary = hasSummary(height) ? SUMMARY_HEIGHT : 0;
+  return fitRows(height - PADDING * 2 - HEADER_HEIGHT - summary, ROW_HEIGHT, itemCount);
+}
+
+/** How many items fit under the big count in a compact widget `height` dp tall. */
+export function compactRowsThatFit(height: number, itemCount: number): number {
+  const room = height - PADDING * 2 - HEADER_HEIGHT - COUNT_HEIGHT;
+  return fitRows(room, COMPACT_ROW_HEIGHT, itemCount);
+}
+
+type Props = { content: WidgetContent; scheme: ColorScheme; width: number; height: number };
 
 /** The Today widget: what's left today, tapping anywhere opens Belay. */
-export function TodayWidget({ content, scheme, height }: Props) {
+export function TodayWidget({ content, scheme, width, height }: Props) {
   const colors = colorsFor(scheme);
+  const isCompact = width < COMPACT_WIDTH;
+  const left = content.status === 'ready' ? content.items.length : 0;
+  // A short list widget has no line for the count, so the header carries it.
+  const title =
+    content.status === 'ready' && !isCompact && left > 0 && !hasSummary(height)
+      ? `Today · ${left} left`
+      : 'Today';
   return (
     <FlexWidget
       clickAction="OPEN_APP"
@@ -92,10 +119,8 @@ export function TodayWidget({ content, scheme, height }: Props) {
         padding: PADDING,
       }}
     >
-      <Header content={content} colors={colors} />
-      {content.status === 'ready' ? (
-        <Day content={content} colors={colors} height={height} />
-      ) : (
+      <Header content={content} colors={colors} title={title} showLogo={!isCompact} />
+      {content.status !== 'ready' ? (
         <Message
           colors={colors}
           text={
@@ -104,6 +129,10 @@ export function TodayWidget({ content, scheme, height }: Props) {
               : 'Open Belay to load your day.'
           }
         />
+      ) : isCompact ? (
+        <CompactDay content={content} colors={colors} height={height} />
+      ) : (
+        <Day content={content} colors={colors} height={height} />
       )}
     </FlexWidget>
   );
@@ -118,7 +147,9 @@ export function describe(content: WidgetContent): string {
   return `Belay today: ${left} left, ${content.doneCount} done. Next: ${content.items[0]!.title}. Opens Belay.`;
 }
 
-function Header({ content, colors }: { content: WidgetContent; colors: Colors }) {
+type HeaderProps = { content: WidgetContent; colors: Colors; title: string; showLogo: boolean };
+
+function Header({ content, colors, title, showLogo }: HeaderProps) {
   const streak = content.status === 'ready' ? content.streak : null;
   return (
     <FlexWidget
@@ -129,21 +160,26 @@ function Header({ content, colors }: { content: WidgetContent; colors: Colors })
         alignItems: 'center',
       }}
     >
-      <FlexWidget
-        style={{
-          width: 26,
-          height: 26,
-          borderRadius: 8,
-          backgroundColor: colors.maroon,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <SvgWidget svg={MOUNTAIN} style={{ width: 16, height: 16 }} />
-      </FlexWidget>
-      <FlexWidget style={{ flex: 1, marginLeft: 8 }}>
+      {showLogo ? (
+        <FlexWidget
+          style={{
+            width: 26,
+            height: 26,
+            borderRadius: 8,
+            backgroundColor: colors.maroon,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginRight: 8,
+          }}
+        >
+          <SvgWidget svg={MOUNTAIN} style={{ width: 16, height: 16 }} />
+        </FlexWidget>
+      ) : null}
+      <FlexWidget style={{ flex: 1 }}>
         <TextWidget
-          text="Today"
+          text={title}
+          maxLines={1}
+          truncate="END"
           style={{ fontSize: 17, fontFamily: font.bold, color: colors.ink }}
         />
       </FlexWidget>
@@ -197,34 +233,100 @@ function Day({ content, colors, height }: DayProps) {
     );
   }
   const shown = rowsThatFit(height, items.length);
-  const hidden = items.length - shown;
   return (
     <FlexWidget style={{ width: 'match_parent', flex: 1, flexDirection: 'column' }}>
-      <TextWidget
-        text={doneCount > 0 ? `${items.length} left · ${doneCount} done` : `${items.length} left`}
-        style={{
-          height: SUMMARY_HEIGHT,
-          fontSize: 12,
-          fontFamily: font.regular,
-          color: colors.muted,
-        }}
-      />
-      {items.slice(0, shown).map((item, index) => (
-        <Row key={item.key} item={item} colors={colors} isLast={index === shown - 1} />
-      ))}
-      {hidden > 0 ? (
+      {hasSummary(height) ? (
         <TextWidget
-          text={`+ ${hidden} more`}
+          text={doneCount > 0 ? `${items.length} left · ${doneCount} done` : `${items.length} left`}
           style={{
-            height: FOOTER_HEIGHT,
-            marginTop: 2,
+            height: SUMMARY_HEIGHT,
             fontSize: 12,
             fontFamily: font.regular,
             color: colors.muted,
           }}
         />
       ) : null}
+      {items.slice(0, shown).map((item, index) => (
+        <Row key={item.key} item={item} colors={colors} isLast={index === shown - 1} />
+      ))}
+      {items.length > shown ? <More hidden={items.length - shown} colors={colors} /> : null}
     </FlexWidget>
+  );
+}
+
+/** Narrow widgets: the count large, then the next items by title alone. */
+function CompactDay({ content, colors, height }: DayProps) {
+  const { items, doneCount } = content;
+  if (items.length === 0) {
+    return (
+      <FlexWidget style={{ width: 'match_parent', flex: 1, flexDirection: 'column' }}>
+        <TextWidget
+          text="All clear"
+          style={{ fontSize: 24, fontFamily: font.bold, color: colors.ink }}
+        />
+        {doneCount > 0 ? (
+          <TextWidget
+            text={`${doneCount} done today`}
+            style={{ fontSize: 13, fontFamily: font.regular, color: colors.muted }}
+          />
+        ) : null}
+      </FlexWidget>
+    );
+  }
+  const shown = compactRowsThatFit(height, items.length);
+  return (
+    <FlexWidget style={{ width: 'match_parent', flex: 1, flexDirection: 'column' }}>
+      <TextWidget
+        text={`${items.length} left`}
+        style={{ height: COUNT_HEIGHT, fontSize: 30, fontFamily: font.bold, color: colors.ink }}
+      />
+      {items.slice(0, shown).map((item) => (
+        <FlexWidget
+          key={item.key}
+          style={{
+            width: 'match_parent',
+            height: COMPACT_ROW_HEIGHT,
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
+          <FlexWidget
+            style={{
+              width: 14,
+              height: 14,
+              borderRadius: 7,
+              borderWidth: 2,
+              borderColor: colors.off,
+            }}
+          />
+          <FlexWidget style={{ flex: 1, marginLeft: 8 }}>
+            <TextWidget
+              text={item.title}
+              maxLines={1}
+              truncate="END"
+              style={{ fontSize: 13, fontFamily: font.semibold, color: colors.ink }}
+            />
+          </FlexWidget>
+        </FlexWidget>
+      ))}
+      {items.length > shown ? <More hidden={items.length - shown} colors={colors} /> : null}
+    </FlexWidget>
+  );
+}
+
+// Rendered only when items are hidden: the widget tree can't hold a component that draws nothing.
+function More({ hidden, colors }: { hidden: number; colors: Colors }) {
+  return (
+    <TextWidget
+      text={`+ ${hidden} more`}
+      style={{
+        height: FOOTER_HEIGHT,
+        marginTop: 2,
+        fontSize: 12,
+        fontFamily: font.regular,
+        color: colors.muted,
+      }}
+    />
   );
 }
 

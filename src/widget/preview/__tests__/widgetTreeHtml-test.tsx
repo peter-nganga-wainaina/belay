@@ -13,9 +13,16 @@ test('Android colours become CSS colours', () => {
 });
 
 test('a widget tree becomes HTML with its words, colours and layout', () => {
-  const sample = WIDGET_SAMPLES[0]!;
+  const sample = WIDGET_SAMPLES.find((each) => each.name === 'busy-day')!;
   const html = widgetTreeHtml(
-    widgetTree(<TodayWidget content={sample.content} scheme="light" height={sample.height} />),
+    widgetTree(
+      <TodayWidget
+        content={sample.content}
+        scheme="light"
+        width={sample.width}
+        height={sample.height}
+      />,
+    ),
   );
 
   expect(html).toContain('>Read 20 pages</div>');
@@ -43,7 +50,9 @@ const fontCss = [400, 500, 600, 700]
   mkdirSync(outDir!, { recursive: true });
   for (const { name, content, width, height } of WIDGET_SAMPLES) {
     for (const scheme of ['light', 'dark'] as const) {
-      const tree = widgetTree(<TodayWidget content={content} scheme={scheme} height={height} />);
+      const tree = widgetTree(
+        <TodayWidget content={content} scheme={scheme} width={width} height={height} />,
+      );
       const background = scheme === 'dark' ? '#000000' : '#d9d0cc';
       const page = widgetPreviewPage(tree, { width, height, background, fontCss });
       writeFileSync(path.join(outDir!, `${name}-${scheme}.html`), page);

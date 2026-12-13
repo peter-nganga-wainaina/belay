@@ -73,3 +73,19 @@ test('Android may fire reminders on the minute, so they ask for exact alarms', (
     ]),
   );
 });
+
+test('the home-screen widget can be made as small as 2 × 2, and is added at 4 × 2', () => {
+  const plugin = resolve().plugins?.find(
+    (each) => Array.isArray(each) && each[0] === 'react-native-android-widget',
+  ) as [string, { widgets: Record<string, unknown>[] }];
+  const [today] = plugin[1].widgets;
+
+  // Android's minimum for n cells is 70n − 30 dp, so 110 dp is 2 cells either way.
+  expect(today).toMatchObject({
+    minWidth: '110dp',
+    minHeight: '110dp',
+    targetCellWidth: 4,
+    targetCellHeight: 2,
+    resizeMode: 'horizontal|vertical',
+  });
+});

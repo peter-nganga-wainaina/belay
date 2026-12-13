@@ -311,7 +311,7 @@ Agreed (owner, 2026-12-13):
 
 | #    | Slice                                                                                                         | Status |
 | ---- | ------------------------------------------------------------------------------------------------------------- | ------ |
-| 9.1  | Widget sizes: resizable from 2×2, 4×2 by default, a compact layout when narrow, preview pictures of each size | ⬜     |
+| 9.1  | Widget sizes: resizable from 2×2, 4×2 by default, a compact layout when narrow, preview pictures of each size | ✅     |
 | 9.2a | Freezes in the database: buying (200 XP, hold 2), the XP balance, the streak using a freeze after rest days   | ⬜     |
 | 9.2b | Freezes in the app's data: streak rules and fakes, the XP wallet and buying, contract tests                   | ⬜     |
 | 9.3  | Today: an ice-blue flame for covered days, and a one-off "Your streak is safe" note                           | ⬜     |

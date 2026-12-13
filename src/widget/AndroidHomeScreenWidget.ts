@@ -23,7 +23,7 @@ export class AndroidHomeScreenWidget implements HomeScreenWidget {
     }
     await requestWidgetUpdate({
       widgetName: WIDGET_NAME,
-      renderWidget: (info) => renderTodayWidget(content, info.height),
+      renderWidget: (info) => renderTodayWidget(content, info),
     });
   }
 }
