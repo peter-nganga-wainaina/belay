@@ -292,7 +292,7 @@ Agreed (owner, 2026-12-12):
 pop-up, timing and test button still need their first check on an Android phone, with the
 test button.
 
-## Milestone 9: Belay 1.3, freezes you can see and buy 🔨
+## Milestone 9: Belay 1.3, freezes you can see and buy ✅
 
 A smaller widget, streak freezes you can see and buy with XP, and XP shown beside the streak,
 for the user and the partner. Mockups agreed on the canvas "Belay 1.3 mockups".
@@ -317,4 +317,8 @@ Agreed (owner, 2026-12-13):
 | 9.3  | Today: an ice-blue flame for covered days, and a one-off "Your streak is safe" note                           | ✅     |
 | 9.4  | XP beside the streak on Today; the streak screen's freezes and "Buy a freeze"                                 | ✅     |
 | 9.5  | Together: the partner's XP under their streak                                                                 | ✅     |
-| 9.6  | Version 1.3.0: the migration on the hosted project, then a tag to build the APK                               | ⬜     |
+| 9.6  | Version 1.3.0: the migration on the hosted project, then a tag to build the APK                               | ✅     |
+
+9.6 status: `v1.3.0` is released (17-minute build, all APK checks passing), and the migration is on
+the hosted project. The 2 × 2 widget, freezes and XP still need their first check on an Android
+phone and an iPhone.
