@@ -362,7 +362,7 @@ Proposed, not agreed yet:
 | 10.3b | Hosted: sign-in server on, Claude registered, server deployed; checked by hand in Claude on the web and a phone                                            | ⬜     |
 | 10.4a | The remaining reads: goals and steps, habits and streak, to-dos, the partner's shared items and activity                                                   | ✅     |
 | 10.4b | Settings: a Claude page to switch between read-only and full access or disconnect, and the note about sharing in Settings › Partner                        | ⬜     |
-| 10.5  | Full access in Claude: tick and untick first, then add and edit to-dos, habits, goals and steps                                                            | ⬜     |
+| 10.5  | Full access in Claude: tick and untick first, then add and edit to-dos, habits, goals and steps                                                            | ✅     |
 
 To check in 10.3b: that Claude accepts a client registered by hand, and how long access lasts
 after disconnecting (tokens last an hour, and Supabase's docs don't say they end sooner).

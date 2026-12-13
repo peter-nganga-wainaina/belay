@@ -1,9 +1,6 @@
 import { z } from 'zod';
 
-import { currentCampIndex } from '@/goals/camps';
-import { type Goal } from '@/goals/Goal';
-import { timesPerWeekLabel } from '@/habits/habitChoices';
-import { habitMeta, timeLabel } from '@/habits/todayHabits';
+import { habitMeta } from '@/habits/todayHabits';
 import { type Task } from '@/tasks/Task';
 import { dueLabel, tasksForToday } from '@/tasks/todayTasks';
 import { addDays, instantAt, localDate, type LocalDate, weekStart } from '@/time/localDate';
@@ -11,6 +8,7 @@ import { activitySentence } from '@/together/activityText';
 import { partnerDayView } from '@/together/partnerDayView';
 
 import { defineTool } from './ConnectorTool';
+import { describeGoal, describeHabit } from './describe';
 
 export const goalsTool = defineTool({
   name: 'list_goals',
@@ -44,12 +42,7 @@ export const habitsTool = defineTool({
     ]);
     return {
       habits: habits.map((habit) => ({
-        id: habit.id,
-        title: habit.title,
-        repeats: habit.timesPerWeek === null ? 'every day' : timesPerWeekLabel(habit.timesPerWeek),
-        remindAt: timeLabel(habit.remindAt),
-        minutes: habit.minutes,
-        shared: habit.shared,
+        ...describeHabit(habit),
         doneOnThisWeek: logs
           .filter((log) => log.habitId === habit.id)
           .map((log) => log.day)
@@ -139,22 +132,6 @@ export const partnerTool = defineTool({
     };
   },
 });
-
-function describeGoal(goal: Goal, timeZone: string) {
-  const next = currentCampIndex(goal.steps);
-  return {
-    id: goal.id,
-    title: goal.title,
-    shared: goal.shared,
-    isFinished: goal.completedAt !== null,
-    steps: goal.steps.map((step, index) => ({
-      id: step.id,
-      title: step.title,
-      doneOn: step.doneAt && localDate(step.doneAt, timeZone),
-      isNext: index === next,
-    })),
-  };
-}
 
 function describeTodo(task: Task, today: LocalDate) {
   return {
