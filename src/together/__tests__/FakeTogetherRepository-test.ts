@@ -13,6 +13,7 @@ function setUp(now: () => Date = () => new Date()) {
     cardFor: async (id) => ({
       name: names.get(id) ?? '',
       streak: 0,
+      xp: 0,
       habitsDone: 0,
       habitsTotal: 0,
     }),

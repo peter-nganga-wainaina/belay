@@ -130,9 +130,16 @@ export function fakeServices(
     const { streak } = await restDayStore
       .serviceFor(habitStore, { id: userId, ...profile })
       .refresh();
+    // No freezes are bought in the fakes, so the balance is all the XP earned.
+    const xp = await new FakeXpRepository({
+      habits: userHabits,
+      tasks: taskStore.repositoryFor(userId),
+      goals: goalStore.repositoryFor(userId),
+    }).getMine();
     return {
       name: profile.name,
       streak,
+      xp,
       habitsDone: daily.filter((habit) => doneToday.has(habit.id)).length,
       habitsTotal: daily.length,
     };
