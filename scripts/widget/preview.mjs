@@ -28,7 +28,7 @@ for (const file of readdirSync(pagesDir).filter((name) => name.endsWith('.html')
   await page.evaluate(() => document.fonts.ready);
   const widget = page.locator('#widget');
   await widget.screenshot({ path: path.join(outDir, file.replace('.html', '.png')) });
-  if (file === 'busy-day-light.html') {
+  if (file === 'medium-light.html') {
     await page.evaluate(() => (document.body.style.background = 'transparent'));
     await widget.screenshot({ path: 'assets/widget-preview.png', omitBackground: true });
   }

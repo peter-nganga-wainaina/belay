@@ -14,12 +14,12 @@ export function widgetTaskHandler(sources: () => WidgetSources): WidgetTaskHandl
   return async ({ widgetInfo, widgetAction, renderWidget }) => {
     if (!DRAWN_ON.has(widgetAction)) return;
     try {
-      renderWidget(renderTodayWidget(await loadWidgetContent(sources()), widgetInfo.height));
+      renderWidget(renderTodayWidget(await loadWidgetContent(sources()), widgetInfo));
     } catch (caught) {
       console.warn('Could not load the day for the widget', caught);
       // A new widget needs something drawn; one already showing keeps its last list.
       if (widgetAction === 'WIDGET_ADDED') {
-        renderWidget(renderTodayWidget({ status: 'unavailable' }, widgetInfo.height));
+        renderWidget(renderTodayWidget({ status: 'unavailable' }, widgetInfo));
       }
     }
   };
