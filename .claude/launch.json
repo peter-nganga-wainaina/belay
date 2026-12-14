@@ -15,8 +15,8 @@
     },
     {
       "name": "approval-page",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "approval-page"],
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--env-file=.env", "scripts/connector/serve-page.mjs"],
       "port": 3000
     }
   ]

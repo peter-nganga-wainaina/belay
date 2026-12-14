@@ -2,7 +2,7 @@
 // app's own code, whose imports have no file extensions, which the Edge runtime can't follow; a
 // bundle also pins every library to package-lock.json.
 //
-//   npm run connector:build
+//   node scripts/connector/build.mjs
 import { build } from 'esbuild';
 
 await build({

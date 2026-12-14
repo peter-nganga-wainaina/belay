@@ -1,7 +1,7 @@
 // Serves the approval page on this computer at http://127.0.0.1:3000/belay, as GitHub Pages
 // would: under the repo's name, with .html left off.
 //
-//   npm run approval-page
+//   node --env-file=.env scripts/connector/serve-page.mjs
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
@@ -22,7 +22,7 @@ createServer(async (request, response) => {
   const file = name && (extname(name) ? name : `${name}.html`);
   try {
     if (!file) throw new Error('not a page');
-    const body = await readFile(`dist-approval/oauth/${file}`);
+    const body = await readFile(`scripts/connector/dist/oauth/${file}`);
     response.writeHead(200, { 'content-type': TYPES[extname(file)] }).end(body);
   } catch {
     response.writeHead(404).end('Not found');

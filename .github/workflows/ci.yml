@@ -30,7 +30,7 @@ jobs:
       # Installs the Supabase CLI at the version pinned in package.json.
       - run: npm ci
       # Database, Auth, API gateway, Realtime, Mailpit and the Claude connector only: enough for the tests, and faster.
-      - run: npm run backend:start
+      - run: scripts/connector/start-backend.sh
       - run: npm run db:lint
       - run: npm run test:db
       - run: npm run test:integration

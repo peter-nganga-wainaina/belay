@@ -1,7 +1,7 @@
 // Registers Claude with the local sign-in server, once, saves its ID in .env.local for the app's
 // Settings, and prints how to connect Claude Code to the local Belay. The hosted project's registration is made by hand (docs/CLAUDE-CONNECTOR.md).
 //
-//   npm run connector:register
+//   node scripts/connector/register-local.mjs
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 

@@ -59,7 +59,7 @@ Supabase runs locally in Docker (on macOS, start Docker first, e.g. `colima star
 Schema changes go in `supabase/migrations`. Every table has Row Level Security, with tests
 proving other users can't reach your rows.
 
-Integration tests need `npm run backend:start` (or a full `npx supabase start`). Emails the
+Integration tests need `scripts/connector/start-backend.sh` (which adds the Claude connector; or a full `npx supabase start`). Emails the
 local Auth sends, such as confirmation codes, appear in Mailpit at http://127.0.0.1:54324.
 For about the first 20 seconds after a start, Auth sends Supabase's default link email instead
 of the code email; the integration tests wait for that to pass.

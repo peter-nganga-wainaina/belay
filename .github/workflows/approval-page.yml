@@ -1,0 +1,51 @@
+name: Approval page
+
+# Publishes the page where a user approves Claude (src/claude/approval) to GitHub Pages, at
+# <pages URL>/oauth/consent. Like the app, it takes the hosted URL and public key from EAS.
+on:
+  push:
+    branches: [main]
+    # The page is built from more than its own folder, so anything it may use republishes it.
+    paths:
+      - 'src/claude/**'
+      - 'src/auth/**'
+      - scripts/connector/build-page.mjs
+      - package-lock.json
+      - .github/workflows/approval-page.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write # lets GitHub Pages check where the page came from
+
+concurrency:
+  group: approval-page
+
+jobs:
+  publish:
+    # Skipped until GitHub Pages is turned on (docs/CLAUDE-CONNECTOR.md), rather than failing.
+    if: vars.APPROVAL_PAGE == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}oauth/consent
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build with the hosted backend
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: >-
+          npm run eas -- env:exec production --non-interactive
+          'node scripts/connector/build-page.mjs'
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: scripts/connector/dist
+      - id: deploy
+        uses: actions/deploy-pages@v5

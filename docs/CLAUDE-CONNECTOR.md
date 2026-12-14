@@ -8,38 +8,43 @@ Claude ──▶ connector (Edge Function `mcp`) ──▶ database rules ──
 
 ## Trying it locally
 
-1. `npm run backend:start`, then `npm run connector:register`. The second registers Claude, saves
-   its ID in `.env.local` for Settings and prints the command for step 4.
-2. `npm run approval-page`, and leave it running.
+1. `scripts/connector/start-backend.sh`, then `node scripts/connector/register-local.mjs`. The
+   second registers Claude, saves its ID in `.env.local` for Settings and prints the command for
+   step 4.
+2. `node --env-file=.env scripts/connector/serve-page.mjs`, and leave it running.
 3. `npm run web`, and create a local account. Its code arrives at http://127.0.0.1:54324.
 4. Run the printed `claude mcp add` command once. In `claude`, type `/mcp`, choose `belay-local`
    and authenticate.
 
-After changing the connector, run `npm run connector:build` and restart the
+After changing the connector, run `node scripts/connector/build.mjs` and restart the
 `supabase_edge_runtime_belay` container.
+
+These aren't `npm run` scripts because scripts in `package.json`, like the root `.gitignore`, count
+towards the app's fingerprint: changing either stops over-the-air updates reaching installed apps.
 
 ## Turning it on for real (10.3b)
 
-Not done yet. In this order, so nothing is open before its protection is in place:
+Not done yet. Each step leaves the app working, and nothing can connect until step 5:
 
-1. **Database:** back up, then apply the `claude_access` migration to the hosted project. Check the
-   app still works before going on: every request now passes through the new check.
-2. **Approval page:** build it with the hosted URL and publishable key, and publish
-   `dist-approval/` on GitHub Pages. This needs a workflow, still to be written.
-3. **Sign-in server:** in the Supabase dashboard, set the Site URL to
-   `https://<owner>.github.io/belay`, turn on the OAuth server with the path `/oauth/consent`, and
-   leave dynamic registration **off**. Check first what else uses the Site URL (email links).
-4. **Register Claude** as a public client (no secret) with the redirect
+1. **Back up:** run the Nightly backup workflow by hand and check it passes.
+2. **Merge to `main`.** Phones get the new code over the air, with no Claude row yet because the
+   client ID isn't set.
+3. **Database:** `npx supabase db push --remote --dry-run`, then without `--dry-run`. From here
+   every request passes through the new check, so open the app and confirm it still loads and saves.
+4. **Approval page:** turn on GitHub Pages with GitHub Actions as its source, set the GitHub
+   variable `APPROVAL_PAGE` to `on`, then run the Approval
+   page workflow. It should open at `https://<owner>.github.io/belay/oauth/consent` and say to
+   start from Claude.
+5. **Sign-in server:** set the Site URL to `https://<owner>.github.io/belay`, turn on the OAuth
+   server with the path `/oauth/consent`, and leave dynamic registration **off**. Push only these
+   settings, as HOSTED.md describes. The email templates carry codes, not links, so the Site URL
+   doesn't affect them.
+6. **Register Claude** as a public client (no secret) with the redirect
    `https://claude.ai/api/mcp/auth_callback`, and note its client ID.
-5. **Connector:** `npm run connector:build`, then deploy the `mcp` function.
-6. **App:** set `EXPO_PUBLIC_CLAUDE_CLIENT_ID` in EAS, then merge. Until it is set, Settings shows
-   no Claude row. Set it before building on a computer with a `.env.local`, or that local ID is
-   built in.
-   **Updates over the air won't reach installed apps as the branch stands:** its new lines in
-   `.gitignore` and new scripts in `package.json` change the app's fingerprint. Either release a
-   new version, or first move both elsewhere (a `.gitignore` in the subfolders, scripts run with
-   `node` directly) so the fingerprint matches `main` again.
-7. **Check by hand** in Claude on the web and on a phone: connect, read, tick something, switch to
+7. **Connector:** `node scripts/connector/build.mjs`, then `npx supabase functions deploy mcp`.
+8. **App:** set `EXPO_PUBLIC_CLAUDE_CLIENT_ID` in the EAS production environment, then run CI on
+   `main` again to send the update with Settings › Claude.
+9. **Check by hand** in Claude on the web and on a phone: connect, read, tick something, switch to
    read-only, disconnect. Confirm the steps in Settings › Claude match what Claude shows.
 
 To turn it off again: turn off the OAuth server and delete the `mcp` function. The app carries on

@@ -1,7 +1,7 @@
 import { type ClaudeSetup } from './ClaudeConnection';
 
 /**
- * Where Claude connects and the ID it is registered under (npm run connector:register here; see
+ * Where Claude connects and the ID it is registered under (node scripts/connector/register-local.mjs here; see
  * docs/CLAUDE-CONNECTOR.md for the hosted project). Null until that ID is set.
  */
 export function claudeSetup(): ClaudeSetup | null {

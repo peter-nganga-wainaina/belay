@@ -6,4 +6,4 @@ package-lock.json
 supabase/config.jsonc
 supabase/.temp
 supabase/functions
-dist-approval
+scripts/connector/dist
