@@ -66,11 +66,14 @@ jobs:
         run: >-
           npm run eas -- env:exec production --non-interactive
           'scripts/release/check-bundle.sh dist/_expo/static/js/*/*.hbc'
-      # Without it, Android's runtime version differs from the released APK's and phones ignore the update.
       - name: Write the Firebase config
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: scripts/release/write-firebase-config.sh
+      - name: Check that Android phones will take the update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node --no-warnings scripts/release/check-update-reach.mjs
       - name: Publish the update
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
